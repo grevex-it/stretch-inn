@@ -1,3 +1,4 @@
+import { ProfesDeAgenda } from "./ProfesDeAgenda.tsx";
 import { AccionDeAlumno } from "../../base/controles/AccionDeAlumno.tsx";
 import type { Clase } from "@app/contratos";
 import { FormularioDesplegable, FormularioRemoto } from "../../base/controles/FormularioRemoto.tsx";
@@ -17,14 +18,23 @@ export function Agenda() {
   const permitido = usePermiso("agenda.ver");
   if (!permitido || !centro) return <p>No tenés acceso a Agenda.</p>;
   const sede = centro.sedeActiva;
-  return <AgendaDeSede key={centro.id + sede} sede={sede} sedes={centro.sedes} />;
+  return (
+    <AgendaDeSede
+      key={centro.id + sede}
+      sede={sede}
+      sedes={centro.sedes}
+      zona={centro.zonaHoraria}
+    />
+  );
 }
 
 function AgendaDeSede({
   sede,
   sedes,
+  zona,
 }: {
   sede: string;
+  zona: string;
   sedes: readonly { id: string; nombre: string }[];
 }) {
   const gestionar = usePermiso("agenda.gestionar");
@@ -32,7 +42,7 @@ function AgendaDeSede({
   const ruta = sede === "todas" ? "/agenda/clases" : "/agenda/clases?sede=" + sede;
   return (
     <section className={estilos.agenda}>
-      <Encabezado sede={sede} gestionar={gestionar} />
+      <Encabezado sede={sede} gestionar={gestionar} zona={zona} />
       <ListaRemota
         ruta={ruta}
         esquema={paginaDeClases}
@@ -96,13 +106,14 @@ function Inscriptos({ clase, id }: { clase: Clase; id: string }) {
   );
 }
 
-function Encabezado({ sede, gestionar }: { sede: string; gestionar: boolean }) {
+function Encabezado({ sede, gestionar, zona }: { sede: string; gestionar: boolean; zona: string }) {
   return (
     <>
       <h1 className={estilos.titulo}>Agenda</h1>
       {gestionar && sede !== "todas" && (
         <div className={estilos.desplegables}>
           <CamasDeLaSede sede={sede} />
+          <ProfesDeAgenda sede={sede} zona={zona} />
           <FormularioDesplegable titulo="Nueva clase">
             <EditarClase sede={sede} />
           </FormularioDesplegable>
