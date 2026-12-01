@@ -455,6 +455,9 @@ importers:
 
   modulos/personas:
     dependencies:
+      '@app/centros':
+        specifier: workspace:*
+        version: link:../centros
       '@app/contratos':
         specifier: workspace:*
         version: link:../../paquetes/contratos

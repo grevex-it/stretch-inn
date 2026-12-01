@@ -17,3 +17,4 @@ export type {
 export { fijarSalud, obtenerSalud } from "./datos/salud.ts";
 export { rutasDeAlumnos } from "./http/rutas.ts";
 export { PERMISOS_PERSONAS } from "./datos/permisos.ts";
+export { alumnosEnPeriodo, type AlumnosDelPeriodo } from "./datos/para-otros.ts";

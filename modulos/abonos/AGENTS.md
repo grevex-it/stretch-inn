@@ -59,6 +59,11 @@ congelados al generarla. Cada fecha del horario fijo del alumno gasta una clase.
     vigente en ese momento (`{ cuotaId, inicio, fin, clases }`: `inicio`, la medianoche del día
     en que empieza; `fin`, el final de su última clase), o undefined si no tiene o no le alcanzan
     las fechas del horario fijo. La API se lo pasa a `asistencia` (0020).
+  - `cuotasEnPeriodo(tx, { sedes, desde, hasta })`: para los reportes (el permiso lo controla
+    quien llama). Por cada sede pedida, en el orden pedido, entre dos días (inclusive, zona del
+    centro): `generadas` y `generado` (las que empiezan en el período) e `impagas`, `adeudado` y
+    `alumnosConDeuda` al cierre (empezaron hasta el último día y no estaban pagas al terminarlo,
+    aunque se pagaran después). Sin las anuladas. Una sola consulta.
 - `rutasDeAbonos(abonos)`: `GET /abonos/planes`, `GET /abonos/cuotas/impagas?sede&pagina`,
   `GET /alumnos/:id/cuotas` y `GET /alumnos/:id/abono?sede` (`abonos.ver`);
   `POST /abonos/planes`, `PUT /abonos/planes/:id`, `PUT`/`DELETE /abonos/planes/:id/baja` y

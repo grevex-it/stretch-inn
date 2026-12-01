@@ -33,6 +33,11 @@ el día de caja de cada sede con lo cobrado.
 - `rutasDeCaja(caja)`: `POST /caja/cobros` (`caja.cobrar`; 201, o 200 si se repite),
   `POST /caja/pagos/:id/anulacion` (`caja.anular`) y `GET /caja/pagos?sede&dia&pagina`
   (`caja.ver`).
+- `cobradoEnPeriodo(tx, { sedes, desde, hasta })`: para los reportes, con la `Transaccion` de
+  `enContexto` (RLS limita a las sedes visibles; el permiso lo controla quien llama). Lo cobrado
+  en cada sede pedida entre dos días (AAAA-MM-DD, inclusive, zona del centro), en el orden pedido:
+  `cobrado` y `porMedio` sin los anulados, `pagos` vigentes y `anulados`. Una sola consulta para
+  todas las sedes; una sede sin pagos o que no se ve da ceros.
 - `PERMISOS_CAJA`: la sección «Caja» del catálogo (`caja.ver`, `caja.cobrar`, `caja.anular`).
 - `MEDIOS`: los medios de pago.
 
