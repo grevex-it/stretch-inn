@@ -1,7 +1,12 @@
 // Cola persistente con pg-boss: outbox en la misma transacción, reintentos y lista de fallidos
 // (ver docs/decisiones/0003 y 0013).
 import type {} from "@app/db/pruebas";
-import { id, type ContextoCentro } from "@app/nucleo";
+import {
+  crearRegistroDeTareas,
+  declararTareaDeSistema,
+  id,
+  type ContextoCentro,
+} from "@app/nucleo";
 import { afterAll, beforeAll, describe, expect, inject, it } from "vitest";
 import {
   COLA_FALLIDOS,
@@ -10,6 +15,7 @@ import {
   crearLogger,
   declararTarea,
   enContexto,
+  enContextoDeSistema,
   publicar,
   trabajar,
   type Base,
@@ -64,6 +70,18 @@ describe("publicar", () => {
       );
     }
     expect(await datosEncolados("prueba.idempotencia")).toEqual([{ pago: 7 }]);
+  });
+
+  it("una tarea del sistema también publica en su transacción (0026)", async () => {
+    const tarea = declararTareaDeSistema(crearRegistroDeTareas([]), {
+      nombre: "prueba.sistema",
+      permisos: [],
+    });
+    await declararTarea(cola, "prueba.sistema");
+    await enContextoDeSistema(base, tarea, ctx.centroId, [], (tx) =>
+      publicar(cola, tx, "prueba.sistema", { n: 3 }),
+    );
+    expect(await datosEncolados("prueba.sistema")).toEqual([{ n: 3 }]);
   });
 });
 

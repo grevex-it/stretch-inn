@@ -80,9 +80,9 @@ Casi todo quedó respondido en 0019 y 0020. Falta:
 Lo que quedó abierto de la pila de asistencia, abonos, caja y worker. Lo que ya respondió Stretch
 Inn está en 0019; los supuestos menores de cada módulo, en su `AGENTS.md`.
 
-- **Actor de sistema en el `ContextoCentro`** (estructura): lo necesitan las tareas programadas
-  del worker, como el aviso de pago cuando el alumno usa la última clase de su abono (0020). Hoy
-  el contexto solo admite usuario y soporte. Se hace junto con ese aviso, por WAHA (0021).
+- **Centros y sedes que recorre el worker** (estructura): el actor de sistema ya está (0026).
+  Falta lo que la 0026 deja como propuesta: las sedes activas paginadas desde `centros` y la
+  tarea planificadora. Se hace en el PR del aviso de última clase, por WAHA (0020, 0021).
 - **Railway:** crear el servicio del worker (`pnpm --filter @app/worker start`) con la misma
   `DATABASE_URL` que la API.
 
