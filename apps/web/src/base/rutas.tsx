@@ -9,6 +9,7 @@ import { Agenda } from "../modulos/agenda/Agenda.tsx";
 import { Asistencia } from "../modulos/asistencia/Asistencia.tsx";
 import { Abonos } from "../modulos/abonos/Abonos.tsx";
 import { Caja } from "../modulos/caja/Caja.tsx";
+import { Gastos } from "../modulos/gastos/Gastos.tsx";
 import { Equipo } from "../modulos/identidad/Equipo.tsx";
 import { Roles } from "../modulos/identidad/Roles.tsx";
 import { Alumnos } from "../modulos/personas/Alumnos.tsx";
@@ -29,11 +30,22 @@ const asistencia = createRoute({
 });
 const abonos = createRoute({ getParentRoute: () => raiz, path: "/abonos", component: Abonos });
 const caja = createRoute({ getParentRoute: () => raiz, path: "/caja", component: Caja });
+const gastos = createRoute({ getParentRoute: () => raiz, path: "/gastos", component: Gastos });
 
 /** El historial se pasa en los tests (en memoria); en el navegador, el del navegador. */
 export function crearRouter(historial?: RouterHistory) {
   return createRouter({
-    routeTree: raiz.addChildren([inicio, alumnos, equipo, roles, agenda, asistencia, abonos, caja]),
+    routeTree: raiz.addChildren([
+      inicio,
+      alumnos,
+      equipo,
+      roles,
+      agenda,
+      asistencia,
+      abonos,
+      caja,
+      gastos,
+    ]),
     ...(historial === undefined ? {} : { history: historial }),
   });
 }

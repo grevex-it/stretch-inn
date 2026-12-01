@@ -66,6 +66,11 @@ El panel del centro: React + TypeScript + Vite + TanStack Router y Query (ver
     pagada que decide quien la usa.
   - `caja/`: el día de caja de una sede, cobrar una cuota (efectivo o transferencia) y anular.
     Ofrece `AnularPago`.
+  - `gastos/`: gastos de una sede entre dos días (mes actual por defecto), total del período
+    sin anulados y lista paginada. Carga con `gastos.cargar`, clave estable por contenido para
+    reintentos y formulario nuevo después de guardar. Anulación con motivo (`gastos.anular`),
+    conservando el historial. El menú y la consulta requieren `gastos.ver`; en «Todas mis sedes»
+    pide elegir una sede. El consolidado queda para reportes.
 
 ## Reglas
 

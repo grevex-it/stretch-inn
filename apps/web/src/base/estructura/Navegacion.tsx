@@ -47,6 +47,17 @@ export function Navegacion() {
           Caja
         </Link>
       )}
+      <EnlaceDeGastos />
     </nav>
+  );
+}
+
+function EnlaceDeGastos() {
+  const permitido = usePermiso("gastos.ver");
+  if (!permitido) return null;
+  return (
+    <Link to="/gastos" className={estilos.enlace} activeProps={{ "aria-current": "page" }}>
+      Gastos
+    </Link>
   );
 }
