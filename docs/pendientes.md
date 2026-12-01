@@ -2,7 +2,7 @@
 
 Temas abiertos para trabajar. Cuando uno se cierra, se escribe su decisión en `docs/decisiones/` y se borra de acá. Cuando el repo esté en GitHub, esto pasa a issues.
 
-_Última actualización: 18/11/2026._
+_Última actualización: 01/12/2026._
 
 ## Para definir
 
@@ -26,12 +26,12 @@ El panel y la API tienen que estar en el mismo sitio para que la cookie de sesi�
 El sistema central suma profesores, gastos y reportes (ver `docs/plan-de-implementacion.md` y
 `docs/alcance-y-reglas-compartidas.md`). Gastos ya está (módulo `gastos`, 0022). Falta:
 
-- **Profesores:** se les paga por clase dictada y cada sede tiene su profe fijo (0022). El profe
-  es un usuario del equipo (`identidad`). La API de `agenda` ya tiene el profe de cada clase, el
-  fijo de la sede, el reemplazo de una fecha y las clases dictadas por período; `personas`, el
-  profe asignado a cada alumno. Las tarifas, el tipo de profe y la liquidación están propuestos
-  en 0024 (con dos supuestos a confirmar con Stretch Inn). Falta en el panel: las pantallas de
-  profes de `agenda`.
+- **Profesores:** cada sede tiene su profe fijo (0022). El profe es un usuario del equipo
+  (`identidad`). El pago no lo calcula el sistema: se carga a mano como un gasto (0025). La API
+  de `agenda` ya tiene el profe de cada clase, el fijo de la sede, el reemplazo de una fecha y
+  las clases dictadas por período; `personas`, el profe asignado a cada alumno. Falta en el
+  panel: las pantallas de profes de `agenda` (los profes de cada sede, el profe fijo, los
+  reemplazos y las clases dictadas).
 - **Reportes:** módulo nuevo, con filtro por período y sede y vista consolidada según permisos.
   Para «Bajas por período», `personas` ya guarda la fecha de baja del alumno.
 - **Material para profesores:** alojar y reproducir hasta 150 clases en video necesita un servicio

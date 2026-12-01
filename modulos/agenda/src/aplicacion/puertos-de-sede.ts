@@ -1,4 +1,4 @@
-// Lo que el repositorio de la agenda hace por cada sede: sus profes (0022, 0024) y sus camas.
+// Lo que el repositorio de la agenda hace por cada sede: sus profes (0022, 0025) y sus camas.
 // Aparte de puertos.ts para que cada archivo haga una sola cosa; RepositorioAgenda los extiende.
 import type { DictadasDelDia } from "./dictadas-tipos.ts";
 

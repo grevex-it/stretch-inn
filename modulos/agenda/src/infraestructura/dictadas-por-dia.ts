@@ -1,5 +1,5 @@
-// Lo que agenda le da a profesores (0024): las clases dictadas de una sede por día y por profe,
-// para pagar cada una con la tarifa vigente ese día. Con la Transaccion de enContexto: RLS limita
+// Lo que agenda le da a los reportes (0025): las clases dictadas de una sede por día y por profe,
+// para contar cuántas dio cada uno, no para pagar. Con la Transaccion de enContexto: RLS limita
 // al centro y a las sedes visibles. Arma las fechas del período que falten (escribe en las tablas
 // de agenda, desde agenda).
 import type { Transaccion } from "@app/plataforma";

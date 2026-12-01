@@ -11,8 +11,9 @@ entra.
 ## Fuera de alcance
 
 - Lo que entra (cobros de cuotas): `caja`.
-- El pago a los profes por clase dictada: cuando exista el módulo de profesores (0022). Hoy se
-  carga como un gasto de categoría `sueldos`.
+- Calcular el pago a los profes: no lo hace el sistema (0025). Se carga a mano como un gasto
+  común, en la categoría que use el centro (por ejemplo `sueldos` u `otros`), con el detalle
+  «pago de profes».
 - Reportes y el consolidado de varias sedes: el módulo de reportes.
 
 ## Depende de

@@ -33,7 +33,7 @@ async function armarFechasDelPeriodo(
 }
 
 /**
- * Las clases dictadas de la sede por día y por profe (0024): las fechas del período que ya
+ * Las clases dictadas de la sede por día y por profe (0025): las fechas del período que ya
  * terminaron y no se cancelaron. Sin control de permisos: la llama otro módulo, que controla los
  * suyos. Falla con un período de más de 62 días.
  */
