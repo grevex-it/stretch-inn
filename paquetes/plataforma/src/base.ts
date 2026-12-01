@@ -1,5 +1,13 @@
 // Conexión de la app a Postgres y transacciones con el contexto del centro (ver 0002).
-import { sedesVisibles, type ContextoCentro } from "@app/nucleo";
+import {
+  contextoDeSistema,
+  sedesVisibles,
+  type ActorCualquiera,
+  type CentroId,
+  type ContextoCentro,
+  type SedeId,
+  type TareaDeSistema,
+} from "@app/nucleo";
 import { sql } from "drizzle-orm";
 import { drizzle, type NodePgDatabase } from "drizzle-orm/node-postgres";
 import pg from "pg";
@@ -51,16 +59,18 @@ export async function verificarRolSeguro(base: Base): Promise<void> {
 
 /**
  * Corre el trabajo en una transacción con el centro y las sedes visibles del contexto fijados
- * con SET LOCAL: vencen al terminar la transacción y no quedan en la conexión del pool.
+ * con SET LOCAL: vencen al terminar la transacción y no quedan en la conexión del pool. Una
+ * tarea del sistema corre además con el rol app_sistema, sin acceso a la plataforma (0026).
  */
 export async function enContexto<T>(
   base: Base,
-  ctx: ContextoCentro,
+  ctx: ContextoCentro<ActorCualquiera>,
   trabajo: (tx: Transaccion) => Promise<T>,
 ): Promise<T> {
   const cliente = await base.pool.connect();
   try {
     await cliente.query("begin");
+    if (ctx.actor.tipo === "sistema") await cliente.query("set local role app_sistema");
     await cliente.query(
       "select set_config('app.centro_id', $1, true), set_config('app.sedes', $2, true)",
       [ctx.centroId, `{${sedesVisibles(ctx).join(",")}}`],
@@ -74,6 +84,17 @@ export async function enContexto<T>(
   } finally {
     cliente.release();
   }
+}
+
+/** Corre el trabajo de una tarea del sistema en un centro, solo en las sedes que recibe (0026). */
+export function enContextoDeSistema<T>(
+  base: Base,
+  tarea: TareaDeSistema,
+  centroId: CentroId,
+  sedes: readonly SedeId[],
+  trabajo: (tx: Transaccion) => Promise<T>,
+): Promise<T> {
+  return enContexto(base, contextoDeSistema(tarea, centroId, sedes), trabajo);
 }
 
 let puntosDeGuardado = 0;

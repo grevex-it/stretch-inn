@@ -358,6 +358,13 @@
       "when": 1795128919559,
       "tag": "20261119225519_personas-contacto-de-emergencia",
       "breakpoints": true
+    },
+    {
+      "idx": 51,
+      "version": "7",
+      "when": 1796131251416,
+      "tag": "20261201132051_actor-de-sistema",
+      "breakpoints": true
     }
   ]
 }

@@ -16,9 +16,12 @@ export async function instalarCola(urlDueno: string, cliente: pg.Client): Promis
   await boss.stop({ graceful: false });
 
   // Se repite en cada migración: cubre las tablas que sume una versión nueva de pg-boss.
-  await cliente.query(`
-    grant usage on schema ${ESQUEMA_COLA} to app_usuario;
-    grant select, insert, update, delete on all tables in schema ${ESQUEMA_COLA} to app_usuario;
-    grant usage, select on all sequences in schema ${ESQUEMA_COLA} to app_usuario;
-    grant execute on all functions in schema ${ESQUEMA_COLA} to app_usuario;`);
+  // app_sistema también: una tarea del sistema publica eventos en su transacción (0026).
+  for (const rol of ["app_usuario", "app_sistema"]) {
+    await cliente.query(`
+      grant usage on schema ${ESQUEMA_COLA} to ${rol};
+      grant select, insert, update, delete on all tables in schema ${ESQUEMA_COLA} to ${rol};
+      grant usage, select on all sequences in schema ${ESQUEMA_COLA} to ${rol};
+      grant execute on all functions in schema ${ESQUEMA_COLA} to ${rol};`);
+  }
 }
