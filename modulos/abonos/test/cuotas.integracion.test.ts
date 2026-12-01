@@ -20,6 +20,11 @@ const ABONO = { nombre: "Abono de 4 clases", clases: 4, precio: 30_000 };
 /** 1 de diciembre a las 02:00 UTC: en Buenos Aires todavía es el lunes 30 de noviembre. */
 const AHORA = new Date("2026-12-01T02:00:00Z");
 const abonos = () => crearAbonos(base, { ahora: () => AHORA });
+/**
+ * El alta del horario fijo, antes del lunes 30/11 18:30: si no, esa clase no cuenta (no gasta lo
+ * que empezó antes de inscribirse) y las fechas esperadas se corren una semana.
+ */
+const ALTA_DEL_HORARIO = () => new Date("2026-11-15T12:00:00Z");
 
 async function conPlan(plan = ABONO) {
   const centro = await centroConDosSedes(base);
@@ -43,7 +48,12 @@ describe("generar la cuota", () => {
 
   it("el abono siguiente arranca después de la última clase del anterior (una vez por semana)", async () => {
     const { ctx, norte, planId, ana } = await conPlan();
-    await conHorario(base, ctx, { sedeId: norte, alumnoId: ana, dias: [1] });
+    await conHorario(base, ctx, {
+      sedeId: norte,
+      alumnoId: ana,
+      dias: [1],
+      ahora: ALTA_DEL_HORARIO,
+    });
     const pedido = { alumnoId: ana, planId, sedeId: norte };
     await abonos().generarCuota(ctx, pedido);
     // Los lunes 30/11, 7/12, 14/12 y 21/12 gastan las 4 clases.
@@ -55,7 +65,12 @@ describe("generar la cuota", () => {
 
   it("dos veces por semana, las 4 clases se gastan en dos semanas", async () => {
     const { ctx, norte, planId, ana } = await conPlan();
-    await conHorario(base, ctx, { sedeId: norte, alumnoId: ana, dias: [1, 4] });
+    await conHorario(base, ctx, {
+      sedeId: norte,
+      alumnoId: ana,
+      dias: [1, 4],
+      ahora: ALTA_DEL_HORARIO,
+    });
     const pedido = { alumnoId: ana, planId, sedeId: norte };
     await abonos().generarCuota(ctx, pedido);
     // Lunes 30/11, jueves 3/12, lunes 7/12 y jueves 10/12.
@@ -65,9 +80,30 @@ describe("generar la cuota", () => {
     });
   });
 
+  it("la clase que empezó antes de inscribirse no gasta del abono", async () => {
+    const { ctx, norte, planId, ana } = await conPlan();
+    // Se inscribe el lunes 30/11 a las 23:00, después de la clase de las 18:30 de ese día.
+    await conHorario(base, ctx, { sedeId: norte, alumnoId: ana, dias: [1], ahora: () => AHORA });
+    const pedido = { alumnoId: ana, planId, sedeId: norte };
+    expect(await abonos().generarCuota(ctx, pedido)).toMatchObject({
+      ok: true,
+      valor: { desde: "2026-11-30" },
+    });
+    // Gastan los lunes 7/12, 14/12, 21/12 y 28/12; el 30/11 no.
+    expect(await abonos().generarCuota(ctx, pedido)).toMatchObject({
+      ok: true,
+      valor: { desde: "2026-12-29" },
+    });
+  });
+
   it("los abonos de un alumno no se pisan, en ninguna sede", async () => {
     const { ctx, norte, sur, planId, ana } = await conPlan();
-    await conHorario(base, ctx, { sedeId: norte, alumnoId: ana, dias: [1] });
+    await conHorario(base, ctx, {
+      sedeId: norte,
+      alumnoId: ana,
+      dias: [1],
+      ahora: ALTA_DEL_HORARIO,
+    });
     const pedido = { alumnoId: ana, planId, sedeId: norte };
     await abonos().generarCuota(ctx, pedido);
     const pisada = { ok: false, error: { codigo: "ya-tiene-cuota" } };
