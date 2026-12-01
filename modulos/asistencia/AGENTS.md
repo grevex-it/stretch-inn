@@ -62,6 +62,11 @@ sede (0020).
     recuperaciones en cada una (recuperaciones menos avisos vigentes), solo donde sobran. Toma
     cada fecha con el mismo bloqueo que recuperar, así agenda inscribe a un fijo sin que una
     recuperación le gane el lugar en el medio. La API se lo pasa a `agenda`.
+- Para los reportes, con la `Transaccion` de `enContexto` (el permiso lo controla quien llama):
+  - `asistenciaEnPeriodo(tx, { sedes, desde, hasta })`: por cada sede pedida, en el orden pedido,
+    entre dos días (inclusive, hasta 62): `fechas` armadas y no canceladas, `canceladas`,
+    `presentes`, `ausentes`, `avisos` y `recuperaciones` vigentes. Las fechas salen de
+    `fechasEnPeriodo` de `agenda` (solo las ya armadas); después, una consulta por tabla.
 - `PERMISOS_ASISTENCIA`: la sección «Asistencia» del catálogo (`asistencia.ver`,
   `asistencia.tomar`, `asistencia.avisar`, `asistencia.recuperar`, `asistencia.configurar`).
 
