@@ -10,7 +10,8 @@ import type { ErrorDeAgenda, RepositorioAgenda } from "./puertos.ts";
 const DIAS_MAXIMOS = 62;
 const DIA = 86_400_000;
 
-function periodoValido(desde: string, hasta: string): boolean {
+/** De un día a otro (AAAA-MM-DD), hasta 62 días. */
+export function periodoValido(desde: string, hasta: string): boolean {
   const dia = /^\d{4}-\d{2}-\d{2}$/;
   if (!dia.test(desde) || !dia.test(hasta) || desde > hasta) return false;
   return (Date.parse(`${hasta}T00:00:00Z`) - Date.parse(`${desde}T00:00:00Z`)) / DIA < DIAS_MAXIMOS;

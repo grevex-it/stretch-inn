@@ -92,6 +92,11 @@ Para otros módulos (asistencia, abonos y reportes). Reciben la `Transaccion` de
   `profeId` null si la clase no tiene), en orden de fecha: las que ya terminaron y no se cancelaron, con su
   reemplazo. Arma antes las fechas que falten, como `clasesDictadas`. No controla permisos (los
   controla quien la llama) y falla con un período de más de 62 días.
+- `fechasEnPeriodo(tx, { sedes, desde, hasta })`: para los reportes de `asistencia`. Las fechas
+  **ya armadas** de las sedes pedidas entre dos días (inclusive, hasta 62), por hora, con las
+  canceladas (`{ id, sedeId, fecha, cancelada }`). Una sola consulta y solo lectura: no arma las
+  que falten (una fecha sin armar no tiene asistencia). No controla permisos; falla con un
+  período inválido.
 - `liberarLugares(tx, { alumnoId, ahora })`: la baja del alumno (0019). Da de baja sus
   inscripciones vigentes con fecha `ahora`, descuenta cada lugar de su clase y devuelve cuántas
   liberó; repetirla no tiene efecto doble. Escribe en las tablas de agenda, desde agenda: la
