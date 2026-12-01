@@ -1,6 +1,6 @@
 # 0024 — Tarifas y liquidación de los profes
 
-**Fecha:** 18/11/2026 · **Estado:** propuesta · Completa el pago a los profes de 0022.
+**Fecha:** 18/11/2026 · **Estado:** reemplazada por 0025 · Completaba el pago a los profes de 0022.
 
 ## Contexto
 

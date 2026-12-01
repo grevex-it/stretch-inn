@@ -26,6 +26,8 @@ alumnos y pagos que Stretch Inn completa hasta que arranque el sistema.
 
 ### Pago a los profes
 
+_Reemplazado por 0025: el sistema no calcula el pago a los profes; se carga a mano como un gasto._
+
 - **Por ahora, por clase dictada:** cada fecha no cancelada de una clase cuenta para su profe.
   El monto por clase y los detalles se definen más adelante.
 - Cada sede tiene su profe fijo (en Río Tercero, Lore): es el profe por defecto de sus clases.

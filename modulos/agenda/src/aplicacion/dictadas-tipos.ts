@@ -1,4 +1,4 @@
-// Las clases dictadas por los profes (0022, 0024): lo que devuelven el reporte y dictadasPorDia.
+// Las clases dictadas por los profes (0022, 0025): lo que devuelven el reporte y dictadasPorDia.
 
 /** Las clases que dio un profe (o las sin profe, con null) en un día. */
 export interface DictadasDelDia {

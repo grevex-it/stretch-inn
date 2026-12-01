@@ -115,8 +115,8 @@ describe("clasesDictadas", () => {
   });
 });
 
-describe("dictadasPorDia (para profesores, 0024)", () => {
-  it("cada día con quién dio sus clases: para pagar cada una con la tarifa de ese día", async () => {
+describe("dictadasPorDia (para reportes, 0025)", () => {
+  it("cada día con quién dio sus clases: para contar cuántas dio cada profe", async () => {
     const { ctx, norte, lore, lucia, desde, hasta } = await escenario();
     const primero = await lunes(ctx, norte, desde);
     await agenda.fijarProfeDeFecha(ctx, { id: primero.id, profeId: lucia });
