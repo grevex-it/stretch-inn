@@ -9,8 +9,8 @@ const PLANILLAS = ["asistencia", "planilla"] as const;
 let visitas = 0;
 
 /**
- * Las claves llevan el centro y la sede, y además la visita a la pantalla: la sesión no dice quién
- * es, y así lo que quedó de una visita anterior (quizá de otra persona) no se lee ni se pisa.
+ * Las claves llevan el centro y la sede, y además la visita a la pantalla: un guardado que
+ * responde tarde, de una visita anterior (quizá de otra sesión), no escribe en la de ahora.
  */
 export function useClaveDePlanilla() {
   const centro = useSesion().data?.centroActivo;

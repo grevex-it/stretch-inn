@@ -70,6 +70,14 @@ export function rutaDeFechas(pagina = 1) {
   return `/api/agenda/ocurrencias?sede=${NORTE}&desde=${desde}&pagina=${String(pagina)}`;
 }
 
+/** La sesión de quien usa Asistencia en la sede Norte; con `sesionId`, otra que entró después. */
+export function sesionDeAsistencia(permisos: string[], sesionId?: string) {
+  return enCentro([{ id: NORTE, nombre: "Norte" }], {
+    permisos: ["asistencia.ver", "agenda.ver", ...permisos],
+    ...(sesionId === undefined ? {} : { sesionId }),
+  });
+}
+
 /** Panel en Asistencia, con dos fechas en la semana y la planilla de la primera. */
 export async function abrirAsistencia(
   permisos: string[],
@@ -87,9 +95,7 @@ export async function abrirAsistencia(
       }))
     : [pagina(fechas)];
   const servidor = servidorFalso({
-    "GET /api/sesion": enCentro([{ id: NORTE, nombre: "Norte" }], {
-      permisos: ["asistencia.ver", "agenda.ver", ...permisos],
-    }),
+    "GET /api/sesion": sesionDeAsistencia(permisos),
     ...Object.fromEntries(paginas.map((cuerpo, i) => [`GET ${rutaDeFechas(i + 1)}`, cuerpo])),
     [`GET ${PLANILLA}?pagina=1`]: respuesta,
   });
