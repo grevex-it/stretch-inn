@@ -1,5 +1,5 @@
-// Lo que la API deniega (401 o 403) no queda a la vista: ni los datos que había ni sus acciones.
-// Ante cualquier otra falla se conservan (controles-listas.test.tsx).
+// Lo que la API rechaza (sin sesión, sin permiso, no existe) no queda a la vista: ni los datos que
+// había ni sus acciones. Ante una falla pasajera se conservan.
 import { QueryClientProvider } from "@tanstack/react-query";
 import { act, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
@@ -23,8 +23,8 @@ function falla(estado: number, mensaje: string) {
   return { estado, cuerpo: { error: { codigo: "falla", mensaje } } };
 }
 
-/** Una lista ya cargada, con un dato y una acción, cuya recarga la API deniega. */
-async function conRecargaDenegada() {
+/** Una lista ya cargada, con un dato y una acción, cuya recarga falla con ese estado. */
+async function conRecargaFallida(estado = 403, mensaje = "No tenés permiso.") {
   const nombres = z.object({ nombre: z.string() });
   const servidor = servidorFalso({
     "GET /api/sesion": enCentro([{ id: NORTE, nombre: "Norte" }]),
@@ -47,16 +47,19 @@ async function conRecargaDenegada() {
     </QueryClientProvider>,
   );
   await screen.findByText("Dato cargado");
-  servidor.responder(UNO, falla(403, "No tenés permiso."));
+  servidor.responder(UNO, falla(estado, mensaje));
   await act(() => cliente.invalidateQueries());
   await screen.findByRole("alert");
   return { servidor, usuario };
 }
 
-it("ante un 403 no quedan los datos ni sus acciones", async () => {
-  await conRecargaDenegada();
+it.each([
+  [403, "No tenés permiso."],
+  [404, "Esa clase no existe en la agenda."],
+])("ante un %i no quedan los datos ni sus acciones", async (estado, mensaje) => {
+  await conRecargaFallida(estado, mensaje);
 
-  expect(screen.getByRole("alert").textContent).toBe("No tenés permiso.");
+  expect(screen.getByRole("alert").textContent).toBe(mensaje);
   expect(screen.queryByText("Dato cargado")).toBeNull();
   expect(screen.queryByRole("button", { name: "Anular" })).toBeNull();
 });
@@ -99,7 +102,7 @@ it("ante un 401 no queda la lista: se vuelve al login", async () => {
 
 // Lo denegado tampoco se guarda: no vuelve con otra falla ni mientras se pide de nuevo.
 it("después de un 403, otra falla no trae de vuelta lo denegado", async () => {
-  const { servidor, usuario } = await conRecargaDenegada();
+  const { servidor, usuario } = await conRecargaFallida();
   servidor.responder(UNO, falla(503, "No pudimos actualizar."));
 
   await usuario.click(screen.getByRole("button", { name: "Reintentar" }));
@@ -120,4 +123,12 @@ it("con un 403 en otra página, reintentar no vuelve a mostrar la anterior", asy
 
   expect(await screen.findByText("Cargando…")).toBeDefined();
   expect(screen.queryByText("Plan uno")).toBeNull();
+});
+
+// 408 y 429 son pasajeros: la API no rechazó nada, así que se conserva como ante un 503.
+it.each([408, 429])("ante un %i los datos siguen a la vista", async (estado) => {
+  await conRecargaFallida(estado, "Probá de nuevo en un rato.");
+
+  expect(screen.getByRole("alert").textContent).toBe("Probá de nuevo en un rato.");
+  expect(screen.getByText("Dato cargado")).toBeDefined();
 });

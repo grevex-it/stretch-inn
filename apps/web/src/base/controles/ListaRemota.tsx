@@ -28,15 +28,21 @@ function Falla({
   );
 }
 
+/** La API rechazó el pedido (sin sesión, sin permiso, no existe…). 408 y 429 son pasajeros. */
+function esRechazo(error: unknown) {
+  if (!(error instanceof ErrorDeApi)) return false;
+  return error.estado >= 400 && error.estado < 500 && error.estado !== 408 && error.estado !== 429;
+}
+
 /**
- * Si la API deniega el acceso (401 o 403), olvida lo guardado de todas las páginas de la lista: no
- * se muestra ahora, ni vuelve con otra falla o mientras se pide de nuevo.
+ * Si la API rechaza el pedido, olvida lo guardado de todas las páginas de la lista: no se muestra
+ * ahora, ni vuelve con otra falla o mientras se pide de nuevo.
  */
-async function olvidandoLoDenegado<T>(cliente: QueryClient, lista: QueryKey, pedido: Promise<T>) {
+async function olvidandoLoRechazado<T>(cliente: QueryClient, lista: QueryKey, pedido: Promise<T>) {
   try {
     return await pedido;
   } catch (error) {
-    if (error instanceof ErrorDeApi && (error.estado === 401 || error.estado === 403)) {
+    if (esRechazo(error)) {
       for (const guardada of cliente.getQueryCache().findAll({ queryKey: lista })) {
         guardada.setState({ data: undefined, status: "pending" });
       }
@@ -63,7 +69,7 @@ export function ListaRemota<T>({
     queryKey: [...lista, pagina],
     queryFn: () => {
       const conPagina = ruta + (ruta.includes("?") ? "&" : "?") + "pagina=" + String(pagina);
-      return olvidandoLoDenegado(cliente, lista, consultar(conPagina, esquema));
+      return olvidandoLoRechazado(cliente, lista, consultar(conPagina, esquema));
     },
     // Mientras llega otra página queda la anterior, pero solo si es de la misma lista: nunca se
     // muestran datos de otra ruta, otro centro u otra sede como si fueran los pedidos.
@@ -79,7 +85,7 @@ export function ListaRemota<T>({
     />
   );
   // Si falla una recarga, lo que ya estaba no se desmonta: el motivo se suma arriba. Salvo que la
-  // API lo haya denegado: ahí ya no hay datos que mostrar.
+  // API haya rechazado el pedido: ahí ya no hay datos que mostrar.
   if (consulta.data === undefined) return falla;
   return (
     <>
