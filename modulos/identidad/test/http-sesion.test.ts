@@ -7,8 +7,9 @@ import { describe, expect, it, vi } from "vitest";
 import { rutasDeSesion, type Acceso } from "../src/index.ts";
 
 const SEDE = "0b0f3a3e-6a8f-4f58-9a43-1b2c3d4e5f60";
+const SESION = "5e550000-6a8f-4f58-9a43-1b2c3d4e5f60";
 const sesion: SesionDelPedido = {
-  sesionId: "s-1",
+  sesionId: SESION,
   cuentaId: "c-1",
   debeCambiarClave: false,
   centro: {
@@ -114,7 +115,9 @@ describe("estado, centro, sede, clave y salida", () => {
   it("GET /sesion devuelve el estado con el centro activo y sus permisos, sin repetir", async () => {
     const { servidor } = await app();
     const respuesta = await servidor.inject({ url: "/sesion" });
+    expect(respuesta.body).not.toContain("c-1");
     expect(respuesta.json()).toEqual({
+      sesionId: SESION,
       debeCambiarClave: false,
       centros: [{ id: SEDE, nombre: "Centro" }],
       centroActivo: {

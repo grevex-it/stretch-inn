@@ -12,13 +12,17 @@ El panel del centro: React + TypeScript + Vite + TanStack Router y Query (ver
     panel: sirve sin conexión y sin Google Fonts. `--si-fuente` la toma.
   - `api.ts`: el único lugar que hace `fetch`. `consultar(ruta, esquema)` valida la respuesta
     con el contrato; `enviar(metodo, ruta, cuerpo)` para los cambios, y
-    `enviarYLeer(metodo, ruta, esquema, cuerpo)` cuando hace falta la respuesta.
-  - `consultas.ts`: cliente de TanStack Query. Un 401 en cualquier pedido vuelve al login.
+    `enviarYLeer(metodo, ruta, esquema, cuerpo)` cuando hace falta la respuesta. Todo lo que no
+    es GET nombra la sesión de la pantalla (`x-sesion`, que fija solo `Puerta`).
+  - `consultas.ts`: cliente de TanStack Query. Un 401 en cualquier pedido vuelve al login; un 412
+    `sesion-cambiada` vuelve a pedir la sesión.
   - `sesion.ts`: `useSesion`, `usePermiso(permiso)` y las acciones de la sesión (entrar, salir,
     centro, sede, clave). El centro activo trae su `zonaHoraria`: toda fecha de la API viene en
     UTC y se muestra en esa zona, nunca en la del navegador.
   - `estructura/Navegacion.tsx`: las secciones del menú. Cada una se muestra solo con su permiso.
-  - `Puerta.tsx`: según la sesión muestra login, clave temporal, elegir centro o el panel.
+  - `Puerta.tsx`: según la sesión muestra login, clave temporal, elegir centro o el panel. Si la
+    sesión pasa a ser otra sin pasar por el login (entraron en otra pestaña), desmonta todo y
+    muestra `acceso/SesionCambiada.tsx` (0017, «Sesión por pestaña»).
   - `rutas.tsx`: las rutas. Cada módulo suma las suyas como hijas de la raíz.
   - `controles/`: campo (obligatorio salvo `opcional`), botón, aviso, formulario y paginación;
     `ListaRemota` y `FormularioRemoto` para listas y formularios contra la API, y
@@ -87,6 +91,10 @@ index.ts`), como en el backend (regla 4). Ahí se exporta solo lo pensado para o
   aplica la API**. Nunca confíes en el front para eso.
 - Cambiar de centro o de sede cambia qué datos se ven: esas acciones invalidan todas las
   consultas.
+- Un borrador vive en el estado de React, debajo de `Puerta`: nunca en variables de módulo ni en
+  el navegador (`localStorage` y parecidos). Así se descarta solo cuando la sesión cambia.
+- Todo cambio se manda con `useMutation` y no se guarda nada desde un `useLayoutEffect` al
+  montar: la sesión de la pantalla todavía no está fijada.
 - Estilos con CSS Modules, un archivo por componente. Nada de CSS global salvo
   `src/base/estilos.css`. Solo variables `--si-…` de `@app/ui`, y solo pares de color que
   controla su test.

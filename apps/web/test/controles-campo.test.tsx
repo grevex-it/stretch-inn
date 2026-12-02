@@ -1,7 +1,7 @@
 // El campo común: su ayuda se lee junto con él. Se prueba en el cambio de la clave temporal.
 import { screen } from "@testing-library/react";
 import { afterEach, expect, it, vi } from "vitest";
-import { montarPanel } from "./render.tsx";
+import { montarPanel, SESION } from "./render.tsx";
 import { servidorFalso } from "./servidor-falso.ts";
 
 afterEach(() => {
@@ -12,7 +12,7 @@ async function abrirCambioDeClave() {
   servidorFalso({
     "GET /api/sesion": {
       estado: 200,
-      cuerpo: { debeCambiarClave: true, centros: [], centroActivo: null },
+      cuerpo: { sesionId: SESION, debeCambiarClave: true, centros: [], centroActivo: null },
     },
   });
   montarPanel();

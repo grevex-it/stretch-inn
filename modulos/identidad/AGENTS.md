@@ -90,7 +90,8 @@ Login y sesiones (0017):
   `elegirSede`, `salir` y `cambiarClave`.
 - `rutasDeSesion(acceso)`: plugin de Fastify con `POST/GET/DELETE /sesion` y
   `PUT /sesion/centro`, `/sesion/sede` y `/sesion/clave`. La API resuelve la sesión antes
-  (`apps/api/src/base/sesion.ts`).
+  (`apps/api/src/base/sesion.ts`). `GET /sesion` trae el `sesionId` de esa sesión, sin el id de
+  la cuenta ni del usuario (0017, «Sesión por pestaña»).
 
 Equipo del centro (0017):
 

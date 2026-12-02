@@ -62,6 +62,9 @@ importers:
       '@app/caja':
         specifier: workspace:*
         version: link:../../modulos/caja
+      '@app/contratos':
+        specifier: workspace:*
+        version: link:../../paquetes/contratos
       '@app/gastos':
         specifier: workspace:*
         version: link:../../modulos/gastos

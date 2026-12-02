@@ -26,12 +26,15 @@ export const CENTRO = "0b0f3a3e-6a8f-4f58-9a43-1b2c3d4e5f60";
 export const OTRO_CENTRO = "1b0f3a3e-6a8f-4f58-9a43-1b2c3d4e5f61";
 export const NORTE = "2b0f3a3e-6a8f-4f58-9a43-1b2c3d4e5f62";
 export const SUR = "3b0f3a3e-6a8f-4f58-9a43-1b2c3d4e5f63";
+/** Fijo: si cambiara en cada pedido, cualquier relectura parecería que entraron de nuevo. */
+export const SESION = "7b0f3a3e-6a8f-4f58-9a43-1b2c3d4e5f67";
 
 interface Cambios {
   sedeActiva?: string;
   sedeCambiada?: boolean;
   centros?: number;
   permisos?: string[];
+  sesionId?: string;
 }
 
 /** Estado de una sesión trabajando en el centro, con las sedes indicadas. */
@@ -44,6 +47,7 @@ export function enCentro(sedes: { id: string; nombre: string }[], cambios: Cambi
   return {
     estado: 200,
     cuerpo: {
+      sesionId: cambios.sesionId ?? SESION,
       debeCambiarClave: false,
       centros,
       centroActivo: {

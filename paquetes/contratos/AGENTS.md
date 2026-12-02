@@ -33,7 +33,9 @@ acuerdo.
 
 - `pedidoDeIngreso`, `pedidoDeCentro`, `pedidoDeSede`, `pedidoDeCambioDeClave` y
   `estadoDeSesion`, con sus tipos (`PedidoDeIngreso`, `EstadoDeSesion`, …). El centro activo
-  trae su `zonaHoraria`: el panel muestra las fechas en esa zona (regla 3).
+  trae su `zonaHoraria`: el panel muestra las fechas en esa zona (regla 3). El estado trae
+  `sesionId` y `ENCABEZADO_DE_SESION` es el encabezado en que el panel lo devuelve con cada
+  cambio (0017, «Sesión por pestaña»).
 - `pedidoDePagina` (query `?pagina=N`, de a 50), `pedidoDeAlta`, `paginaDeEquipo`,
   `paginaDeRoles`, `altaHecha` y `claveGenerada`, con sus tipos. Cada integrante del equipo
   trae `esQuienConsulta`: sus acciones no se le aplican a sí mismo.

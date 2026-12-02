@@ -1,6 +1,12 @@
 // Login y sesión (ver docs/decisiones/0017): lo que el panel manda y lo que la API responde.
 import { z } from "zod";
 
+/**
+ * El panel manda acá el `sesionId` que está mostrando en cada pedido que cambia datos: la cookie
+ * es una sola para todas las pestañas y la API rechaza lo que venga de otra sesión (0017).
+ */
+export const ENCABEZADO_DE_SESION = "x-sesion";
+
 /** Tope de largo de la clave: scrypt sobre textos enormes sirve para atacar la CPU. */
 const LARGO_MAXIMO_DE_CLAVE = 1024;
 const LARGO_MINIMO_DE_CLAVE_NUEVA = 10;
@@ -32,6 +38,11 @@ const conNombre = z.object({ id: z.uuid(), nombre: z.string() });
 
 /** Respuesta de GET /sesion: quién es y dónde está trabajando. */
 export const estadoDeSesion = z.object({
+  /**
+   * El id de la sesión, no de la persona (0017): cambia al volver a entrar. Con él el panel nota
+   * que en otra pestaña entró alguien.
+   */
+  sesionId: z.uuid(),
   debeCambiarClave: z.boolean(),
   centros: z.array(conNombre),
   centroActivo: z

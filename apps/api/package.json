@@ -16,6 +16,7 @@
     "@app/agenda": "workspace:*",
     "@app/asistencia": "workspace:*",
     "@app/caja": "workspace:*",
+    "@app/contratos": "workspace:*",
     "@app/gastos": "workspace:*",
     "@app/identidad": "workspace:*",
     "@app/nucleo": "workspace:*",

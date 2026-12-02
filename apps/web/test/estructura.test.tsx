@@ -1,7 +1,7 @@
 // La estructura del panel: centro y sede activa, aviso de sede cambiada, salir y sesión vencida.
 import { screen, within } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { enCentro, montarPanel, NORTE, SIN_SESION, SUR } from "./render.tsx";
+import { enCentro, montarPanel, NORTE, SESION, SIN_SESION, SUR } from "./render.tsx";
 import { servidorFalso } from "./servidor-falso.ts";
 
 afterEach(() => {
@@ -63,6 +63,29 @@ describe("centro", () => {
     await vi.waitFor(() => {
       expect(servidor.pedidos.some((p) => p.clave === "PUT /api/sesion/centro")).toBe(true);
     });
+  });
+});
+
+describe("la sesión que muestra la pestaña", () => {
+  it("cada cambio dice cuál es, también el que no lleva cuerpo; las lecturas no", async () => {
+    const servidor = servidorFalso({
+      "GET /api/sesion": enCentro(DOS_SEDES),
+      "PUT /api/sesion/sede": { estado: 204 },
+      "DELETE /api/sesion": { estado: 204 },
+    });
+    const usuario = montarPanel();
+    await usuario.selectOptions(await screen.findByLabelText("Sede"), SUR);
+    await usuario.click(screen.getByRole("button", { name: "Salir" }));
+    await screen.findByRole("button", { name: "Entrar" });
+
+    const indicadas = (metodo: string) =>
+      servidor.pedidos
+        .filter((p) => p.clave.startsWith(`${metodo} `))
+        .map((p) => new Headers(p.init?.headers).get("x-sesion"));
+    expect(indicadas("PUT")).toEqual([SESION]);
+    expect(indicadas("DELETE")).toEqual([SESION]);
+    expect(indicadas("GET").length).toBeGreaterThan(0);
+    expect(indicadas("GET").every((indicada) => indicada === null)).toBe(true);
   });
 });
 

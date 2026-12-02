@@ -7,19 +7,27 @@ import {
 } from "@app/contratos";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { consultar, enviar, ErrorDeApi } from "./api.ts";
-import { CLAVE_DE_SESION, olvidarSesion } from "./consultas.ts";
+import { CLAVE_DE_SESION, olvidarDatos, olvidarSesion } from "./consultas.ts";
+
+async function pedirSesion(): Promise<EstadoDeSesion | null> {
+  try {
+    return await consultar("/sesion", estadoDeSesion);
+  } catch (error) {
+    if (error instanceof ErrorDeApi && error.estado === 401) return null;
+    throw error;
+  }
+}
 
 /** El estado de la sesión, o null si no hay sesión (hay que entrar). */
 export function useSesion() {
   return useQuery({
     queryKey: CLAVE_DE_SESION,
-    queryFn: async (): Promise<EstadoDeSesion | null> => {
-      try {
-        return await consultar("/sesion", estadoDeSesion);
-      } catch (error) {
-        if (error instanceof ErrorDeApi && error.estado === 401) return null;
-        throw error;
-      }
+    queryFn: async ({ client }) => {
+      const nueva = await pedirSesion();
+      const anterior = client.getQueryData<EstadoDeSesion | null>(CLAVE_DE_SESION);
+      // La caché es de una sesión: si ya es otra (o ninguna), se olvida antes de guardar la nueva.
+      if (anterior && anterior.sesionId !== nueva?.sesionId) olvidarDatos(client);
+      return nueva;
     },
   });
 }

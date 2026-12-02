@@ -1,5 +1,5 @@
 // La API resuelve la sesión de cada pedido y exige lo que declara la ruta (0007 y 0017).
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import type { SesionDelPedido } from "@app/plataforma";
 import { appDePrueba, conCookie, PANEL, sesionCon } from "./ayudas.ts";
 
@@ -62,7 +62,7 @@ describe("sesión", () => {
     const clave = await app.inject({
       method: "PUT",
       url: "/clave",
-      headers: { ...conCookie("t"), origin: PANEL },
+      headers: { ...conCookie("t"), origin: PANEL, "x-sesion": "sesion-1" },
     });
     expect(clave.statusCode).toBe(200);
   });
@@ -102,11 +102,92 @@ describe("Origin en los pedidos que cambian datos", () => {
     const post = await app.inject({
       method: "POST",
       url: "/caja",
-      headers: { ...conCookie("t"), origin: PANEL },
+      headers: { ...conCookie("t"), origin: PANEL, "x-sesion": "sesion-1" },
     });
     expect(post.statusCode).toBe(200);
     const get = await app.inject({ url: "/caja", headers: conCookie("t") });
     expect(get.statusCode).toBe(200);
+  });
+});
+
+describe("la sesión de la pestaña en las escrituras", () => {
+  /** Rutas que anotan si llegaron a correr. */
+  function conEscrituras(permisos: Parameters<typeof sesionCon>[0] = ["caja.ver"]) {
+    const { app } = appDePrueba({ sesiones: { t: sesionCon(permisos) } });
+    const corrio = vi.fn(() => ({ ok: true }));
+    for (const method of ["POST", "PUT", "DELETE"] as const) {
+      app.route({ method, url: "/caja", config: { permiso: "caja.ver" }, handler: corrio });
+    }
+    const escribir = (method: "POST" | "PUT" | "DELETE", extra: Record<string, string> = {}) =>
+      app.inject({
+        method,
+        url: "/caja",
+        headers: { ...conCookie("t"), origin: PANEL, ...extra },
+      });
+    return { app, corrio, escribir };
+  }
+
+  it.each(["POST", "PUT", "DELETE"] as const)(
+    "un %s que indica otra sesión responde 412 y la ruta no corre",
+    async (method) => {
+      const { corrio, escribir } = conEscrituras();
+      const respuesta = await escribir(method, { "x-sesion": "sesion-de-antes" });
+      expect(respuesta.statusCode).toBe(412);
+      expect(respuesta.json()).toEqual({
+        error: {
+          codigo: "sesion-cambiada",
+          mensaje: "La sesión cambió en otra pestaña: no se guardó nada.",
+        },
+      });
+      expect(corrio).not.toHaveBeenCalled();
+    },
+  );
+
+  it.each(["POST", "PUT", "DELETE"] as const)(
+    "un %s que no indica la sesión responde 428 y la ruta no corre",
+    async (method) => {
+      const { corrio, escribir } = conEscrituras();
+      const respuesta = await escribir(method);
+      expect(respuesta.statusCode).toBe(428);
+      expect(respuesta.json()).toEqual({
+        error: { codigo: "sesion-sin-indicar", mensaje: "Recargá la página para seguir." },
+      });
+      expect(corrio).not.toHaveBeenCalled();
+    },
+  );
+
+  it("con otra sesión y sin el permiso responde 412, no 403: primero que se entere del cambio", async () => {
+    const { escribir } = conEscrituras(["agenda.ver"]);
+    const respuesta = await escribir("POST", { "x-sesion": "sesion-de-antes" });
+    expect(respuesta.statusCode).toBe(412);
+    expect(respuesta.json()).toEqual(error("sesion-cambiada"));
+  });
+
+  it("no la piden las lecturas ni las rutas públicas", async () => {
+    const { app } = conRutas({ t: sesionCon(["caja.ver"]) });
+    for (const method of ["GET", "HEAD"] as const) {
+      const lectura = await app.inject({ method, url: "/caja", headers: conCookie("t") });
+      expect(lectura.statusCode).toBe(200);
+    }
+    const login = await app.inject({
+      method: "POST",
+      url: "/entrar",
+      headers: { ...conCookie("t"), origin: PANEL },
+    });
+    expect(login.statusCode).toBe(200);
+  });
+
+  it("antes van la sesión vencida (401) y el Origin ajeno (403)", async () => {
+    const { app, escribir } = conEscrituras();
+    const sinCookie = await app.inject({
+      method: "POST",
+      url: "/caja",
+      headers: { origin: PANEL, "x-sesion": "sesion-de-antes" },
+    });
+    expect(sinCookie.statusCode).toBe(401);
+    const ajeno = await escribir("POST", { origin: "https://otro.com", "x-sesion": "sesion-1" });
+    expect(ajeno.statusCode).toBe(403);
+    expect(ajeno.json()).toEqual(error("origen-invalido"));
   });
 });
 

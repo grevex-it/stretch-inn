@@ -1,7 +1,15 @@
 // Entrar, clave temporal y elegir centro (0017), con el panel montado entero.
 import { screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { CENTRO, enCentro, montarPanel, NORTE, OTRO_CENTRO, SIN_SESION } from "./render.tsx";
+import {
+  CENTRO,
+  enCentro,
+  montarPanel,
+  NORTE,
+  OTRO_CENTRO,
+  SESION,
+  SIN_SESION,
+} from "./render.tsx";
 import { servidorFalso } from "./servidor-falso.ts";
 
 afterEach(() => {
@@ -60,7 +68,7 @@ describe("clave temporal", () => {
     const servidor = servidorFalso({
       "GET /api/sesion": {
         estado: 200,
-        cuerpo: { debeCambiarClave: true, centros: [], centroActivo: null },
+        cuerpo: { sesionId: SESION, debeCambiarClave: true, centros: [], centroActivo: null },
       },
       "PUT /api/sesion/clave": { estado: 204 },
     });
@@ -93,6 +101,7 @@ describe("elegir centro", () => {
       "GET /api/sesion": {
         estado: 200,
         cuerpo: {
+          sesionId: SESION,
           debeCambiarClave: false,
           centros: [
             { id: CENTRO, nombre: "Centro Uno" },
@@ -116,7 +125,7 @@ describe("elegir centro", () => {
     servidorFalso({
       "GET /api/sesion": {
         estado: 200,
-        cuerpo: { debeCambiarClave: false, centros: [], centroActivo: null },
+        cuerpo: { sesionId: SESION, debeCambiarClave: false, centros: [], centroActivo: null },
       },
     });
     montarPanel();
