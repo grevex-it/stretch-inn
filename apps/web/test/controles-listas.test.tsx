@@ -1,6 +1,7 @@
 // Las listas remotas mientras cargan o fallan. Se prueban desde Abonos, que lista los planes.
 import { QueryClientProvider } from "@tanstack/react-query";
-import { render, screen } from "@testing-library/react";
+import { act, render, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { afterEach, expect, it, vi } from "vitest";
 import { z } from "zod";
 import { ListaRemota } from "../src/base/controles/ListaRemota.tsx";
@@ -123,5 +124,87 @@ it("si la API falla muestra su mensaje y «Reintentar»; al tocarlo aparecen los
 
   expect(await screen.findByText("Plan uno")).toBeDefined();
   expect(screen.queryByRole("alert")).toBeNull();
+  expect(screen.queryByRole("button", { name: "Reintentar" })).toBeNull();
+});
+
+const SIN_SERVICIO = {
+  estado: 503,
+  cuerpo: { error: { codigo: "temporal", mensaje: "No pudimos actualizar." } },
+};
+
+/** Una lista ya cargada, con algo escrito adentro, cuya recarga falla. */
+async function conRecargaFallida() {
+  const nombres = z.object({ nombre: z.string() });
+  const bien = { estado: 200, cuerpo: { nombre: "Dato cargado" } };
+  const servidor = servidorFalso({ "GET /api/sesion": SESION, "GET /api/uno?pagina=1": bien });
+  const cliente = crearClienteDeConsultas({ reintentar: false });
+  const usuario = userEvent.setup();
+  render(
+    <QueryClientProvider client={cliente}>
+      <ListaRemota
+        ruta="/uno"
+        esquema={nombres}
+        mostrar={(datos) => (
+          <label>
+            {datos.nombre}
+            <input />
+          </label>
+        )}
+      />
+    </QueryClientProvider>,
+  );
+  await usuario.type(await screen.findByLabelText("Dato cargado"), "a medio escribir");
+  servidor.responder("GET /api/uno?pagina=1", SIN_SERVICIO);
+  await act(() => cliente.invalidateQueries());
+  await screen.findByRole("alert");
+  return { servidor, usuario, bien };
+}
+
+it("si falla una recarga, los datos que había siguen a la vista con el motivo", async () => {
+  await conRecargaFallida();
+
+  expect(screen.getByRole("alert").textContent).toBe("No pudimos actualizar.");
+  expect(screen.getByLabelText<HTMLInputElement>("Dato cargado").value).toBe("a medio escribir");
+  expect(screen.getByRole("button", { name: "Reintentar" })).toBeDefined();
+});
+
+it("mientras reintenta una recarga, el botón se ve ocupado y no pide dos veces", async () => {
+  const { servidor, usuario, bien } = await conRecargaFallida();
+  servidor.responder("GET /api/uno?pagina=1", bien);
+  const soltar = retener("GET /api/uno?pagina=1");
+  const pedidos = () => servidor.pedidos.filter((p) => p.clave === "GET /api/uno?pagina=1").length;
+  const antes = pedidos();
+  const boton = screen.getByRole<HTMLButtonElement>("button", { name: "Reintentar" });
+
+  await usuario.click(boton);
+
+  await vi.waitFor(() => {
+    expect(boton.textContent).toBe("Reintentando…");
+  });
+  expect(boton.getAttribute("aria-busy")).toBe("true");
+  expect(boton.disabled).toBe(true);
+  await usuario.click(boton);
+  expect(pedidos()).toBe(antes + 1);
+
+  soltar();
+  await vi.waitFor(() => {
+    expect(screen.queryByRole("alert")).toBeNull();
+  });
+  expect(screen.queryByRole("button", { name: /Reintenta/ })).toBeNull();
+});
+
+it("mientras reintenta la primera carga, se ve «Cargando…» y no queda el botón activo", async () => {
+  const servidor = servidorFalso({
+    "GET /api/sesion": SESION,
+    [`${PLANES}1`]: SIN_SERVICIO,
+  });
+  const usuario = await abrirAbonos();
+  const boton = await screen.findByRole("button", { name: "Reintentar" });
+  servidor.responder(`${PLANES}1`, planes(1, "Plan uno", 1));
+  retener(`${PLANES}1`);
+
+  await usuario.click(boton);
+
+  expect(await screen.findByText("Cargando…")).toBeDefined();
   expect(screen.queryByRole("button", { name: "Reintentar" })).toBeNull();
 });

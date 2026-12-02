@@ -26,4 +26,5 @@
   display: grid;
   justify-items: start;
   gap: var(--si-espacio-3);
+  margin-bottom: var(--si-espacio-3);
 }

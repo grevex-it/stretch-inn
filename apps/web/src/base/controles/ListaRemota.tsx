@@ -8,6 +8,26 @@ import { Boton } from "./Boton.tsx";
 import { Paginacion } from "./Paginacion.tsx";
 import estilos from "./ListaRemota.module.css";
 
+/** El motivo y cómo volver a intentarlo. */
+function Falla({
+  error,
+  reintentando,
+  alReintentar,
+}: {
+  error: Error;
+  reintentando: boolean;
+  alReintentar: () => void;
+}) {
+  return (
+    <div className={estilos.error}>
+      <Aviso tono="error">{mensajeDe(error)}</Aviso>
+      <Boton variante="secundario" ocupado={reintentando} alHacerClic={alReintentar}>
+        {reintentando ? "Reintentando…" : "Reintentar"}
+      </Boton>
+    </div>
+  );
+}
+
 export function ListaRemota<T>({
   ruta,
   esquema,
@@ -31,18 +51,18 @@ export function ListaRemota<T>({
       lista.every((parte, i) => anterior?.queryKey[i] === parte) ? datos : undefined,
   });
   if (consulta.isPending) return <p role="status">Cargando…</p>;
-  if (consulta.isError) {
-    return (
-      <div className={estilos.error}>
-        <Aviso tono="error">{mensajeDe(consulta.error)}</Aviso>
-        <Boton variante="secundario" alHacerClic={() => void consulta.refetch()}>
-          Reintentar
-        </Boton>
-      </div>
-    );
-  }
+  const falla = consulta.isError && (
+    <Falla
+      error={consulta.error}
+      reintentando={consulta.isFetching}
+      alReintentar={() => void consulta.refetch()}
+    />
+  );
+  // Si falla una recarga, lo que ya estaba no se desmonta: el motivo se suma arriba.
+  if (consulta.data === undefined) return falla;
   return (
     <>
+      {falla}
       {mostrar(consulta.data, alIrA)}
       {consulta.isPlaceholderData && (
         <p role="status" className={estilos.actualizando}>
