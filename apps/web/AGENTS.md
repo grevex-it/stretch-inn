@@ -65,8 +65,10 @@ El panel del centro: React + TypeScript + Vite + TanStack Router y Query (ver
     marcó queda «Sin marcar». Lo sin guardar se señala, se puede quitar y vive por fecha por encima
     de las tarjetas (`lotes.ts`): no se pierde al ver otra fecha, al paginar ni si falla una
     recarga (sí al salir de Asistencia o cambiar de sede o de centro). Hasta 100 marcas por pedido.
-    El guardado es optimista (0013): si falla, vuelven los estados anteriores con el motivo y lo
-    elegido queda para reintentar.
+    El guardado es optimista (0013): lo que viaja se muestra encima de la planilla sin tocar la
+    caché (reabrir no lo pisa); si falla, se ven los estados anteriores con el motivo y lo elegido
+    queda para reintentar. Con 403 o 404 no se muestra nada de lo cacheado. Las claves de la
+    planilla son por visita a la pantalla, porque la sesión no dice quién es.
   - `abonos/`: planes (con las clases del paquete), precio por sede y generar la cuota (0020).
     `ciclo.ts` muestra la cuota con su inicio y sus clases («Desde el 30/11/2026 · 4 clases»).
     Ofrece `CuotasDelAlumno`: la lista paginada de cuotas de un alumno, con una acción por cuota

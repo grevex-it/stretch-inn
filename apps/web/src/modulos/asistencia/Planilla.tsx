@@ -37,14 +37,14 @@ export function Planilla({
   dia: string;
   marcas: Marcas;
 }) {
-  const { consulta, alIrA } = usePlanilla(fecha);
+  const { planilla, error, cargando, alIrA } = usePlanilla(fecha, marcas.clave);
   const permitido = usePermiso("asistencia.tomar");
-  const datos = consulta.data;
+  const datos = planilla && marcas.comoSeVe(planilla);
   return (
     <section className={estilos.planilla}>
       <Titulo texto={`Planilla de ${nombre} · ${fechaLegible(dia)}`} />
-      {consulta.isPending && <p role="status">Cargando…</p>}
-      {consulta.isError && <Aviso tono="error">{mensajeDe(consulta.error)}</Aviso>}
+      {cargando && <p role="status">Cargando…</p>}
+      {error && <Aviso tono="error">{mensajeDe(error)}</Aviso>}
       {datos && (
         <Contenido
           datos={datos}

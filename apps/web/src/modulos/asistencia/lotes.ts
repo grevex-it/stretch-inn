@@ -5,10 +5,10 @@ import {
   type PedidoDeAsistencia,
   type PlanillaDeAsistencia,
 } from "@app/contratos";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQueryClient, type QueryKey } from "@tanstack/react-query";
 import { useState } from "react";
 import { enviar } from "../../base/api.ts";
-import { useClaveDePlanilla } from "./consultas.ts";
+import { useClaveDePlanilla, type PaginaConsultada } from "./consultas.ts";
 
 export type Estado = PedidoDeAsistencia["marcas"][number]["estado"];
 
@@ -18,12 +18,18 @@ const MAXIMO = 100;
 interface Lote {
   /** Lo marcado y todavía sin guardar, de todas las páginas de la planilla. */
   pendientes: ReadonlyMap<string, Estado>;
-  guardando: boolean;
+  /** El pedido que se está guardando. */
+  enVuelo: PedidoDeAsistencia | null;
   guardada: boolean;
   error: Error | null;
 }
 
 export interface Marcas extends Lote {
+  /** Con la que se consulta la planilla de la fecha. */
+  clave: QueryKey;
+  guardando: boolean;
+  /** La planilla con lo que se está guardando encima de lo que haya contestado la API. */
+  comoSeVe: (planilla: PlanillaDeAsistencia) => PlanillaDeAsistencia;
   /** Ya no entra otro alumno en el pedido. */
   lleno: boolean;
   marcar: (alumnoId: string, estado: Estado, guardado: Estado | null) => void;
@@ -32,7 +38,7 @@ export interface Marcas extends Lote {
   guardar: () => void;
 }
 
-const VACIO: Lote = { pendientes: new Map(), guardando: false, guardada: false, error: null };
+const VACIO: Lote = { pendientes: new Map(), enVuelo: null, guardada: false, error: null };
 
 type CambiarLote = (fecha: string, cambio: (lote: Lote) => Partial<Lote>) => void;
 
@@ -50,31 +56,26 @@ function conMarcas(planilla: PlanillaDeAsistencia, { marcas }: PedidoDeAsistenci
 }
 
 /**
- * Guardar optimista (0013): las marcas se ven en el momento, en todas las páginas ya vistas, y si
- * la API falla vuelve lo que había. Lo marcado se olvida solo cuando se guardó.
+ * Guardar optimista (0013): mientras viaja, el pedido se muestra encima de la planilla sin tocar la
+ * caché, así ninguna consulta lo pisa y, si la API falla, no hay nada que restaurar. Recién cuando
+ * se guardó pasa a la caché, solo a las páginas que sigan ahí.
  */
-function useTomarAsistencia(cambiar: CambiarLote) {
+function useTomarAsistencia(cambiar: CambiarLote, claveDe: (fecha: string) => QueryKey) {
   const cliente = useQueryClient();
-  const claveDe = useClaveDePlanilla();
   return useMutation({
     mutationFn: ({ fecha, pedido }: { fecha: string; pedido: PedidoDeAsistencia }) =>
       enviar("PUT", `/asistencia/fechas/${fecha}`, pedidoDeAsistencia.parse(pedido)),
-    onMutate: async ({ fecha, pedido }) => {
+    onSuccess: async (_respuesta, { fecha, pedido }) => {
       const queryKey = claveDe(fecha);
+      // Una consulta que salió antes de guardar traería lo viejo.
       await cliente.cancelQueries({ queryKey });
-      const antes = cliente.getQueriesData<PlanillaDeAsistencia>({ queryKey });
-      cliente.setQueriesData<PlanillaDeAsistencia>(
-        { queryKey },
-        (planilla) => planilla && conMarcas(planilla, pedido),
+      cliente.setQueriesData<PaginaConsultada>({ queryKey }, (pagina) =>
+        pagina && !("negada" in pagina) ? conMarcas(pagina, pedido) : pagina,
       );
-      return { antes };
-    },
-    onSuccess: (_respuesta, { fecha }) => {
       cambiar(fecha, () => ({ ...VACIO, guardada: true }));
     },
-    onError: (error, { fecha }, contexto) => {
-      for (const [clave, planilla] of contexto?.antes ?? []) cliente.setQueryData(clave, planilla);
-      cambiar(fecha, () => ({ guardando: false, error }));
+    onError: (error, { fecha }) => {
+      cambiar(fecha, () => ({ enVuelo: null, error }));
     },
     onSettled: (_respuesta, _error, { fecha }) => {
       void cliente.invalidateQueries({ queryKey: claveDe(fecha) });
@@ -101,11 +102,16 @@ export function useLotes() {
       return new Map(anteriores).set(fecha, { ...lote, ...cambio(lote) });
     });
   };
-  const { mutate } = useTomarAsistencia(cambiar);
+  const claveDe = useClaveDePlanilla();
+  const { mutate } = useTomarAsistencia(cambiar, claveDe);
   return (fecha: string): Marcas => {
     const lote = lotes.get(fecha) ?? VACIO;
+    const { enVuelo } = lote;
     return {
       ...lote,
+      clave: claveDe(fecha),
+      guardando: enVuelo !== null,
+      comoSeVe: (planilla) => (enVuelo ? conMarcas(planilla, enVuelo) : planilla),
       lleno: lote.pendientes.size >= MAXIMO,
       // Volver a lo que ya estaba guardado deja de ser un cambio.
       marcar: (alumnoId, estado, guardado) => {
@@ -116,8 +122,9 @@ export function useLotes() {
       },
       guardar: () => {
         const marcas = [...lote.pendientes].map(([alumnoId, estado]) => ({ alumnoId, estado }));
-        cambiar(fecha, () => ({ guardando: true, guardada: false, error: null }));
-        mutate({ fecha, pedido: { marcas } });
+        const pedido = { marcas };
+        cambiar(fecha, () => ({ enVuelo: pedido, guardada: false, error: null }));
+        mutate({ fecha, pedido });
       },
     };
   };
