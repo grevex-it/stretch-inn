@@ -1,6 +1,7 @@
 // Decide qué ve la persona según su sesión: entrar, cambiar la clave temporal, elegir centro o el
 // panel. Es experiencia de usuario: la seguridad la aplica la API en cada pedido.
 import type { EstadoDeSesion } from "@app/contratos";
+import { useQueryClient } from "@tanstack/react-query";
 import { Fragment, useLayoutEffect, useState, type ReactNode } from "react";
 import { CambiarClave } from "./acceso/CambiarClave.tsx";
 import { ElegirCentro } from "./acceso/ElegirCentro.tsx";
@@ -10,6 +11,7 @@ import { TarjetaDeAcceso } from "./acceso/TarjetaDeAcceso.tsx";
 import { Aviso, mensajeDe } from "./controles/Aviso.tsx";
 import { Boton } from "./controles/Boton.tsx";
 import { fijarSesionDelPanel } from "./api.ts";
+import { descartarCambios } from "./consultas.ts";
 import { useSesion } from "./sesion.ts";
 
 /**
@@ -18,6 +20,14 @@ import { useSesion } from "./sesion.ts";
  */
 function ConSesion({ sesionId, children }: { sesionId: string; children: ReactNode }) {
   const [montada, setMontada] = useState(sesionId);
+  const cliente = useQueryClient();
+  // Al dejar de ser esta la sesión (hay otra, o ninguna), lo que no llegó a salir no sale nunca.
+  useLayoutEffect(
+    () => () => {
+      descartarCambios(cliente);
+    },
+    [cliente, sesionId],
+  );
   // La montada y no la última leída: mientras lo viejo siga en pantalla, la API se lo rechaza.
   useLayoutEffect(() => {
     fijarSesionDelPanel(montada);

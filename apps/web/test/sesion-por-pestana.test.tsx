@@ -1,8 +1,10 @@
 // La cookie es una sola para todas las pestañas (0017): si en otra entran de nuevo, esta descarta
 // lo que tenía en pantalla y en memoria, para no mezclar datos ni guardar a nombre de otra persona.
+import { onlineManager } from "@tanstack/react-query";
 import { act, screen } from "@testing-library/react";
 import type { UserEvent } from "@testing-library/user-event";
 import { afterEach, expect, it, vi } from "vitest";
+import { CLAVE_DE_SESION, crearClienteDeConsultas } from "../src/base/consultas.ts";
 import {
   abrirEquipo,
   ANA,
@@ -18,6 +20,7 @@ import { retener } from "./retener.ts";
 import { servidorFalso, type Respuesta } from "./servidor-falso.ts";
 
 afterEach(() => {
+  onlineManager.setOnline(true);
   vi.unstubAllGlobals();
 });
 
@@ -42,8 +45,8 @@ function volverALaPestana() {
 }
 
 /** Entra a Equipo y deja un alta a medio escribir, con las filas ya cargadas. */
-async function empezarUnAlta() {
-  const usuario = montarPanel();
+async function empezarUnAlta(cliente = crearClienteDeConsultas({ reintentar: false })) {
+  const usuario = montarPanel(cliente);
   await abrirEquipo(usuario);
   await screen.findByRole("row", { name: /Ana/ });
   await usuario.click(screen.getByRole("button", { name: "Sumar persona" }));
@@ -154,4 +157,66 @@ it("la misma sesión con otra sede, elegida en otra pestaña, no descarta nada",
   });
   expect(sinTarjeta()).toBeNull();
   expect(screen.getByDisplayValue("Caro")).toBeDefined();
+});
+
+/** Deja un alta tocada sin conexión: queda en pausa, para salir cuando vuelva. */
+async function altaEnPausa() {
+  const servidor = conEquipo({ "POST /api/equipo": { estado: 201, cuerpo: {} } });
+  const cliente = crearClienteDeConsultas({ reintentar: false });
+  const usuario = await empezarUnAlta(cliente);
+  await usuario.type(screen.getByLabelText("Email"), "caro@ejemplo.com");
+  await usuario.selectOptions(screen.getByLabelText("Rol"), RECEPCION);
+  await usuario.click(screen.getByRole("checkbox", { name: "Norte" }));
+  act(() => {
+    onlineManager.setOnline(false);
+  });
+  await usuario.click(screen.getByRole("button", { name: "Sumar" }));
+  const enviadas = () =>
+    servidor.pedidos
+      .filter((p) => p.clave === "POST /api/equipo")
+      .map((p) => new Headers(p.init?.headers).get("x-sesion"));
+  expect(enviadas()).toEqual([]);
+  /** El panel se entera de cuál es la sesión ahora. */
+  const pasaA = (cuerpo: unknown) => {
+    act(() => {
+      cliente.setQueryData(CLAVE_DE_SESION, cuerpo);
+    });
+  };
+  const volverLaConexion = () =>
+    act(async () => {
+      onlineManager.setOnline(true);
+      await new Promise((resolver) => setTimeout(resolver, 50));
+    });
+  return { usuario, enviadas, pasaA, volverLaConexion };
+}
+
+it("un guardado en pausa no sale después de «Seguir», en nombre de la sesión nueva", async () => {
+  const { usuario, enviadas, pasaA, volverLaConexion } = await altaEnPausa();
+
+  pasaA(deLaSesion(OTRA).cuerpo);
+  await tarjeta();
+  await seguir(usuario);
+  await volverLaConexion();
+
+  expect(enviadas()).toEqual([]);
+});
+
+it("tampoco sale si entre medio se pasó por el login y entró otra persona", async () => {
+  const { enviadas, pasaA, volverLaConexion } = await altaEnPausa();
+
+  pasaA(null);
+  await screen.findByRole("button", { name: "Entrar" });
+  pasaA(deLaSesion(OTRA).cuerpo);
+  await screen.findByRole("heading", { level: 1, name: "Equipo" });
+  await volverLaConexion();
+
+  expect(enviadas()).toEqual([]);
+});
+
+it("con la misma sesión, el guardado en pausa sale al volver la conexión", async () => {
+  const { enviadas, volverLaConexion } = await altaEnPausa();
+
+  await volverLaConexion();
+
+  expect(enviadas()).toEqual([SESION]);
 });
