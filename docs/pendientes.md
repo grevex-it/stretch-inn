@@ -2,7 +2,7 @@
 
 Temas abiertos para trabajar. Cuando uno se cierra, se escribe su decisión en `docs/decisiones/` y se borra de acá. Cuando el repo esté en GitHub, esto pasa a issues.
 
-_Última actualización: 01/12/2026._
+_Última actualización: 02/12/2026._
 
 ## Para definir
 
@@ -49,6 +49,14 @@ Las plantillas Encargado, Profesor, Recepción y Contaduría, la API de roles, a
 ajustes, y sus pantallas en el panel ya están (0007, 0019). Queda abierto: `GET /equipo/roles`
 pide `usuarios.gestionar`, así que quien tenga `roles.gestionar` sin él no ve la lista de roles
 (hoy no pasa: solo el Dueño tiene `roles.gestionar`).
+
+### Cambiar de centro en otra pestaña
+
+«Sesión por pestaña» (0017) no lo cubre: con la misma sesión, un formulario que quedó abierto (el
+alta de un alumno, por ejemplo) se guardaría en el centro que se eligió en la otra pestaña, y los
+centros pueden ser competidores. Se cubre con el mismo mecanismo, sumando el centro al encabezado y
+a la `key` del panel, pero entonces cambiar de centro en la misma pestaña también descarta lo
+abierto. Lo decide el dueño.
 
 ### Nombre del producto
 

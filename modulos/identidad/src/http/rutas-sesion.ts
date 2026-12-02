@@ -30,6 +30,7 @@ async function estado(acceso: Acceso, sesion: SesionResuelta): Promise<EstadoDeS
   ]);
   const activo = centros.find((c) => c.id === centro?.contexto.centroId);
   return {
+    sesionId: sesion.sesionId,
     debeCambiarClave: sesion.debeCambiarClave,
     centros,
     centroActivo:

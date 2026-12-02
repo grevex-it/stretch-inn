@@ -45,6 +45,7 @@ describe("pedidoDeCentro y pedidoDeSede", () => {
 describe("estadoDeSesion", () => {
   it("el centro activo y sus sedes llegan con nombre, para el selector", () => {
     const estado = {
+      sesionId: UUID,
       debeCambiarClave: false,
       centros: [{ id: UUID, nombre: "Centro" }],
       centroActivo: {
@@ -71,8 +72,18 @@ describe("estadoDeSesion", () => {
       sedeCambiada: false,
       permisos: [],
     };
-    const estado = { debeCambiarClave: false, centros: [], centroActivo };
+    const estado = { sesionId: UUID, debeCambiarClave: false, centros: [], centroActivo };
     expect(estadoDeSesion.safeParse(estado).success).toBe(false);
+  });
+
+  it("dice de qué sesión es: el panel distingue así quién está en cada pestaña", () => {
+    const sinSesion = { debeCambiarClave: false, centros: [], centroActivo: null };
+    expect(estadoDeSesion.safeParse(sinSesion).success).toBe(false);
+    expect(estadoDeSesion.safeParse({ ...sinSesion, sesionId: "s-1" }).success).toBe(false);
+    expect(estadoDeSesion.parse({ ...sinSesion, sesionId: UUID })).toEqual({
+      ...sinSesion,
+      sesionId: UUID,
+    });
   });
 });
 

@@ -3,13 +3,14 @@ import { estadoDeSesion } from "@app/contratos";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { z } from "zod";
 import { consultar, enviar, enviarYLeer, ErrorDeApi } from "../src/base/api.ts";
+import { SESION } from "./render.tsx";
 import { servidorFalso } from "./servidor-falso.ts";
 
 afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-const estado = { debeCambiarClave: false, centros: [], centroActivo: null };
+const estado = { sesionId: SESION, debeCambiarClave: false, centros: [], centroActivo: null };
 
 describe("consultar", () => {
   it("pide a /api con la cookie y valida la respuesta con el contrato", async () => {

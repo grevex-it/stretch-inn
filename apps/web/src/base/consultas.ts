@@ -5,15 +5,25 @@ import { ErrorDeApi } from "./api.ts";
 
 export const CLAVE_DE_SESION = ["sesion"] as const;
 
+/** Borra todo lo pedido con la sesión que había, también lo que esté en camino. */
+export function olvidarDatos(cliente: QueryClient): void {
+  cliente.removeQueries({ predicate: (consulta) => consulta.queryKey[0] !== CLAVE_DE_SESION[0] });
+}
+
 /** Sin sesión: se olvidan los datos del centro y la sesión queda en null (muestra el login). */
 export function olvidarSesion(cliente: QueryClient): void {
-  cliente.removeQueries({ predicate: (consulta) => consulta.queryKey[0] !== CLAVE_DE_SESION[0] });
+  olvidarDatos(cliente);
   cliente.setQueryData(CLAVE_DE_SESION, null);
 }
 
 export function crearClienteDeConsultas({ reintentar = true } = {}): QueryClient {
   const alFallar = (error: Error) => {
-    if (error instanceof ErrorDeApi && error.estado === 401) olvidarSesion(cliente);
+    if (!(error instanceof ErrorDeApi)) return;
+    if (error.estado === 401) olvidarSesion(cliente);
+    // En otra pestaña entraron de nuevo: al releer la sesión, la puerta lo avisa.
+    if (error.codigo === "sesion-cambiada") {
+      void cliente.invalidateQueries({ queryKey: CLAVE_DE_SESION });
+    }
   };
   const cliente: QueryClient = new QueryClient({
     queryCache: new QueryCache({ onError: alFallar }),

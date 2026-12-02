@@ -13,3 +13,18 @@
   background: var(--si-superficie);
   overflow-wrap: anywhere;
 }
+
+/* Mientras llega otra página: la anterior sigue a la vista y se puede usar. */
+.actualizando {
+  margin: var(--si-espacio-2) 0 0;
+  font-size: var(--si-letra-chica);
+  color: var(--si-texto-suave);
+}
+
+/* El motivo y, debajo, el botón con su ancho propio. */
+.error {
+  display: grid;
+  justify-items: start;
+  gap: var(--si-espacio-3);
+  margin-bottom: var(--si-espacio-3);
+}

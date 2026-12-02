@@ -1,5 +1,6 @@
 // Cliente de la API: el único lugar del panel que hace fetch. Las pantallas lo usan a través de
 // TanStack Query (ver AGENTS.md). Las respuestas se validan con @app/contratos.
+import { ENCABEZADO_DE_SESION } from "@app/contratos";
 import type { z } from "zod";
 
 /** La API vive en el mismo origen, bajo /api: así la cookie de sesión viaja sola (0017). */
@@ -21,10 +22,24 @@ export class ErrorDeApi extends Error {
 const SIN_CONEXION = "No pudimos conectarnos. Revisá tu conexión y probá de nuevo.";
 const ALGO_FALLO = "Algo falló. Probá de nuevo en un rato.";
 
+let sesionDelPanel: string | undefined;
+
+/**
+ * La sesión que está mostrando esta pestaña: los cambios la nombran y la API los rechaza si la
+ * cookie ya es de otra (0017). La fija solo `Puerta`.
+ */
+export function fijarSesionDelPanel(sesionId: string | undefined): void {
+  sesionDelPanel = sesionId;
+}
+
 async function pedido(metodo: string, ruta: string, cuerpo?: unknown): Promise<Response> {
-  const init: RequestInit = { method: metodo, credentials: "same-origin" };
+  const encabezados: Record<string, string> = {};
+  const init: RequestInit = { method: metodo, credentials: "same-origin", headers: encabezados };
+  if (metodo !== "GET" && sesionDelPanel !== undefined) {
+    encabezados[ENCABEZADO_DE_SESION] = sesionDelPanel;
+  }
   if (cuerpo !== undefined) {
-    init.headers = { "content-type": "application/json" };
+    encabezados["content-type"] = "application/json";
     init.body = JSON.stringify(cuerpo);
   }
   let respuesta: Response;

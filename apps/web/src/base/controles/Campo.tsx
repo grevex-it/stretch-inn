@@ -25,6 +25,7 @@ export function Campo({
   opcional = false,
 }: Props) {
   const id = useId();
+  const idDeAyuda = ayuda === undefined ? undefined : `${id}-ayuda`;
   return (
     <div className={estilos.campo}>
       <label className={estilos.etiqueta} htmlFor={id}>
@@ -38,11 +39,16 @@ export function Campo({
         autoComplete={autoComplete}
         maxLength={largoMaximo}
         required={!opcional}
+        aria-describedby={idDeAyuda}
         onChange={(evento) => {
           alCambiar(evento.target.value);
         }}
       />
-      {ayuda !== undefined && <p className={estilos.ayuda}>{ayuda}</p>}
+      {ayuda !== undefined && (
+        <p id={idDeAyuda} className={estilos.ayuda}>
+          {ayuda}
+        </p>
+      )}
     </div>
   );
 }

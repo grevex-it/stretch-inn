@@ -1,11 +1,74 @@
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient, type QueryClient, type QueryKey } from "@tanstack/react-query";
 import { useState, type ReactNode } from "react";
 import type { z } from "zod";
-import { consultar } from "../api.ts";
+import { consultar, ErrorDeApi } from "../api.ts";
 import { useSesion } from "../sesion.ts";
 import { Aviso, mensajeDe } from "./Aviso.tsx";
+import { Boton } from "./Boton.tsx";
 import { Paginacion } from "./Paginacion.tsx";
 import estilos from "./ListaRemota.module.css";
+
+/** El motivo y cómo volver a intentarlo. */
+function Falla({
+  error,
+  reintentando,
+  alReintentar,
+}: {
+  error: Error;
+  reintentando: boolean;
+  alReintentar: () => void;
+}) {
+  return (
+    <div className={estilos.error}>
+      <Aviso tono="error">{mensajeDe(error)}</Aviso>
+      <Boton variante="secundario" ocupado={reintentando} alHacerClic={alReintentar}>
+        {reintentando ? "Reintentando…" : "Reintentar"}
+      </Boton>
+    </div>
+  );
+}
+
+/** La API rechazó el pedido (sin sesión, sin permiso, no existe…). 408 y 429 son pasajeros. */
+function esRechazo(error: unknown): error is ErrorDeApi {
+  if (!(error instanceof ErrorDeApi)) return false;
+  return error.estado >= 400 && error.estado < 500 && error.estado !== 408 && error.estado !== 429;
+}
+
+/** Olvida lo guardado de todas las páginas de la lista a la que la API le rechazó una. */
+function olvidarLista(cliente: QueryClient, rechazada: QueryKey, error: ErrorDeApi) {
+  const lista = rechazada.slice(0, -1);
+  for (const guardada of cliente.getQueryCache().findAll({ queryKey: lista })) {
+    if (guardada.queryKey.at(-1) === rechazada.at(-1)) {
+      // Sin reset: cancelaría el pedido que está fallando y el error se perdería.
+      guardada.setState({ data: undefined, status: "pending" });
+      continue;
+    }
+    // reset cancela además lo que la página tenga en curso: si no, al llegar la repondría.
+    guardada.reset();
+    // Si otra copia de la lista la está mostrando, que diga el motivo y no quede cargando.
+    if (guardada.getObserversCount() > 0) guardada.setState({ status: "error", error });
+  }
+}
+
+/**
+ * Si la API rechaza el pedido, lo guardado no se muestra ahora, ni vuelve con otra falla o mientras
+ * se pide de nuevo.
+ */
+async function olvidandoLoRechazado<T>(
+  cliente: QueryClient,
+  contexto: { queryKey: QueryKey; signal: AbortSignal },
+  pedido: Promise<T>,
+) {
+  // Leer `signal` antes de esperar le avisa a Query que este pedido se puede descartar.
+  const { queryKey, signal } = contexto;
+  try {
+    return await pedido;
+  } catch (error) {
+    // Un pedido ya descartado no toca nada: su respuesta llega tarde y manda la más nueva.
+    if (esRechazo(error) && !signal.aborted) olvidarLista(cliente, queryKey, error);
+    throw error;
+  }
+}
 
 export function ListaRemota<T>({
   ruta,
@@ -19,14 +82,41 @@ export function ListaRemota<T>({
   const [pagina, alIrA] = useState(1);
   const { data: sesion } = useSesion();
   const centro = sesion?.centroActivo;
+  const lista = [ruta, centro?.id, centro?.sedeActiva];
+  const cliente = useQueryClient();
   const consulta = useQuery({
-    queryKey: [ruta, centro?.id, centro?.sedeActiva, pagina],
-    queryFn: () =>
-      consultar(ruta + (ruta.includes("?") ? "&" : "?") + "pagina=" + String(pagina), esquema),
+    queryKey: [...lista, pagina],
+    queryFn: (contexto) => {
+      const conPagina = ruta + (ruta.includes("?") ? "&" : "?") + "pagina=" + String(pagina);
+      return olvidandoLoRechazado(cliente, contexto, consultar(conPagina, esquema));
+    },
+    // Mientras llega otra página queda la anterior, pero solo si es de la misma lista: nunca se
+    // muestran datos de otra ruta, otro centro u otra sede como si fueran los pedidos.
+    placeholderData: (datos, anterior) =>
+      lista.every((parte, i) => anterior?.queryKey[i] === parte) ? datos : undefined,
   });
   if (consulta.isPending) return <p role="status">Cargando…</p>;
-  if (consulta.isError) return <Aviso tono="error">{mensajeDe(consulta.error)}</Aviso>;
-  return mostrar(consulta.data, alIrA);
+  const falla = consulta.isError && (
+    <Falla
+      error={consulta.error}
+      reintentando={consulta.isFetching}
+      alReintentar={() => void consulta.refetch()}
+    />
+  );
+  // Si falla una recarga, lo que ya estaba no se desmonta: el motivo se suma arriba. Salvo que la
+  // API haya rechazado el pedido: ahí ya no hay datos que mostrar.
+  if (consulta.data === undefined) return falla;
+  return (
+    <>
+      {falla}
+      {mostrar(consulta.data, alIrA)}
+      {consulta.isPlaceholderData && (
+        <p role="status" className={estilos.actualizando}>
+          Actualizando…
+        </p>
+      )}
+    </>
+  );
 }
 
 export function Resultados<T>({

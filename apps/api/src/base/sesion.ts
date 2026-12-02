@@ -1,4 +1,5 @@
 // Antes de cada ruta: Origin, sesión y lo que la ruta declara que exige (0007 y 0017).
+import { ENCABEZADO_DE_SESION } from "@app/contratos";
 import type { Permiso } from "@app/nucleo";
 import { tokenDelPedido, type SesionDelPedido } from "@app/plataforma";
 import type { FastifyContextConfig, FastifyReply, FastifyRequest } from "fastify";
@@ -36,6 +37,22 @@ function faltante(
   return undefined;
 }
 
+/**
+ * La cookie es una sola para todas las pestañas: lo que cambia datos dice qué sesión está
+ * mostrando la suya, y si en otra entraron de nuevo no se guarda nada (0017). No es una
+ * credencial: quién es lo sigue diciendo la cookie.
+ */
+function otraPestana(
+  sesion: SesionDelPedido,
+  pedido: FastifyRequest,
+): [estado: number, codigo: string, mensaje: string] | undefined {
+  if (SIN_CAMBIOS.has(pedido.method)) return undefined;
+  const indicada = pedido.headers[ENCABEZADO_DE_SESION];
+  if (indicada === undefined) return [428, "sesion-sin-indicar", "Recargá la página para seguir."];
+  if (indicada === sesion.sesionId) return undefined;
+  return [412, "sesion-cambiada", "La sesión cambió en otra pestaña: no se guardó nada."];
+}
+
 async function revisar(
   deps: DependenciasSesion,
   pedido: FastifyRequest,
@@ -55,6 +72,8 @@ async function revisar(
     return rechazar(respuesta, 401, "sin-sesion", "Tu sesión terminó. Volvé a entrar.");
   }
   pedido.sesion = sesion;
+  const rechazo = otraPestana(sesion, pedido);
+  if (rechazo !== undefined) return rechazar(respuesta, ...rechazo);
   const motivo = faltante(sesion, config);
   if (motivo !== undefined) return rechazar(respuesta, 403, ...motivo);
 }

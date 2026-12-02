@@ -56,6 +56,26 @@ lo que haga un centro puede darle acceso a otro.
 - Además de `SameSite`, la API rechaza los pedidos que cambian datos si el encabezado `Origin`
   no es el del panel.
 
+### Sesión por pestaña
+
+(Agregado el 02/12/2026.)
+
+La cookie es una sola para todas las pestañas del navegador. Si en otra entraba otra persona del
+mismo centro, la pestaña vieja seguía con sus datos y formularios, y lo que se guardara desde ahí
+quedaba a nombre de la otra.
+
+- `GET /sesion` trae `sesionId`, el id de la sesión. No es el de la cuenta ni el del usuario:
+  alcanza para notar el cambio, sirve igual para el soporte y no le llega al navegador un
+  identificador de la persona que valga para varios centros. Volver a entrar es otra sesión.
+- El panel manda ese id en el encabezado `x-sesion` de todo POST, PUT y DELETE, y la API lo
+  compara con la sesión de la cookie, después del 401 y antes de los 403: si falta, responde 428
+  `sesion-sin-indicar`; si es otra, 412 `sesion-cambiada` y no se guarda nada. No lo piden las
+  lecturas ni el login. No es una credencial y no reemplaza al `Origin`.
+- Cuando el panel relee la sesión y es otra (o ninguna), olvida todo lo pedido. Si no pasó por el
+  login, además desmonta la pantalla, con lo que no estaba guardado, y lo avisa.
+- Mientras la pestaña no relea la sesión (dos ventanas a la vista) puede seguir mostrando lo
+  anterior: lo que no puede es guardar.
+
 ### Contraseñas
 
 - Hash con **scrypt** (incluido en Node), con sal propia y los parámetros guardados junto al hash,

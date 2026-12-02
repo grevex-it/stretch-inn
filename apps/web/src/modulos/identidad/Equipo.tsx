@@ -39,7 +39,7 @@ function Lista(props: {
   const [pagina, setPagina] = useState(1);
   const equipo = useEquipo(pagina);
   if (equipo.error !== null) return <Aviso tono="error">{mensajeDe(equipo.error)}</Aviso>;
-  if (equipo.data === undefined) return null;
+  if (equipo.data === undefined) return <p role="status">Cargando…</p>;
   return <TablaDeEquipo pagina={equipo.data} alIrA={setPagina} {...props} />;
 }
 
