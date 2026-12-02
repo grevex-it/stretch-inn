@@ -8,8 +8,13 @@
 }
 
 .boton:disabled {
-  cursor: progress;
+  cursor: not-allowed;
   opacity: 0.7;
+}
+
+/* El cursor de espera, solo mientras trabaja. */
+.boton[aria-busy="true"] {
+  cursor: progress;
 }
 
 .boton:focus-visible {
