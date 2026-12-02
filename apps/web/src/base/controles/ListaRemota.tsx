@@ -29,24 +29,43 @@ function Falla({
 }
 
 /** La API rechazó el pedido (sin sesión, sin permiso, no existe…). 408 y 429 son pasajeros. */
-function esRechazo(error: unknown) {
+function esRechazo(error: unknown): error is ErrorDeApi {
   if (!(error instanceof ErrorDeApi)) return false;
   return error.estado >= 400 && error.estado < 500 && error.estado !== 408 && error.estado !== 429;
 }
 
+/** Olvida lo guardado de todas las páginas de la lista a la que la API le rechazó una. */
+function olvidarLista(cliente: QueryClient, rechazada: QueryKey, error: ErrorDeApi) {
+  const lista = rechazada.slice(0, -1);
+  for (const guardada of cliente.getQueryCache().findAll({ queryKey: lista })) {
+    if (guardada.queryKey.at(-1) === rechazada.at(-1)) {
+      // Sin reset: cancelaría el pedido que está fallando y el error se perdería.
+      guardada.setState({ data: undefined, status: "pending" });
+      continue;
+    }
+    // reset cancela además lo que la página tenga en curso: si no, al llegar la repondría.
+    guardada.reset();
+    // Si otra copia de la lista la está mostrando, que diga el motivo y no quede cargando.
+    if (guardada.getObserversCount() > 0) guardada.setState({ status: "error", error });
+  }
+}
+
 /**
- * Si la API rechaza el pedido, olvida lo guardado de todas las páginas de la lista: no se muestra
- * ahora, ni vuelve con otra falla o mientras se pide de nuevo.
+ * Si la API rechaza el pedido, lo guardado no se muestra ahora, ni vuelve con otra falla o mientras
+ * se pide de nuevo.
  */
-async function olvidandoLoRechazado<T>(cliente: QueryClient, lista: QueryKey, pedido: Promise<T>) {
+async function olvidandoLoRechazado<T>(
+  cliente: QueryClient,
+  contexto: { queryKey: QueryKey; signal: AbortSignal },
+  pedido: Promise<T>,
+) {
+  // Leer `signal` antes de esperar le avisa a Query que este pedido se puede descartar.
+  const { queryKey, signal } = contexto;
   try {
     return await pedido;
   } catch (error) {
-    if (esRechazo(error)) {
-      for (const guardada of cliente.getQueryCache().findAll({ queryKey: lista })) {
-        guardada.setState({ data: undefined, status: "pending" });
-      }
-    }
+    // Un pedido ya descartado no toca nada: su respuesta llega tarde y manda la más nueva.
+    if (esRechazo(error) && !signal.aborted) olvidarLista(cliente, queryKey, error);
     throw error;
   }
 }
@@ -67,9 +86,9 @@ export function ListaRemota<T>({
   const cliente = useQueryClient();
   const consulta = useQuery({
     queryKey: [...lista, pagina],
-    queryFn: () => {
+    queryFn: (contexto) => {
       const conPagina = ruta + (ruta.includes("?") ? "&" : "?") + "pagina=" + String(pagina);
-      return olvidandoLoRechazado(cliente, lista, consultar(conPagina, esquema));
+      return olvidandoLoRechazado(cliente, contexto, consultar(conPagina, esquema));
     },
     // Mientras llega otra página queda la anterior, pero solo si es de la misma lista: nunca se
     // muestran datos de otra ruta, otro centro u otra sede como si fueran los pedidos.

@@ -132,3 +132,99 @@ it.each([408, 429])("ante un %i los datos siguen a la vista", async (estado) => 
   expect(screen.getByRole("alert").textContent).toBe("Probá de nuevo en un rato.");
   expect(screen.getByText("Dato cargado")).toBeDefined();
 });
+
+/**
+ * La página 1 se está recargando (va a responder `vieja`) cuando la API rechaza la 2. Devuelve cómo
+ * soltar aquella respuesta, que llega después del rechazo. Con `copias`, la misma lista varias veces.
+ */
+async function conPrimeraEnCurso(vieja: ReturnType<typeof falla> | typeof BIEN, copias = 1) {
+  const nombres = z.object({ nombre: z.string() });
+  const servidor = servidorFalso({
+    "GET /api/sesion": enCentro([{ id: NORTE, nombre: "Norte" }]),
+    [UNO]: BIEN,
+    "GET /api/uno?pagina=2": falla(403, "No tenés permiso."),
+  });
+  const cliente = crearClienteDeConsultas({ reintentar: false });
+  const usuario = userEvent.setup();
+  const lista = (copia: number) => (
+    <ListaRemota
+      key={copia}
+      ruta="/uno"
+      esquema={nombres}
+      mostrar={(datos, alIrA) => (
+        <>
+          <p>{datos.nombre}</p>
+          <button
+            type="button"
+            onClick={() => {
+              alIrA(2);
+            }}
+          >
+            Otra página
+          </button>
+        </>
+      )}
+    />
+  );
+  render(
+    <QueryClientProvider client={cliente}>
+      {Array.from({ length: copias }, (_, copia) => lista(copia))}
+    </QueryClientProvider>,
+  );
+  await vi.waitFor(() => {
+    expect(screen.getAllByText("Dato cargado")).toHaveLength(copias);
+  });
+  servidor.responder(UNO, vieja);
+  const soltar = retener(UNO);
+  const pedidosDeLaPrimera = () => servidor.pedidos.filter((p) => p.clave === UNO).length;
+  const antes = pedidosDeLaPrimera();
+  void cliente.invalidateQueries();
+  await vi.waitFor(() => {
+    expect(pedidosDeLaPrimera()).toBe(antes + 1);
+  });
+  // Cambia de página la última copia; las demás siguen en la 1.
+  const [boton] = screen.getAllByRole("button", { name: "Otra página" }).reverse();
+  if (boton === undefined) throw new Error("No hay ninguna lista.");
+  await usuario.click(boton);
+  await screen.findAllByRole("alert");
+  const llegaLaVieja = () =>
+    act(async () => {
+      soltar();
+      await new Promise((listo) => setTimeout(listo, 0));
+    });
+  return { usuario, llegaLaVieja };
+}
+
+it("un pedido anterior que llega después del rechazo no repone lo olvidado", async () => {
+  const { usuario, llegaLaVieja } = await conPrimeraEnCurso(BIEN);
+  await llegaLaVieja();
+  retener("GET /api/uno?pagina=2");
+
+  await usuario.click(screen.getByRole("button", { name: "Reintentar" }));
+
+  expect(await screen.findByText("Cargando…")).toBeDefined();
+  expect(screen.queryByText("Dato cargado")).toBeNull();
+});
+
+it("si el pedido anterior también se rechaza tarde, el motivo y «Reintentar» siguen", async () => {
+  const { llegaLaVieja } = await conPrimeraEnCurso(falla(403, "No tenés permiso."));
+
+  await llegaLaVieja();
+
+  expect(screen.queryByText("Cargando…")).toBeNull();
+  expect(screen.getByRole("alert").textContent).toBe("No tenés permiso.");
+  expect(screen.getByRole("button", { name: "Reintentar" })).toBeDefined();
+});
+
+it("otra copia de la lista tampoco recupera lo olvidado: muestra el motivo", async () => {
+  const { llegaLaVieja } = await conPrimeraEnCurso(BIEN, 2);
+
+  await llegaLaVieja();
+
+  expect(screen.queryByText("Dato cargado")).toBeNull();
+  expect(screen.queryByText("Cargando…")).toBeNull();
+  expect(screen.getAllByRole("alert").map((aviso) => aviso.textContent)).toEqual([
+    "No tenés permiso.",
+    "No tenés permiso.",
+  ]);
+});
