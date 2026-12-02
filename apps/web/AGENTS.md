@@ -59,7 +59,14 @@ El panel del centro: React + TypeScript + Vite + TanStack Router y Query (ver
     defecto de una clase nueva. Si bajarlas deja afuera a fijos, lista todas las clases que lo
     impiden (`clases-de-la-sede.ts` recorre todas las páginas).
   - `asistencia/`: planilla de una fecha, marcar, avisos y recuperaciones, y las reglas de
-    recuperación de la sede (`ReglasDeLaSede.tsx`, con `asistencia.configurar`, 0020).
+    recuperación de la sede (`ReglasDeLaSede.tsx`, con `asistencia.configurar`, 0020). La planilla
+    (`Planilla.tsx`) se abre dentro de la tarjeta de su fecha, con el foco en su título. Se marca
+    Presente o Ausente por alumno y un solo «Guardar planilla» manda lo que cambió; quien no se
+    marcó queda «Sin marcar». Lo sin guardar se señala, se puede quitar y vive por fecha por encima
+    de las tarjetas (`lotes.ts`): no se pierde al ver otra fecha, al paginar ni si falla una
+    recarga (sí al salir de Asistencia o cambiar de sede o de centro). Hasta 100 marcas por pedido.
+    El guardado es optimista (0013): si falla, vuelven los estados anteriores con el motivo y lo
+    elegido queda para reintentar.
   - `abonos/`: planes (con las clases del paquete), precio por sede y generar la cuota (0020).
     `ciclo.ts` muestra la cuota con su inicio y sus clases («Desde el 30/11/2026 · 4 clases»).
     Ofrece `CuotasDelAlumno`: la lista paginada de cuotas de un alumno, con una acción por cuota

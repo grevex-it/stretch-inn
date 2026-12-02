@@ -57,7 +57,7 @@
   outline-offset: 2px;
 }
 
-/* La planilla de la fecha elegida, separada de la lista como los inscriptos en Agenda. */
+/* La planilla, dentro de la tarjeta de su fecha y separada de sus datos. */
 .planilla {
   display: grid;
   gap: var(--si-espacio-3);
@@ -72,11 +72,95 @@
   color: var(--si-texto);
 }
 
+.subtitulo:focus-visible {
+  outline: 2px solid var(--si-foco);
+  outline-offset: 2px;
+}
+
 /* Cada alumno: el dato arriba y, debajo, sus acciones en una fila. El desplegable abierto ocupa
    todo el ancho, para que su formulario no quede apretado al lado de los demás. */
 .alumno {
   display: grid;
   gap: var(--si-espacio-2);
+}
+
+/* El estado guardado: una pastilla con su palabra y su par (los controla el test de @app/ui). */
+.estado {
+  display: inline-block;
+  padding: var(--si-espacio-1) var(--si-espacio-3);
+  white-space: nowrap;
+  border-radius: var(--si-radio-pildora);
+}
+
+.presente {
+  color: var(--si-ok-texto);
+  background: var(--si-ok-fondo);
+}
+
+.ausente {
+  color: var(--si-alerta-texto);
+  background: var(--si-alerta-fondo);
+}
+
+.sin-marcar {
+  color: var(--si-neutro-texto);
+  background: var(--si-neutro-fondo);
+}
+
+/* Presente o Ausente: toda la caja (48px) se toca; la elegida, como «Ver planilla» marcado. */
+.marca {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--si-espacio-3);
+}
+
+.opcion {
+  display: flex;
+  gap: var(--si-espacio-2);
+  align-items: center;
+  min-height: var(--si-alto-control);
+  padding: 0 var(--si-espacio-4);
+  color: var(--si-texto);
+  cursor: pointer;
+  background: var(--si-superficie);
+  border: 1px solid var(--si-borde-control);
+  border-radius: var(--si-radio-md);
+}
+
+.opcion:has(input:checked) {
+  background: var(--si-crema-50);
+  border-color: var(--si-texto);
+}
+
+.opcion:has(input:focus-visible) {
+  outline: 2px solid var(--si-foco);
+  outline-offset: 2px;
+}
+
+.opcion:has(input:disabled) {
+  cursor: default;
+}
+
+.opcion > input {
+  width: var(--si-espacio-5);
+  height: var(--si-espacio-5);
+  margin: 0;
+  accent-color: var(--si-oliva-700);
+}
+
+/* Lo elegido que todavía no se guardó, con la opción de quitarlo. */
+.borrador {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--si-espacio-3);
+  align-items: center;
+  color: var(--si-texto-medio);
+}
+
+.guardado {
+  display: grid;
+  justify-items: start;
+  gap: var(--si-espacio-3);
 }
 
 .acciones {

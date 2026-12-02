@@ -40,7 +40,7 @@ export function AvisoDeAusencia({
   );
 }
 
-export function AnularRecuperacion({ id }: { id: string }) {
+export function AnularRecuperacion({ id, alAnular }: { id: string; alAnular: () => void }) {
   const permitido = usePermiso("asistencia.recuperar");
   if (!permitido) return null;
   return (
@@ -50,6 +50,7 @@ export function AnularRecuperacion({ id }: { id: string }) {
         metodo="DELETE"
         etiqueta="Confirmar anulación"
         cuerpo={() => undefined}
+        alGuardar={alAnular}
       />
     </FormularioDesplegable>
   );

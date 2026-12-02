@@ -1,12 +1,8 @@
-import { AnularRecuperacion, AvisoDeAusencia, ReservarRecuperacion } from "./AccionesDeFecha.tsx";
-import { MarcarAsistencia } from "./MarcarAsistencia.tsx";
+import { fechaLegible } from "./fecha-legible.ts";
+import { useLotes, type Marcas } from "./lotes.ts";
+import { Planilla } from "./Planilla.tsx";
 import { ReglasDeLaSede } from "./ReglasDeLaSede.tsx";
-import {
-  paginaDeOcurrencias,
-  planillaDeAsistencia,
-  type PaginaDeOcurrencias,
-  type PlanillaDeAsistencia,
-} from "@app/contratos";
+import { paginaDeOcurrencias, type PaginaDeOcurrencias } from "@app/contratos";
 import { Fragment, useState } from "react";
 import { Campo } from "../../base/controles/Campo.tsx";
 import { fechaLocal, ListaRemota, Resultados } from "../../base/controles/ListaRemota.tsx";
@@ -50,6 +46,7 @@ function horaLocal(instante: string, zona: string) {
 function Fechas({ sede, zona }: { sede: string; zona: string }) {
   const [desde, cambiarFecha] = useState(() => fechaLocal(zona));
   const [fecha, elegir] = useState<string>();
+  const marcasDe = useLotes();
   const ruta = `/agenda/ocurrencias?sede=${sede}&desde=${desde}`;
   return (
     <>
@@ -78,6 +75,7 @@ function Fechas({ sede, zona }: { sede: string; zona: string }) {
                   key={item.id}
                   item={item}
                   zona={zona}
+                  marcas={marcasDe(item.id)}
                   elegida={fecha === item.id}
                   alElegir={elegir}
                 />
@@ -86,22 +84,23 @@ function Fechas({ sede, zona }: { sede: string; zona: string }) {
           )}
         />
       )}
-      {fecha && <Planilla key={fecha} fecha={fecha} />}
     </>
   );
 }
 
 type Ocurrencia = PaginaDeOcurrencias["elementos"][number];
 
-/** Una fecha: el nombre, debajo el día y la hora y, al final, «Ver planilla». */
+/** Una fecha: el nombre, el día y la hora, «Ver planilla» y, al tocarlo, su planilla debajo. */
 function FichaDeFecha({
   item,
   zona,
+  marcas,
   elegida,
   alElegir,
 }: {
   item: Ocurrencia;
   zona: string;
+  marcas: Marcas;
   elegida: boolean;
   alElegir: (id: string) => void;
 }) {
@@ -109,9 +108,10 @@ function FichaDeFecha({
     <li className={estilos.fecha}>
       <strong className={estilos.nombre}>{item.nombre}</strong>
       <p className={estilos.detalle}>
-        {item.fecha} · {horaLocal(item.empiezaEn, zona)}
+        {fechaLegible(item.fecha)} · {horaLocal(item.empiezaEn, zona)}
         {item.cancelada && " · Cancelada"}
       </p>
+      {!elegida && <SinGuardar marcas={marcas} />}
       <button
         type="button"
         className={estilos.ver}
@@ -122,68 +122,16 @@ function FichaDeFecha({
       >
         Ver planilla
       </button>
+      {elegida && (
+        <Planilla fecha={item.id} nombre={item.nombre} dia={item.fecha} marcas={marcas} />
+      )}
     </li>
   );
 }
 
-function Planilla({ fecha }: { fecha: string }) {
-  return (
-    <section className={estilos.planilla}>
-      <ListaRemota
-        ruta={`/asistencia/fechas/${fecha}`}
-        esquema={planillaDeAsistencia}
-        mostrar={(datos, alIrA) => (
-          <>
-            <h2 className={estilos.subtitulo}>
-              {datos.fecha.nombre} · {datos.fecha.fecha}
-            </h2>
-            <p className={estilos.detalle}>Lugares para recuperar: {datos.lugares}</p>
-            {!datos.fecha.cancelada && datos.lugares > 0 && <ReservarRecuperacion fecha={fecha} />}
-            <Resultados
-              datos={{
-                ...datos.alumnos,
-                elementos: [...datos.alumnos.elementos, ...datos.recuperan.elementos],
-                total: Math.max(datos.alumnos.total, datos.recuperan.total),
-              }}
-              alIrA={alIrA}
-              fila={(item) => (
-                <Alumno
-                  key={item.recuperacionId ?? item.alumnoId}
-                  item={item}
-                  fecha={fecha}
-                  cancelada={datos.fecha.cancelada}
-                />
-              )}
-            />
-          </>
-        )}
-      />
-    </section>
-  );
-}
-
-type Renglon = PlanillaDeAsistencia["alumnos"]["elementos"][number];
-
-/** Un alumno de la planilla: el dato arriba y, debajo, sus acciones en una fila. */
-function Alumno({ item, fecha, cancelada }: { item: Renglon; fecha: string; cancelada: boolean }) {
-  return (
-    <li className={estilos.alumno}>
-      <p className={estilos.detalle}>
-        <strong className={estilos.nombre}>
-          {item.nombre} {item.apellido}
-        </strong>{" "}
-        · {item.estado ?? "Sin marcar"}
-        {item.avisoId && " · Avisó ausencia"}
-      </p>
-      <div className={estilos.acciones}>
-        {item.recuperacionId && <AnularRecuperacion id={item.recuperacionId} />}
-        {!cancelada && (
-          <AvisoDeAusencia fecha={fecha} alumnoId={item.alumnoId} avisoId={item.avisoId} />
-        )}
-        {!cancelada && (
-          <MarcarAsistencia fecha={fecha} alumnoId={item.alumnoId} estado={item.estado} />
-        )}
-      </div>
-    </li>
-  );
+/** En una tarjeta cerrada: que lo marcado y sin guardar no se olvide. */
+function SinGuardar({ marcas: { pendientes, guardando } }: { marcas: Marcas }) {
+  if (guardando || pendientes.size === 0) return null;
+  const cuantas = pendientes.size === 1 ? "1 marca" : `${String(pendientes.size)} marcas`;
+  return <p className={estilos.detalle}>{cuantas} sin guardar</p>;
 }
