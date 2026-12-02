@@ -80,9 +80,9 @@ function Saldo({ datos }: { datos: Reporte }) {
   const gastado = datos.gastos.reduce((s, f) => s + f.gastado, 0);
   return (
     <section>
-      <h2>Saldo del per?odo</h2>
+      <h2>Saldo del período</h2>
       <p>
-        <strong>{pesos.format(cobrado - gastado)}</strong> ? cobros menos gastos de las mismas sedes
+        <strong>{pesos.format(cobrado - gastado)}</strong> · cobros menos gastos de las mismas sedes
       </p>
     </section>
   );
