@@ -35,6 +35,11 @@ entra.
 - `rutasDeGastos(gastos)`: `POST /gastos` (`gastos.cargar`; 201, o 200 si se repite),
   `POST /gastos/:id/anulacion` (`gastos.anular`) y `GET /gastos?sede&desde&hasta&pagina`
   (`gastos.ver`).
+- `gastadoEnPeriodo(tx, { sedes, desde, hasta })`: para los reportes, con la `Transaccion` de
+  `enContexto` (RLS limita a las sedes visibles; el permiso lo controla quien llama). Lo gastado
+  en cada sede pedida entre dos días (inclusive), en el orden pedido: `gastado` y `porCategoria`
+  sin los anulados, `gastos` vigentes y `anulados`. Una sola consulta para todas las sedes; una
+  sede sin gastos o que no se ve da ceros.
 - `PERMISOS_GASTOS`: la sección «Gastos» del catálogo (`gastos.ver`, `gastos.cargar`,
   `gastos.anular`).
 - `CATEGORIAS` y `MEDIOS_DE_GASTO`.

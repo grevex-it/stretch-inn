@@ -1,3 +1,4 @@
+import { PERMISOS_REPORTES } from "@app/reportes";
 // El catálogo completo: los permisos de cada módulo (0007). Se suma cada módulo al crearlo, junto
 // con la migración que le da sus permisos al Dueño (herramientas/test/permisos-del-dueno.test.ts
 // lo controla). Lo usan la API (roles a medida) y herramientas (semilla y guardianes).
@@ -17,4 +18,5 @@ export const CATALOGO = crearCatalogo([
   PERMISOS_ABONOS,
   PERMISOS_CAJA,
   PERMISOS_GASTOS,
+  PERMISOS_REPORTES,
 ]);

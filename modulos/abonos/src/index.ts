@@ -9,3 +9,4 @@ export {
   registrarPago,
   revertirPago,
 } from "./infraestructura/para-otros.ts";
+export { cuotasEnPeriodo, type CuotasDeSede } from "./infraestructura/en-periodo.ts";

@@ -35,3 +35,5 @@ export {
   obtenerUsuarios,
   type UsuarioDelCentro,
 } from "./infraestructura/para-otros.ts";
+
+export { sedesDelCentro } from "./infraestructura/sedes-del-centro.ts";

@@ -22,6 +22,7 @@ Stretch Inn (0022). Sus datos de salud (patologías), aparte de la ficha y con p
 - `@app/plataforma`
 - `@app/identidad` (el profe asignado es un usuario del equipo: `obtenerUsuarios` y
   `listarUsuariosActivos`, 0022)
+- `@app/centros` (zona horaria, para los días de `alumnosEnPeriodo`)
 - `@app/contratos` (rutas HTTP)
 
 ## API pública
@@ -54,6 +55,10 @@ algo puede fallar por una regla.
   de salud (hasta 4000 caracteres), con su versión (0 si nunca se cargaron).
 - `GET /alumnos/:id/salud` (`personas.ver-salud`) y `PUT /alumnos/:id/salud`
   (`personas.editar-salud`), en `rutasDeAlumnos`.
+- `alumnosEnPeriodo(tx, { desde, hasta })`: para los reportes (el permiso lo controla quien
+  llama). Altas, bajas y activos al cierre del centro entre dos días (AAAA-MM-DD, inclusive, zona
+  del centro), en una sola consulta. El alta es la fecha de inicio o, sin ella, el día en que se
+  cargó; la baja, el día de `baja_en`.
 - `PERMISOS_PERSONAS`: la sección «Alumnos» del catálogo (0007): `personas.ver`,
   `personas.editar`, `personas.dar-de-baja`, `personas.ver-salud` y `personas.editar-salud`.
 
@@ -99,6 +104,10 @@ _Ninguna por ahora._ `recuperarEnOtraSede` (0011) llega con `asistencia`.
 ## Pendientes
 
 - Importar la planilla de los 277 alumnos (0022).
+- **[SUPUESTO]** En `alumnosEnPeriodo`, el alta de un alumno sin fecha de inicio es el día en que
+  se cargó: los importados sin fecha cuentan como altas del día de la importación. La reactivación
+  borra `baja_en`, así que el reporte no ve las bajas de quien volvió. Los totales son del centro:
+  repartirlos por sede necesita el horario fijo de `agenda`.
 
 - Exportar o borrar los datos de un alumno que lo pida (Ley 25.326, derecho de supresión).
 - Si un centro llega a decenas de miles de alumnos, el buscador (`like` sobre `busqueda`) va a

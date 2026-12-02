@@ -1,3 +1,4 @@
+import { Reportes } from "../modulos/reportes/Reportes.tsx";
 // Ruteo del panel con TanStack Router. Cada módulo suma sus rutas como hijas de la raíz.
 import {
   createRootRoute,
@@ -29,6 +30,11 @@ const asistencia = createRoute({
   component: Asistencia,
 });
 const abonos = createRoute({ getParentRoute: () => raiz, path: "/abonos", component: Abonos });
+const reportes = createRoute({
+  getParentRoute: () => raiz,
+  path: "/reportes",
+  component: Reportes,
+});
 const caja = createRoute({ getParentRoute: () => raiz, path: "/caja", component: Caja });
 const gastos = createRoute({ getParentRoute: () => raiz, path: "/gastos", component: Gastos });
 
@@ -45,6 +51,7 @@ export function crearRouter(historial?: RouterHistory) {
       abonos,
       caja,
       gastos,
+      reportes,
     ]),
     ...(historial === undefined ? {} : { history: historial }),
   });

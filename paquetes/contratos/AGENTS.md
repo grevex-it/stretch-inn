@@ -16,6 +16,7 @@ acuerdo.
   clases (0020).
 - `src/caja.ts`: cobros con clave de idempotencia, anulaciones y el día de caja.
 - `src/gastos.ts`: gastos de cada sede con clave de idempotencia, anulaciones y por período (0022).
+- `src/reportes.ts`: filtros y agregados del tablero, con alcance por secci?n y alumnos del centro.
 - `src/paginas.ts`: la forma común de toda lista (`paginaDe`, `numeroDePagina`).
 
 ## Fuera de alcance

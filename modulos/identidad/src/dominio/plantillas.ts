@@ -42,6 +42,7 @@ const OTRAS: readonly { nombre: string; plantilla: MarcaDePlantilla; permisos: P
     plantilla: "encargado",
     permisos: [
       "usuarios.ver",
+      "reportes.ver",
       ...ALUMNOS,
       ...AGENDA,
       ...ASISTENCIA,
@@ -78,6 +79,7 @@ const OTRAS: readonly { nombre: string; plantilla: MarcaDePlantilla; permisos: P
     plantilla: "contadora",
     permisos: [
       "usuarios.ver",
+      "reportes.ver",
       "personas.ver",
       "agenda.ver",
       "asistencia.ver",

@@ -37,6 +37,7 @@ const ordenados = (permisos: Iterable<string>) => [...permisos].sort();
 const ACORDADO: Record<string, string[]> = {
   encargado: [
     "usuarios.ver",
+    "reportes.ver",
     ...["personas.ver", "personas.editar", "personas.dar-de-baja"],
     ...["personas.ver-salud", "personas.editar-salud"],
     ...["agenda.ver", "agenda.gestionar", "agenda.inscribir"],
@@ -61,6 +62,7 @@ const ACORDADO: Record<string, string[]> = {
     "caja.cobrar",
   ],
   contadora: [
+    "reportes.ver",
     ...["usuarios.ver", "personas.ver", "agenda.ver", "asistencia.ver"],
     ...["abonos.ver", "caja.ver", "gastos.ver"],
   ],

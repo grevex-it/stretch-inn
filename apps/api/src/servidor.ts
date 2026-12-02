@@ -1,3 +1,4 @@
+import { rutasDeReportes } from "@app/reportes";
 // Punto de entrada de la API: conecta la base, el logger y la app, y escucha en PUERTO.
 import {
   comprobarBase,
@@ -74,6 +75,7 @@ await app.register(rutasDeAsistencia(crearAsistencia(base, { abonoVigente })));
 await app.register(rutasDeAbonos(crearAbonos(base)));
 await app.register(rutasDeCaja(crearCaja(base, { cola })));
 await app.register(rutasDeGastos(crearGastos(base)));
+await app.register(rutasDeReportes(base));
 
 // Railway manda SIGTERM antes de cambiar al deploy nuevo: se terminan los pedidos en curso.
 process.on("SIGTERM", () => {
