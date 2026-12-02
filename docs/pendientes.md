@@ -58,6 +58,14 @@ centros pueden ser competidores. Se cubre con el mismo mecanismo, sumando el cen
 a la `key` del panel, pero entonces cambiar de centro en la misma pestaña también descarta lo
 abierto. Lo decide el dueño.
 
+### Cambio de centro o de clave con la relectura caída
+
+Una recarga fallida de la sesión ya no desmonta el panel (0017). Contracara: si en la misma pestaña
+se guarda un cambio de centro y justo falla la relectura, el panel sigue mostrando el centro
+anterior, sin aviso, mientras la API ya trabaja con el nuevo; las listas pueden traer sus datos y lo
+que se guarde va ahí. Con la sede o la clave temporal queda igual la pantalla anterior, sin aviso.
+Hay que decidir qué hacer cuando falla la relectura de un cambio hecho acá.
+
 ### Nombre del producto
 
 Por ahora repo `stretch-inn` (nombre del primer cliente) y paquetes neutros `@app/...`. Se define más adelante. A tener en cuenta: la regla de GREVEX de no usar nombres de clientes en redes, y que otros centros (posibles competidores) usarían un sistema con el nombre de Stretch Inn.

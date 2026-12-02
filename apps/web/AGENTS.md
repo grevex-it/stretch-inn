@@ -23,7 +23,8 @@ El panel del centro: React + TypeScript + Vite + TanStack Router y Query (ver
   - `Puerta.tsx`: según la sesión muestra login, clave temporal, elegir centro o el panel. Si la
     sesión pasa a ser otra sin pasar por el login (entraron en otra pestaña), desmonta todo y
     muestra `acceso/SesionCambiada.tsx` (0017, «Sesión por pestaña»). Al dejar de ser la misma
-    sesión (otra o ninguna) descarta también los cambios que no habían salido.
+    sesión (otra o ninguna) descarta también los cambios que no habían salido. Si falla una recarga
+    y ya había una sesión, no es un cambio: el panel sigue como estaba.
   - `rutas.tsx`: las rutas. Cada módulo suma las suyas como hijas de la raíz.
   - `controles/`: campo (obligatorio salvo `opcional`), botón, aviso, formulario y paginación;
     `ListaRemota` y `FormularioRemoto` para listas y formularios contra la API, y

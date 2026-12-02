@@ -75,6 +75,8 @@ quedaba a nombre de la otra.
   login, además desmonta la pantalla, con lo que no estaba guardado, y lo avisa.
 - Un cambio que quedó en pausa sin conexión también se descarta en ese momento: si saliera después,
   llevaría la sesión nueva y la API lo aceptaría.
+- Que falle una recarga no dice que la sesión haya cambiado: con una ya leída, el panel sigue como
+  estaba, con lo escrito y lo pendiente. El descarte pide saber que es otra o que terminó.
 - Mientras la pestaña no relea la sesión (dos ventanas a la vista) puede seguir mostrando lo
   anterior: lo que no puede es guardar.
 
