@@ -1,4 +1,5 @@
 // Datos de prueba de la pantalla Asistencia: respuestas de la API como las define @app/contratos.
+import type { QueryClient } from "@tanstack/react-query";
 import { screen, within } from "@testing-library/react";
 import { vi } from "vitest";
 import { fechaLocal } from "../src/base/controles/ListaRemota.tsx";
@@ -82,7 +83,11 @@ export function sesionDeAsistencia(permisos: string[], sesionId?: string) {
 export async function abrirAsistencia(
   permisos: string[],
   respuesta: Respuesta,
-  { cancelada = false, unaFechaPorPagina = false } = {},
+  {
+    cancelada = false,
+    unaFechaPorPagina = false,
+    cliente = undefined as QueryClient | undefined,
+  } = {},
 ) {
   const fechas = [
     ocurrencia(FECHA, "Stretching", "2026-12-02", cancelada),
@@ -99,7 +104,7 @@ export async function abrirAsistencia(
     ...Object.fromEntries(paginas.map((cuerpo, i) => [`GET ${rutaDeFechas(i + 1)}`, cuerpo])),
     [`GET ${PLANILLA}?pagina=1`]: respuesta,
   });
-  const usuario = montarPanel();
+  const usuario = montarPanel(cliente);
   await usuario.click(await screen.findByRole("link", { name: "Asistencia" }));
   await screen.findByText("Stretching");
   return { servidor, usuario };

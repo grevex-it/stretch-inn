@@ -1,9 +1,10 @@
 // Lo marcado sin guardar es un borrador: se ve como tal, se puede quitar y no se pierde al cambiar
 // de fecha, al paginar las fechas ni si falla una recarga. De otra sesión, en cambio, no queda nada.
-import { focusManager } from "@tanstack/react-query";
+import { focusManager, onlineManager } from "@tanstack/react-query";
 import { act, screen, within } from "@testing-library/react";
 import type { UserEvent } from "@testing-library/user-event";
 import { afterEach, expect, it, vi } from "vitest";
+import { CLAVE_DE_SESION, crearClienteDeConsultas } from "../src/base/consultas.ts";
 import {
   abrirAsistencia,
   alumnos,
@@ -25,6 +26,7 @@ import type { Respuesta } from "./servidor-falso.ts";
 
 afterEach(() => {
   focusManager.setFocused(undefined);
+  onlineManager.setOnline(true);
   vi.unstubAllGlobals();
 });
 
@@ -234,4 +236,32 @@ it("un «Guardar planilla» rechazado por otra sesión (412) no deja nada guarda
   // Salió un solo pedido, nombrando la sesión que estaba en pantalla, y no se repitió.
   const puts = servidor.pedidos.filter((p) => p.clave === `PUT ${PLANILLA}`);
   expect(puts.map((p) => new Headers(p.init?.headers).get("x-sesion"))).toEqual([SESION]);
+});
+
+it("un «Guardar planilla» en pausa sin conexión no sale con la sesión que entró después", async () => {
+  const cliente = crearClienteDeConsultas({ reintentar: false });
+  const { servidor, usuario } = await abrirAsistencia(TOMA, planilla(alumnos(3)), { cliente });
+  await marcarTres(usuario);
+  act(() => {
+    onlineManager.setOnline(false);
+  });
+  await usuario.click(guardar());
+  const puts = () => servidor.pedidos.filter((p) => p.clave === `PUT ${PLANILLA}`);
+  expect(puts()).toEqual([]);
+
+  // El panel se entera de la sesión nueva con el guardado todavía en pausa.
+  servidor.responder("GET /api/sesion", sesionDeAsistencia(TOMA, OTRA_SESION));
+  act(() => {
+    cliente.setQueryData(CLAVE_DE_SESION, sesionDeAsistencia(TOMA, OTRA_SESION).cuerpo);
+  });
+  await tarjetaDeSesion();
+  await usuario.click(screen.getByRole("button", { name: "Seguir" }));
+  await act(async () => {
+    onlineManager.setOnline(true);
+    await new Promise((resolver) => setTimeout(resolver, 50));
+  });
+
+  expect(puts()).toEqual([]);
+  await usuario.click(verPlanilla());
+  await nadaMarcado();
 });
