@@ -1,7 +1,7 @@
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient, type QueryClient, type QueryKey } from "@tanstack/react-query";
 import { useState, type ReactNode } from "react";
 import type { z } from "zod";
-import { consultar } from "../api.ts";
+import { consultar, ErrorDeApi } from "../api.ts";
 import { useSesion } from "../sesion.ts";
 import { Aviso, mensajeDe } from "./Aviso.tsx";
 import { Boton } from "./Boton.tsx";
@@ -28,6 +28,23 @@ function Falla({
   );
 }
 
+/**
+ * Si la API deniega el acceso (401 o 403), olvida lo guardado de todas las páginas de la lista: no
+ * se muestra ahora, ni vuelve con otra falla o mientras se pide de nuevo.
+ */
+async function olvidandoLoDenegado<T>(cliente: QueryClient, lista: QueryKey, pedido: Promise<T>) {
+  try {
+    return await pedido;
+  } catch (error) {
+    if (error instanceof ErrorDeApi && (error.estado === 401 || error.estado === 403)) {
+      for (const guardada of cliente.getQueryCache().findAll({ queryKey: lista })) {
+        guardada.setState({ data: undefined, status: "pending" });
+      }
+    }
+    throw error;
+  }
+}
+
 export function ListaRemota<T>({
   ruta,
   esquema,
@@ -41,10 +58,13 @@ export function ListaRemota<T>({
   const { data: sesion } = useSesion();
   const centro = sesion?.centroActivo;
   const lista = [ruta, centro?.id, centro?.sedeActiva];
+  const cliente = useQueryClient();
   const consulta = useQuery({
     queryKey: [...lista, pagina],
-    queryFn: () =>
-      consultar(ruta + (ruta.includes("?") ? "&" : "?") + "pagina=" + String(pagina), esquema),
+    queryFn: () => {
+      const conPagina = ruta + (ruta.includes("?") ? "&" : "?") + "pagina=" + String(pagina);
+      return olvidandoLoDenegado(cliente, lista, consultar(conPagina, esquema));
+    },
     // Mientras llega otra página queda la anterior, pero solo si es de la misma lista: nunca se
     // muestran datos de otra ruta, otro centro u otra sede como si fueran los pedidos.
     placeholderData: (datos, anterior) =>
@@ -58,7 +78,8 @@ export function ListaRemota<T>({
       alReintentar={() => void consulta.refetch()}
     />
   );
-  // Si falla una recarga, lo que ya estaba no se desmonta: el motivo se suma arriba.
+  // Si falla una recarga, lo que ya estaba no se desmonta: el motivo se suma arriba. Salvo que la
+  // API lo haya denegado: ahí ya no hay datos que mostrar.
   if (consulta.data === undefined) return falla;
   return (
     <>
