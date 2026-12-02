@@ -108,6 +108,16 @@ function camas(app: FastifyInstance, agenda: Agenda): void {
 
 /** El profe fijo de la sede y el reemplazo de una fecha (0022). */
 function profes(app: FastifyInstance, agenda: Agenda): void {
+  app.get("/agenda/sedes/:id/profes", { config: gestionar }, async (pedido, respuesta) => {
+    const sede = leer(conId, pedido.params, respuesta);
+    const filtro = leer(pedidoDeClases, pedido.query, respuesta);
+    if (sede === undefined || filtro === undefined) return respuesta;
+    return enviar(
+      respuesta,
+      await agenda.profesElegibles(contextoDe(pedido), { ...filtro, sedeId: sede.id }),
+      200,
+    );
+  });
   const url = "/agenda/sedes/:id/profe";
   app.get(url, { config: ver }, async (pedido, respuesta) => {
     const sede = leer(conId, pedido.params, respuesta);

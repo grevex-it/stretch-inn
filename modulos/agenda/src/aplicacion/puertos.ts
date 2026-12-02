@@ -180,6 +180,10 @@ export interface Agenda {
     quien: ContextoCentro,
     cambio: { sedeId: string; camas: number | null },
   ): Promise<Resultado<null, ErrorDeAgenda>>;
+  profesElegibles(
+    quien: ContextoCentro,
+    filtro: Pagina & { sedeId: string },
+  ): Promise<Resultado<PaginaDe<{ id: string; nombre: string }>, ErrorDeAgenda>>;
   /** El profe fijo de la sede (0022), o null. */
   profeDeSede(
     quien: ContextoCentro,

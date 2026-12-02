@@ -28,6 +28,7 @@ function deLasSedes(con: ConRepo, ahora: () => Date) {
   return {
     clasesDictadas: (quien, filtro) =>
       con(quien, (repo) => dictadas.clasesDictadas(repo, quien, ahora(), filtro)),
+    profesElegibles: (quien, filtro) => con(quien, (repo) => profes.elegibles(repo, quien, filtro)),
     profeDeSede: (quien, pedido) => con(quien, (repo) => profes.deSede(repo, quien, pedido)),
     fijarProfeDeSede: (quien, cambio) =>
       con(quien, (repo) => profes.fijarDeSede(repo, quien, cambio)),

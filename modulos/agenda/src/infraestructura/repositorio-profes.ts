@@ -1,6 +1,6 @@
 // Adaptador Drizzle de los profes de la agenda (0022): el fijo de cada sede y el de cada fecha.
 // El profe es un usuario del equipo, leído por la API pública de identidad (regla 4).
-import { obtenerUsuarios } from "@app/identidad";
+import { listarUsuariosActivos, obtenerUsuarios } from "@app/identidad";
 import type { Transaccion } from "@app/plataforma";
 import { and, asc, between, count, eq, isNull, lte, sql } from "drizzle-orm";
 import type { RepositorioAgenda } from "../aplicacion/puertos.ts";
@@ -8,6 +8,7 @@ import { clases, ocurrencias, profesDeSede } from "./esquema.ts";
 
 type RepositorioProfes = Pick<
   RepositorioAgenda,
+  | "profesElegibles"
   | "profeValido"
   | "profeDeSede"
   | "guardarProfeDeSede"
@@ -19,6 +20,7 @@ type RepositorioProfes = Pick<
 
 export function repositorioProfes(tx: Transaccion): RepositorioProfes {
   return {
+    profesElegibles: (pagina) => listarUsuariosActivos(tx, pagina),
     async profeValido(id) {
       const [usuario] = await obtenerUsuarios(tx, [id]);
       return usuario?.activo === true;

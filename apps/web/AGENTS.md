@@ -108,3 +108,5 @@ textos, no detalles internos.
 
 - En producción, servir el panel y la API bajo el mismo dominio propio (`docs/pendientes.md`).
 - Flujos críticos con Playwright (0004) cuando haya pantallas de negocio.
+
+Agenda ofrece el profe fijo de la sede, reemplazos por fecha y clases dictadas por per?odo con `agenda.gestionar`; el cat?logo paginado de profes lo provee Agenda.

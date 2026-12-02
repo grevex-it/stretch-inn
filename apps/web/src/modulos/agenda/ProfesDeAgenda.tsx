@@ -5,10 +5,10 @@ import { consultar } from "../../base/api.ts";
 import { Aviso, mensajeDe } from "../../base/controles/Aviso.tsx";
 import { FormularioDesplegable, FormularioRemoto } from "../../base/controles/FormularioRemoto.tsx";
 import { fechaLocal, ListaRemota, Resultados } from "../../base/controles/ListaRemota.tsx";
-import { usePermiso } from "../../base/sesion.ts";
 
-async function profes() {
-  const pagina = (n: number) => consultar(`/alumnos/profes?pagina=${String(n)}`, paginaDeProfes);
+async function profes(sede: string) {
+  const pagina = (n: number) =>
+    consultar(`/agenda/sedes/${sede}/profes?pagina=${String(n)}`, paginaDeProfes);
   const primera = await pagina(1);
   const resto = await Promise.all(
     Array.from({ length: Math.max(0, Math.ceil(primera.total / primera.porPagina) - 1) }, (_, i) =>
@@ -18,10 +18,16 @@ async function profes() {
   return [primera, ...resto].flatMap((p) => p.elementos);
 }
 
-function FormularioProfe({ ruta, actual }: { ruta: string; actual: string | null }) {
-  const permitido = usePermiso("personas.editar");
-  const consulta = useQuery({ queryKey: ["profes-agenda"], queryFn: profes, enabled: permitido });
-  if (!permitido) return <p>Necesitás permiso para editar alumnos para elegir un profe.</p>;
+function FormularioProfe({
+  ruta,
+  actual,
+  sede,
+}: {
+  ruta: string;
+  actual: string | null;
+  sede: string;
+}) {
+  const consulta = useQuery({ queryKey: ["profes-agenda", sede], queryFn: () => profes(sede) });
   if (consulta.isPending) return <p role="status">Cargando…</p>;
   if (consulta.isError) return <Aviso tono="error">{mensajeDe(consulta.error)}</Aviso>;
   return (
@@ -53,7 +59,14 @@ function ProfeFijo({ sede }: { sede: string }) {
   const consulta = useQuery({ queryKey: [ruta], queryFn: () => consultar(ruta, profeDeSede) });
   if (consulta.isPending) return <p role="status">Cargando…</p>;
   if (consulta.isError) return <Aviso tono="error">{mensajeDe(consulta.error)}</Aviso>;
-  return <FormularioProfe key={consulta.data.profeId} ruta={ruta} actual={consulta.data.profeId} />;
+  return (
+    <FormularioProfe
+      key={consulta.data.profeId}
+      ruta={ruta}
+      actual={consulta.data.profeId}
+      sede={sede}
+    />
+  );
 }
 
 function Reemplazos({ sede, zona }: { sede: string; zona: string }) {
@@ -90,6 +103,7 @@ function Reemplazos({ sede, zona }: { sede: string; zona: string }) {
                   <FormularioProfe
                     ruta={`/agenda/ocurrencias/${item.id}/profe`}
                     actual={item.profeId}
+                    sede={sede}
                   />
                 </li>
               )}
