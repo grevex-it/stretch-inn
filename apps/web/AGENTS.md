@@ -22,7 +22,8 @@ El panel del centro: React + TypeScript + Vite + TanStack Router y Query (ver
   - `estructura/Navegacion.tsx`: las secciones del menú. Cada una se muestra solo con su permiso.
   - `Puerta.tsx`: según la sesión muestra login, clave temporal, elegir centro o el panel. Si la
     sesión pasa a ser otra sin pasar por el login (entraron en otra pestaña), desmonta todo y
-    muestra `acceso/SesionCambiada.tsx` (0017, «Sesión por pestaña»).
+    muestra `acceso/SesionCambiada.tsx` (0017, «Sesión por pestaña»). Al dejar de ser la misma
+    sesión (otra o ninguna) descarta también los cambios que no habían salido.
   - `rutas.tsx`: las rutas. Cada módulo suma las suyas como hijas de la raíz.
   - `controles/`: campo (obligatorio salvo `opcional`), botón, aviso, formulario y paginación;
     `ListaRemota` y `FormularioRemoto` para listas y formularios contra la API, y
@@ -95,6 +96,8 @@ index.ts`), como en el backend (regla 4). Ahí se exporta solo lo pensado para o
   el navegador (`localStorage` y parecidos). Así se descarta solo cuando la sesión cambia.
 - Todo cambio se manda con `useMutation` y no se guarda nada desde un `useLayoutEffect` al
   montar: la sesión de la pantalla todavía no está fijada.
+- Una mutación hace una sola escritura y sin `retry`: la sesión se toma al salir, y el descarte
+  alcanza lo que no salió, no un segundo envío de algo que ya había empezado.
 - Estilos con CSS Modules, un archivo por componente. Nada de CSS global salvo
   `src/base/estilos.css`. Solo variables `--si-…` de `@app/ui`, y solo pares de color que
   controla su test.

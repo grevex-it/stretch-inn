@@ -10,6 +10,14 @@ export function olvidarDatos(cliente: QueryClient): void {
   cliente.removeQueries({ predicate: (consulta) => consulta.queryKey[0] !== CLAVE_DE_SESION[0] });
 }
 
+/**
+ * Un cambio encolado y sin salir (en pausa por falta de conexión) es de la sesión en la que se
+ * tocó, pero toma la de la pantalla recién al salir: si esa sesión deja de estar, se descarta.
+ */
+export function descartarCambios(cliente: QueryClient): void {
+  cliente.getMutationCache().clear();
+}
+
 /** Sin sesión: se olvidan los datos del centro y la sesión queda en null (muestra el login). */
 export function olvidarSesion(cliente: QueryClient): void {
   olvidarDatos(cliente);

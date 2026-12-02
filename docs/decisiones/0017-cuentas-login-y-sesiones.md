@@ -73,6 +73,8 @@ quedaba a nombre de la otra.
   lecturas ni el login. No es una credencial y no reemplaza al `Origin`.
 - Cuando el panel relee la sesión y es otra (o ninguna), olvida todo lo pedido. Si no pasó por el
   login, además desmonta la pantalla, con lo que no estaba guardado, y lo avisa.
+- Un cambio que quedó en pausa sin conexión también se descarta en ese momento: si saliera después,
+  llevaría la sesión nueva y la API lo aceptaría.
 - Mientras la pestaña no relea la sesión (dos ventanas a la vista) puede seguir mostrando lo
   anterior: lo que no puede es guardar.
 
