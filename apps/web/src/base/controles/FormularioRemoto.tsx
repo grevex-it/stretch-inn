@@ -1,5 +1,5 @@
-import { useMutation, useQueryClient } from "@tanstack/react-query";
-import type { ReactNode } from "react";
+import { useMutation, useQueryClient, type QueryKey } from "@tanstack/react-query";
+import { useRef, type ReactNode } from "react";
 import { enviar } from "../api.ts";
 import { Aviso, mensajeDe } from "./Aviso.tsx";
 import { Boton } from "./Boton.tsx";
@@ -12,6 +12,7 @@ export function FormularioRemoto({
   children,
   etiqueta = "Guardar",
   alGuardar,
+  invalida,
 }: {
   ruta: string;
   metodo: "POST" | "PUT" | "DELETE";
@@ -20,13 +21,21 @@ export function FormularioRemoto({
   etiqueta?: string;
   /** Después de guardar bien y de volver a consultar los datos. */
   alGuardar?: () => void;
+  /** Qué claves volver a pedir después de guardar (por su comienzo). Sin esto, todas. */
+  invalida?: QueryKey[];
 }) {
   const cliente = useQueryClient();
+  // isPending llega recién al redibujar: la marca frena también dos envíos en el mismo instante.
+  const enCurso = useRef(false);
   const guardar = useMutation({
     mutationFn: (datos: FormData) => enviar(metodo, ruta, cuerpo(datos)),
     onSuccess: async () => {
-      await cliente.invalidateQueries();
+      const claves = invalida?.map((queryKey) => ({ queryKey })) ?? [{}];
+      await Promise.all(claves.map((filtro) => cliente.invalidateQueries(filtro)));
       alGuardar?.();
+    },
+    onSettled: () => {
+      enCurso.current = false;
     },
   });
   return (
@@ -34,14 +43,16 @@ export function FormularioRemoto({
       className={estilos.formulario}
       onSubmit={(evento) => {
         evento.preventDefault();
-        if (!guardar.isPending) guardar.mutate(new FormData(evento.currentTarget));
+        if (enCurso.current) return;
+        enCurso.current = true;
+        guardar.mutate(new FormData(evento.currentTarget));
       }}
     >
       {children && <fieldset disabled={guardar.isPending}>{children}</fieldset>}
       {guardar.isError && <Aviso tono="error">{mensajeDe(guardar.error)}</Aviso>}
       {guardar.isSuccess && <Aviso tono="ok">Cambios guardados.</Aviso>}
-      <Boton tipo="submit" deshabilitado={guardar.isPending}>
-        {etiqueta}
+      <Boton tipo="submit" ocupado={guardar.isPending}>
+        {guardar.isPending ? "Guardando…" : etiqueta}
       </Boton>
     </form>
   );
