@@ -4,6 +4,12 @@ import type { DictadasDelDia } from "./dictadas-tipos.ts";
 
 /** Corre dentro de enContexto: RLS limita al centro y a las sedes visibles. */
 export interface RepositorioDeProfes {
+  profesElegibles(pagina: { pagina: number; porPagina: number }): Promise<{
+    pagina: number;
+    porPagina: number;
+    total: number;
+    elementos: { id: string; nombre: string }[];
+  }>;
   /** Si es un usuario activo del centro (identidad). */
   profeValido(id: string): Promise<boolean>;
   /** El profe fijo de la sede, o undefined. */

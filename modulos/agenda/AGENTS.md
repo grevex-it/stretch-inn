@@ -163,3 +163,5 @@ centro (`centros`).
   dada de baja cuentan solo si ya estaban armadas (alguien miró esa semana o tomó asistencia).
 - **[SUPUESTO]** Ver las clases dictadas pide `agenda.gestionar`: muestra cuánto trabajó cada
   profe. Si hace falta, va a un permiso propio con el módulo de reportes.
+
+El cat?logo paginado `GET /agenda/sedes/:id/profes` devuelve id y nombre de los integrantes activos del centro. Exige `agenda.gestionar` en esa sede y lee la API p?blica de identidad bajo RLS.

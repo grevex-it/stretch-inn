@@ -72,6 +72,7 @@ describe("rutas de la agenda", () => {
       "GET /alumnos/:id/clases": "agenda.ver",
       "GET /agenda/sedes/:id/camas": "agenda.ver",
       "PUT /agenda/sedes/:id/camas": "agenda.gestionar",
+      "GET /agenda/sedes/:id/profes": "agenda.gestionar",
       "GET /agenda/sedes/:id/profe": "agenda.ver",
       "PUT /agenda/sedes/:id/profe": "agenda.gestionar",
       "PUT /agenda/ocurrencias/:id/profe": "agenda.gestionar",
@@ -252,4 +253,21 @@ describe("rutas de la agenda", () => {
     });
     expect(cancelar.statusCode).toBe(204);
   });
+});
+
+it("la lista de profes exige gestionar la sede solicitada", async () => {
+  const centro = await centroConDosSedes(base, {
+    norte: ["agenda.gestionar"],
+    sur: ["agenda.ver"],
+  });
+  const { servidor } = await app(centro.ctx);
+  const autorizado = await servidor.inject({
+    url: `/agenda/sedes/${centro.norte}/profes?pagina=1`,
+  });
+  expect(autorizado.statusCode).toBe(200);
+  const lista = autorizado.json<{ elementos: Record<string, unknown>[] }>();
+  expect(lista.elementos.length).toBeGreaterThan(0);
+  expect(Object.keys(lista.elementos[0] ?? {}).sort()).toEqual(["id", "nombre"]);
+  const denegado = await servidor.inject({ url: `/agenda/sedes/${centro.sur}/profes?pagina=1` });
+  expect(denegado.statusCode).toBe(403);
 });

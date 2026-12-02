@@ -3,7 +3,16 @@
 import { falla, ok, type ContextoCentro, type Resultado } from "@app/nucleo";
 import { GESTIONAR, VER } from "../dominio/permisos.ts";
 import { PROFE_INVALIDO, puedeEn, SIN_PERMISO } from "./clases.ts";
-import type { ErrorDeAgenda, RepositorioAgenda } from "./puertos.ts";
+import type { ErrorDeAgenda, Pagina, PaginaDe, RepositorioAgenda } from "./puertos.ts";
+
+export async function elegibles(
+  repo: RepositorioAgenda,
+  quien: ContextoCentro,
+  filtro: Pagina & { sedeId: string },
+): Promise<Resultado<PaginaDe<{ id: string; nombre: string }>, ErrorDeAgenda>> {
+  if (!puedeEn(quien, GESTIONAR, filtro.sedeId)) return SIN_PERMISO;
+  return ok(await repo.profesElegibles(filtro));
+}
 
 export async function deSede(
   repo: RepositorioAgenda,

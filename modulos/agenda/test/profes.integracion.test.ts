@@ -157,3 +157,19 @@ describe("profe de la clase", () => {
     expect((await fechaDe(agenda, ctx, norte, 3)).profeId).toBe(lucia);
   });
 });
+
+it("lista profes activos del centro solo con permiso de gestionar la sede", async () => {
+  const { ctx, norte, sur } = await centro();
+  const otro = await centro();
+  const activa = await profe(ctx, "Profe visible");
+  const inactiva = await profe(ctx, "Profe inactiva", false);
+  const ajena = await profe(otro.ctx, "Profe ajena");
+  const resultado = await agenda.profesElegibles(ctx, { sedeId: norte, ...PRIMERA });
+  expect(resultado.ok).toBe(true);
+  if (!resultado.ok) return;
+  expect(resultado.valor.elementos).toContainEqual({ id: activa, nombre: "Profe visible" });
+  expect(resultado.valor.elementos.map((p) => p.id)).not.toContain(inactiva);
+  expect(resultado.valor.elementos.map((p) => p.id)).not.toContain(ajena);
+  const sinPermiso = await agenda.profesElegibles(ctx, { sedeId: sur, ...PRIMERA });
+  expect(!sinPermiso.ok && sinPermiso.error.codigo).toBe("sin-permiso");
+});
