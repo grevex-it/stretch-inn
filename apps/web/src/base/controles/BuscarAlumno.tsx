@@ -67,8 +67,9 @@ export function BuscarAlumno({
           alElegir(undefined);
         }}
       />
-      {/* Al borrar se van en el momento; al tipear, recién cuando hay un término. */}
-      {buscar.trim() && termino && (
+      {/* Solo los resultados de lo que está escrito: mientras se tipea o al borrar, ninguno, para
+          que no se pueda elegir un alumno de la búsqueda anterior. */}
+      {termino !== "" && termino === buscar.trim() && (
         <ListaRemota
           key={ruta}
           ruta={ruta}

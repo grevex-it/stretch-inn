@@ -49,3 +49,13 @@ it("al borrar la búsqueda los resultados se van en el momento", async () => {
 
   expect(screen.queryByRole("button", { name: "Ana Pérez" })).toBeNull();
 });
+
+it("mientras se sigue tipeando no se puede elegir un alumno de la búsqueda anterior", async () => {
+  const { usuario, buscador } = await abrirBuscador();
+  await usuario.type(buscador, "Ana");
+  await screen.findByRole("button", { name: "Ana Pérez" });
+
+  await usuario.type(buscador, "b");
+
+  expect(screen.queryByRole("button", { name: "Ana Pérez" })).toBeNull();
+});
