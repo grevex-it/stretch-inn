@@ -101,6 +101,8 @@ Equipo del centro (0017):
   `POST /equipo/:id/clave` y `PUT`/`DELETE /equipo/:id/bloqueo` (`usuarios.gestionar`). Las
   respuestas con clave temporal van con `Cache-Control: no-store`.
 
+- `sedesDelCentro(tx)`: ids de todas las sedes del centro para comprobar alcance completo.
+
 ## Eventos
 
 - Emite: _ninguno por ahora_.

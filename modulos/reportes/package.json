@@ -1,0 +1,30 @@
+{
+  "name": "@app/reportes",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "tipos": "tsc -p tsconfig.json",
+    "test": "vitest run --fsModuleCachePath node_modules/.vitest-cache"
+  },
+  "dependencies": {
+    "@app/abonos": "workspace:*",
+    "@app/asistencia": "workspace:*",
+    "@app/caja": "workspace:*",
+    "@app/contratos": "workspace:*",
+    "@app/gastos": "workspace:*",
+    "@app/identidad": "workspace:*",
+    "@app/nucleo": "workspace:*",
+    "@app/personas": "workspace:*",
+    "@app/plataforma": "workspace:*",
+    "fastify": "^5.12.7",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@app/db": "workspace:*",
+    "@types/pg": "^8.23.1",
+    "pg": "^8.23.1"
+  }
+}

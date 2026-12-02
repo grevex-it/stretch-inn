@@ -164,3 +164,5 @@ export {
   type PaginaDeGastos,
   type PedidoDeGasto,
 } from "./gastos.ts";
+
+export { pedidoDeReporte, reporte, type Reporte } from "./reportes.ts";

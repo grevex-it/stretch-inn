@@ -10,7 +10,6 @@ export function Navegacion() {
   const veAgenda = usePermiso("agenda.ver");
   const veAsistencia = usePermiso("asistencia.ver");
   const veAbonos = usePermiso("abonos.ver");
-  const veCaja = usePermiso("caja.ver");
   const enlace = { className: estilos.enlace, activeProps: { "aria-current": "page" as const } };
   return (
     <nav className={estilos.navegacion} aria-label="Secciones">
@@ -42,11 +41,27 @@ export function Navegacion() {
           Abonos
         </Link>
       )}
+      <EnlacesFinancieros />
+    </nav>
+  );
+}
+
+function EnlacesFinancieros() {
+  const veCaja = usePermiso("caja.ver");
+  const veReportes = usePermiso("reportes.ver");
+  const enlace = { className: estilos.enlace, activeProps: { "aria-current": "page" as const } };
+  return (
+    <>
       {veCaja && (
         <Link to="/caja" {...enlace}>
           Caja
         </Link>
       )}
-    </nav>
+      {veReportes && (
+        <Link to="/reportes" {...enlace}>
+          Reportes
+        </Link>
+      )}
+    </>
   );
 }

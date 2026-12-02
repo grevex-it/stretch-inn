@@ -64,6 +64,7 @@ El panel del centro: React + TypeScript + Vite + TanStack Router y Query (ver
     `ciclo.ts` muestra la cuota con su inicio y sus clases («Desde el 30/11/2026 · 4 clases»).
     Ofrece `CuotasDelAlumno`: la lista paginada de cuotas de un alumno, con una acción por cuota
     pagada que decide quien la usa.
+  - `reportes/`: tablero por per?odo y sede, con secciones seg?n permiso y alumnos solo del centro.
   - `caja/`: el día de caja de una sede, cobrar una cuota (efectivo o transferencia) y anular.
     Ofrece `AnularPago`.
 
