@@ -4,6 +4,7 @@ import type { z } from "zod";
 import { consultar } from "../api.ts";
 import { useSesion } from "../sesion.ts";
 import { Aviso, mensajeDe } from "./Aviso.tsx";
+import { Boton } from "./Boton.tsx";
 import { Paginacion } from "./Paginacion.tsx";
 import estilos from "./ListaRemota.module.css";
 
@@ -19,14 +20,37 @@ export function ListaRemota<T>({
   const [pagina, alIrA] = useState(1);
   const { data: sesion } = useSesion();
   const centro = sesion?.centroActivo;
+  const lista = [ruta, centro?.id, centro?.sedeActiva];
   const consulta = useQuery({
-    queryKey: [ruta, centro?.id, centro?.sedeActiva, pagina],
+    queryKey: [...lista, pagina],
     queryFn: () =>
       consultar(ruta + (ruta.includes("?") ? "&" : "?") + "pagina=" + String(pagina), esquema),
+    // Mientras llega otra página queda la anterior, pero solo si es de la misma lista: nunca se
+    // muestran datos de otra ruta, otro centro u otra sede como si fueran los pedidos.
+    placeholderData: (datos, anterior) =>
+      lista.every((parte, i) => anterior?.queryKey[i] === parte) ? datos : undefined,
   });
   if (consulta.isPending) return <p role="status">Cargando…</p>;
-  if (consulta.isError) return <Aviso tono="error">{mensajeDe(consulta.error)}</Aviso>;
-  return mostrar(consulta.data, alIrA);
+  if (consulta.isError) {
+    return (
+      <div className={estilos.error}>
+        <Aviso tono="error">{mensajeDe(consulta.error)}</Aviso>
+        <Boton variante="secundario" alHacerClic={() => void consulta.refetch()}>
+          Reintentar
+        </Boton>
+      </div>
+    );
+  }
+  return (
+    <>
+      {mostrar(consulta.data, alIrA)}
+      {consulta.isPlaceholderData && (
+        <p role="status" className={estilos.actualizando}>
+          Actualizando…
+        </p>
+      )}
+    </>
+  );
 }
 
 export function Resultados<T>({
