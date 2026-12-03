@@ -172,3 +172,29 @@ it("si la sede no tiene camas, el cupo de la clase nueva queda vacío", async ()
   const cupo = await screen.findByLabelText("Cupo");
   expect((cupo as HTMLInputElement).value).toBe("");
 });
+
+it("un cambio de centro al consultar los fijos bloquea Agenda aunque falle la sesión", async () => {
+  const { usuario, servidor } = await abrirCamas(10, {
+    [`PUT ${CAMAS}`]: {
+      estado: 409,
+      cuerpo: {
+        error: {
+          codigo: "camas-menos-que-inscriptos",
+          mensaje: "Hay más fijos que camas.",
+        },
+      },
+    },
+  });
+  const campo = await screen.findByLabelText("Camas de la sede (el cupo de todos sus horarios)");
+  await usuario.clear(campo);
+  await usuario.type(campo, "5");
+  servidor.responder(CLASES(1), {
+    estado: 412,
+    cuerpo: { error: { codigo: "centro-cambiado", mensaje: "Cambió el centro." } },
+  });
+  servidor.responder("GET /api/sesion", { estado: 503 });
+  await usuario.click(screen.getByRole("button", { name: "Guardar camas" }));
+
+  await screen.findByRole("button", { name: "Reintentar" });
+  expect(screen.queryByRole("heading", { name: "Agenda" })).toBeNull();
+});
