@@ -8,6 +8,7 @@ import {
 import { useMutation, useQueryClient, type QueryKey } from "@tanstack/react-query";
 import { useState } from "react";
 import { enviar } from "../../base/api.ts";
+import { useOrigen, type OrigenDelPanel } from "../../base/origen.ts";
 import { useClaveDePlanilla, type PaginaConsultada } from "./consultas.ts";
 
 export type Estado = PedidoDeAsistencia["marcas"][number]["estado"];
@@ -55,6 +56,12 @@ function conMarcas(planilla: PlanillaDeAsistencia, { marcas }: PedidoDeAsistenci
   return { ...planilla, alumnos: marcar(planilla.alumnos), recuperan: marcar(planilla.recuperan) };
 }
 
+interface Guardado {
+  fecha: string;
+  pedido: PedidoDeAsistencia;
+  origen: OrigenDelPanel;
+}
+
 /**
  * Guardar optimista (0013): mientras viaja, el pedido se muestra encima de la planilla sin tocar la
  * caché, así ninguna consulta lo pisa y, si la API falla, no hay nada que restaurar. Recién cuando
@@ -63,22 +70,24 @@ function conMarcas(planilla: PlanillaDeAsistencia, { marcas }: PedidoDeAsistenci
 function useTomarAsistencia(cambiar: CambiarLote, claveDe: (fecha: string) => QueryKey) {
   const cliente = useQueryClient();
   return useMutation({
-    mutationFn: ({ fecha, pedido }: { fecha: string; pedido: PedidoDeAsistencia }) =>
-      enviar("PUT", `/asistencia/fechas/${fecha}`, pedidoDeAsistencia.parse(pedido)),
-    onSuccess: async (_respuesta, { fecha, pedido }) => {
+    mutationFn: ({ fecha, pedido, origen }: Guardado) =>
+      enviar("PUT", `/asistencia/fechas/${fecha}`, pedidoDeAsistencia.parse(pedido), origen),
+    onSuccess: async (_respuesta, { fecha, pedido, origen }) => {
+      if (!origen.activo()) return;
       const queryKey = claveDe(fecha);
       // Una consulta que salió antes de guardar traería lo viejo.
       await cliente.cancelQueries({ queryKey });
+      if (!origen.activo()) return;
       cliente.setQueriesData<PaginaConsultada>({ queryKey }, (pagina) =>
         pagina && !("negada" in pagina) ? conMarcas(pagina, pedido) : pagina,
       );
       cambiar(fecha, () => ({ ...VACIO, guardada: true }));
     },
-    onError: (error, { fecha }) => {
-      cambiar(fecha, () => ({ enVuelo: null, error }));
+    onError: (error, { fecha, origen }) => {
+      if (origen.activo()) cambiar(fecha, () => ({ enVuelo: null, error }));
     },
-    onSettled: (_respuesta, _error, { fecha }) => {
-      void cliente.invalidateQueries({ queryKey: claveDe(fecha) });
+    onSettled: (_respuesta, _error, { fecha, origen }) => {
+      if (origen.vigente()) void cliente.invalidateQueries({ queryKey: claveDe(fecha) });
     },
   });
 }
@@ -95,6 +104,7 @@ function conPendiente(alumnoId: string, estado: Estado | null) {
 
 /** Las marcas de cada fecha, para quien muestra las tarjetas. */
 export function useLotes() {
+  const origen = useOrigen();
   const [lotes, cambiarLotes] = useState<ReadonlyMap<string, Lote>>(new Map());
   const cambiar: CambiarLote = (fecha, cambio) => {
     cambiarLotes((anteriores) => {
@@ -121,10 +131,11 @@ export function useLotes() {
         cambiar(fecha, conPendiente(alumnoId, null));
       },
       guardar: () => {
+        if (!origen.vigente()) return;
         const marcas = [...lote.pendientes].map(([alumnoId, estado]) => ({ alumnoId, estado }));
         const pedido = { marcas };
         cambiar(fecha, () => ({ enVuelo: pedido, guardada: false, error: null }));
-        mutate({ fecha, pedido });
+        mutate({ fecha, pedido, origen });
       },
     };
   };
