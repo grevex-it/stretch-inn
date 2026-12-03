@@ -16,7 +16,7 @@ const contexto = {
 const sesion: SesionDelPedido = {
   sesionId: "s-1",
   cuentaId: "c-1",
-  centroGuardadoId: null,
+  centroGuardadoId: contexto.centroId,
   debeCambiarClave: false,
   centro: { contexto, sedeActiva: "todas", sedes: [], sedeCambiada: false },
 };

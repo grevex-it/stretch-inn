@@ -30,6 +30,7 @@ async function app(contexto: ContextoCentro) {
     pedido.sesion = {
       sesionId: "s",
       cuentaId: "c",
+      centroGuardadoId: contexto.centroId,
       debeCambiarClave: false,
       centro: { contexto, sedeActiva: "todas", sedes: [], sedeCambiada: false },
     };

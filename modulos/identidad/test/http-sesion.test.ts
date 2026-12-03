@@ -11,7 +11,7 @@ const SESION = "5e550000-6a8f-4f58-9a43-1b2c3d4e5f60";
 const sesion: SesionDelPedido = {
   sesionId: SESION,
   cuentaId: "c-1",
-  centroGuardadoId: null,
+  centroGuardadoId: SEDE,
   debeCambiarClave: false,
   centro: {
     contexto: {

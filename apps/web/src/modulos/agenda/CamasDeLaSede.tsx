@@ -66,7 +66,12 @@ async function guardar(sede: string, datos: FormData, origen: Origen): Promise<v
   } catch (error) {
     if (!(error instanceof ErrorDeApi) || error.codigo !== "camas-menos-que-inscriptos")
       throw error;
-    const clases = await clasesQueImpiden(sede, camas, origen).catch(() => undefined);
+    const clases = await clasesQueImpiden(sede, camas, origen).catch((falla: unknown) => {
+      if (falla instanceof ErrorDeApi && (falla.estado === 401 || falla.estado === 412)) {
+        throw falla;
+      }
+      return undefined;
+    });
     throw clases === undefined ? error : new CamasQueDejanAfuera(error, camas, clases);
   }
 }
