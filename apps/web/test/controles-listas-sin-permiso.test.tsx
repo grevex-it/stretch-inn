@@ -5,6 +5,7 @@ import { act, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, expect, it, vi } from "vitest";
 import { z } from "zod";
+import { Puerta } from "../src/base/Puerta.tsx";
 import { ListaRemota } from "../src/base/controles/ListaRemota.tsx";
 import { crearClienteDeConsultas } from "../src/base/consultas.ts";
 import { enCentro, montarPanel, NORTE, SIN_SESION } from "./render.tsx";
@@ -34,16 +35,18 @@ async function conRecargaFallida(estado = 403, mensaje = "No tenés permiso.") {
   const usuario = userEvent.setup();
   render(
     <QueryClientProvider client={cliente}>
-      <ListaRemota
-        ruta="/uno"
-        esquema={nombres}
-        mostrar={(datos) => (
-          <>
-            <p>{datos.nombre}</p>
-            <button type="button">Anular</button>
-          </>
-        )}
-      />
+      <Puerta>
+        <ListaRemota
+          ruta="/uno"
+          esquema={nombres}
+          mostrar={(datos) => (
+            <>
+              <p>{datos.nombre}</p>
+              <button type="button">Anular</button>
+            </>
+          )}
+        />
+      </Puerta>
     </QueryClientProvider>,
   );
   await screen.findByText("Dato cargado");
@@ -168,7 +171,7 @@ async function conPrimeraEnCurso(vieja: ReturnType<typeof falla> | typeof BIEN, 
   );
   render(
     <QueryClientProvider client={cliente}>
-      {Array.from({ length: copias }, (_, copia) => lista(copia))}
+      <Puerta>{Array.from({ length: copias }, (_, copia) => lista(copia))}</Puerta>
     </QueryClientProvider>,
   );
   await vi.waitFor(() => {

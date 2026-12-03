@@ -4,6 +4,7 @@ import { act, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, expect, it, vi } from "vitest";
 import { z } from "zod";
+import { Puerta } from "../src/base/Puerta.tsx";
 import { ListaRemota } from "../src/base/controles/ListaRemota.tsx";
 import { crearClienteDeConsultas } from "../src/base/consultas.ts";
 import { enCentro, montarPanel, NORTE, SUR } from "./render.tsx";
@@ -96,7 +97,9 @@ it("al cambiar de ruta no muestra lo de la ruta anterior mientras carga", async 
   const cliente = crearClienteDeConsultas({ reintentar: false });
   const lista = (ruta: string) => (
     <QueryClientProvider client={cliente}>
-      <ListaRemota ruta={ruta} esquema={nombres} mostrar={(datos) => <p>{datos.nombre}</p>} />
+      <Puerta>
+        <ListaRemota ruta={ruta} esquema={nombres} mostrar={(datos) => <p>{datos.nombre}</p>} />
+      </Puerta>
     </QueryClientProvider>
   );
   const { rerender } = render(lista("/uno"));
@@ -141,16 +144,18 @@ async function conRecargaFallida() {
   const usuario = userEvent.setup();
   render(
     <QueryClientProvider client={cliente}>
-      <ListaRemota
-        ruta="/uno"
-        esquema={nombres}
-        mostrar={(datos) => (
-          <label>
-            {datos.nombre}
-            <input />
-          </label>
-        )}
-      />
+      <Puerta>
+        <ListaRemota
+          ruta="/uno"
+          esquema={nombres}
+          mostrar={(datos) => (
+            <label>
+              {datos.nombre}
+              <input />
+            </label>
+          )}
+        />
+      </Puerta>
     </QueryClientProvider>,
   );
   await usuario.type(await screen.findByLabelText("Dato cargado"), "a medio escribir");
