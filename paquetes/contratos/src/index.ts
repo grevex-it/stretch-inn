@@ -1,6 +1,8 @@
 // API pública de @app/contratos: esquemas Zod que comparten la API y el front.
 export {
+  ENCABEZADO_DE_CENTRO,
   ENCABEZADO_DE_SESION,
+  SIN_CENTRO,
   estadoDeSesion,
   pedidoDeCambioDeClave,
   pedidoDeCentro,

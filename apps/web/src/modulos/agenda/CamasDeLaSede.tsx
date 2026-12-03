@@ -1,9 +1,10 @@
 // Las camas de la sede (pedido del 12/11): el cupo de todos sus horarios. Se cambian con
 // agenda.gestionar y son obligatorias: desde el panel una sede no queda sin tope. Si bajarlas
 // deja afuera a los fijos de alguna clase, se listan todas las que lo impiden.
+import { useConsultaDelOrigen, useMutacionDelOrigen } from "../../base/origen.ts";
 import { camasDeSede, type Clase } from "@app/contratos";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { consultar, enviar, ErrorDeApi } from "../../base/api.ts";
+import { useQueryClient } from "@tanstack/react-query";
+import { consultar, enviar, ErrorDeApi, type Origen } from "../../base/api.ts";
 import { Aviso, mensajeDe } from "../../base/controles/Aviso.tsx";
 import { Boton } from "../../base/controles/Boton.tsx";
 import { FormularioDesplegable } from "../../base/controles/FormularioRemoto.tsx";
@@ -18,7 +19,10 @@ const rutaDeCamas = (sede: string) => `/agenda/sedes/${sede}/camas`;
 /** Las camas de la sede: null si todavía no tiene. */
 export function useCamasDeSede(sede: string) {
   const ruta = rutaDeCamas(sede);
-  return useQuery({ queryKey: [ruta], queryFn: () => consultar(ruta, camasDeSede) });
+  return useConsultaDelOrigen({
+    queryKey: [ruta],
+    queryFn: (origen) => consultar(ruta, camasDeSede, origen),
+  });
 }
 
 export function CamasDeLaSede({ sede }: { sede: string }) {
@@ -50,7 +54,7 @@ class CamasQueDejanAfuera extends ErrorDeApi {
   }
 }
 
-async function guardar(sede: string, datos: FormData): Promise<void> {
+async function guardar(sede: string, datos: FormData, origen: Origen): Promise<void> {
   const pedido = camasObligatorias.safeParse({ camas: Number(datos.get("camas") || Number.NaN) });
   if (!pedido.success) {
     const mensaje = pedido.error.issues[0]?.message ?? "Revisá las camas.";
@@ -58,19 +62,19 @@ async function guardar(sede: string, datos: FormData): Promise<void> {
   }
   const { camas } = pedido.data;
   try {
-    await enviar("PUT", rutaDeCamas(sede), { camas });
+    await enviar("PUT", rutaDeCamas(sede), { camas }, origen);
   } catch (error) {
     if (!(error instanceof ErrorDeApi) || error.codigo !== "camas-menos-que-inscriptos")
       throw error;
-    const clases = await clasesQueImpiden(sede, camas).catch(() => undefined);
+    const clases = await clasesQueImpiden(sede, camas, origen).catch(() => undefined);
     throw clases === undefined ? error : new CamasQueDejanAfuera(error, camas, clases);
   }
 }
 
 function Formulario({ sede, camas }: { sede: string; camas: number | null }) {
   const cliente = useQueryClient();
-  const cambio = useMutation({
-    mutationFn: (datos: FormData) => guardar(sede, datos),
+  const cambio = useMutacionDelOrigen({
+    mutationFn: (datos: FormData, origen) => guardar(sede, datos, origen),
     onSuccess: async () => {
       await cliente.invalidateQueries();
     },

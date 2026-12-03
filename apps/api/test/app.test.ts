@@ -1,6 +1,6 @@
 import { codigoDeTraza } from "@app/plataforma";
 import { describe, expect, it } from "vitest";
-import { appDePrueba as app, conCookie, sesionCon } from "./ayudas.ts";
+import { appDePrueba as app, conOrigen, sesionCon } from "./ayudas.ts";
 
 function appDePrueba(comprobarBase?: () => Promise<void>) {
   return app({ comprobarBase, sesiones: { t: sesionCon(["caja.ver"]) } });
@@ -55,7 +55,7 @@ describe("errores no previstos (0016)", () => {
     app.get("/rompe", { config: { permiso: "caja.ver" } }, () => {
       throw new Error("se cortó la conexión");
     });
-    const respuesta = await app.inject({ method: "GET", url: "/rompe", headers: conCookie("t") });
+    const respuesta = await app.inject({ method: "GET", url: "/rompe", headers: conOrigen("t") });
     const traza = String(respuesta.headers["x-traza"]);
 
     expect(respuesta.statusCode).toBe(500);

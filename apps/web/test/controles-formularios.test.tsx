@@ -1,10 +1,12 @@
 // Los formularios que guardan contra la API: lo que se ve mientras guardan. Se prueban desde
 // Asistencia > Reglas de recuperación de la sede.
-import { QueryClientProvider, useQuery } from "@tanstack/react-query";
+import { QueryClientProvider } from "@tanstack/react-query";
 import { fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, expect, it, vi } from "vitest";
 import { z } from "zod";
+import { Puerta } from "../src/base/Puerta.tsx";
+import { useConsultaDelOrigen } from "../src/base/origen.ts";
 import { consultar } from "../src/base/api.ts";
 import { FormularioRemoto } from "../src/base/controles/FormularioRemoto.tsx";
 import { crearClienteDeConsultas } from "../src/base/consultas.ts";
@@ -72,9 +74,9 @@ it("dos envíos seguidos, antes de redibujar, mandan un solo pedido", async () =
 });
 
 function Dato({ nombre }: { nombre: string }) {
-  const { data } = useQuery({
+  const { data } = useConsultaDelOrigen({
     queryKey: [nombre],
-    queryFn: () => consultar(`/${nombre}`, z.string()),
+    queryFn: (origen) => consultar(`/${nombre}`, z.string(), origen),
   });
   return <p>{data}</p>;
 }
@@ -82,6 +84,7 @@ function Dato({ nombre }: { nombre: string }) {
 /** Dos datos en pantalla y un formulario que guarda; devuelve cuántas veces se pidió cada uno. */
 async function guardarCon(invalida?: string[][]) {
   const servidor = servidorFalso({
+    "GET /api/sesion": enCentro([{ id: NORTE, nombre: "Norte" }]),
     "GET /api/uno": { estado: 200, cuerpo: "Dato uno" },
     "GET /api/dos": { estado: 200, cuerpo: "Dato dos" },
     "POST /api/algo": { estado: 204 },
@@ -89,14 +92,16 @@ async function guardarCon(invalida?: string[][]) {
   const usuario = userEvent.setup();
   render(
     <QueryClientProvider client={crearClienteDeConsultas({ reintentar: false })}>
-      <Dato nombre="uno" />
-      <Dato nombre="dos" />
-      <FormularioRemoto
-        ruta="/algo"
-        metodo="POST"
-        cuerpo={() => undefined}
-        {...(invalida && { invalida })}
-      />
+      <Puerta>
+        <Dato nombre="uno" />
+        <Dato nombre="dos" />
+        <FormularioRemoto
+          ruta="/algo"
+          metodo="POST"
+          cuerpo={() => undefined}
+          {...(invalida && { invalida })}
+        />
+      </Puerta>
     </QueryClientProvider>,
   );
   await screen.findByText("Dato uno");

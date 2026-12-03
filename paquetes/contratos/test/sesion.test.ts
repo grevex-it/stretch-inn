@@ -1,6 +1,8 @@
 // Contratos de sesión (ver docs/decisiones/0017): lo que el panel manda y la API acepta.
 import { describe, expect, it } from "vitest";
 import {
+  ENCABEZADO_DE_CENTRO,
+  SIN_CENTRO,
   estadoDeSesion,
   pedidoDeCambioDeClave,
   pedidoDeCentro,
@@ -95,4 +97,9 @@ describe("pedidoDeCambioDeClave", () => {
       "La contraseña tiene que tener al menos 10 caracteres.",
     );
   });
+});
+
+it("comparte el encabezado de centro y el valor reservado para la primera selección", () => {
+  expect(ENCABEZADO_DE_CENTRO).toBe("x-centro-origen");
+  expect(SIN_CENTRO).toBe("sin-centro");
 });

@@ -1,7 +1,7 @@
 // Las reglas de recuperación de la sede (0020): anticipación para anotarse, máximo por abono y si
 // se puede recuperar sin abono vigente. Se cambian con asistencia.configurar.
+import { useConsultaDelOrigen } from "../../base/origen.ts";
 import { reglasDeRecuperacion, type ReglasDeRecuperacion } from "@app/contratos";
-import { useQuery } from "@tanstack/react-query";
 import { consultar } from "../../base/api.ts";
 import { Aviso, mensajeDe } from "../../base/controles/Aviso.tsx";
 import { FormularioDesplegable, FormularioRemoto } from "../../base/controles/FormularioRemoto.tsx";
@@ -20,9 +20,9 @@ export function ReglasDeLaSede({ sede }: { sede: string }) {
 
 function Reglas({ sede }: { sede: string }) {
   const ruta = `/asistencia/sedes/${sede}/reglas`;
-  const consulta = useQuery({
+  const consulta = useConsultaDelOrigen({
     queryKey: [ruta],
-    queryFn: () => consultar(ruta, reglasDeRecuperacion),
+    queryFn: (origen) => consultar(ruta, reglasDeRecuperacion, origen),
   });
   if (consulta.isPending) return <p role="status">Cargando…</p>;
   if (consulta.isError) return <Aviso tono="error">{mensajeDe(consulta.error)}</Aviso>;

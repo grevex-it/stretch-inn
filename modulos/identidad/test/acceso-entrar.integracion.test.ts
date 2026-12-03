@@ -1,4 +1,5 @@
 // Login de la 0017 sobre Postgres real: credenciales, límite de intentos, centros y sesión.
+import { id } from "@app/nucleo";
 import { crearBase, type Base } from "@app/plataforma";
 import { afterAll, beforeAll, describe, expect, inject, it } from "vitest";
 import { crearAcceso } from "../src/index.ts";
@@ -124,6 +125,81 @@ describe("elegir centro", () => {
     await comoDueno("update usuarios set activo = false where id = $1", [usuarioId]);
     const ingreso = await crearAcceso(base).entrar({ email, clave: CLAVE, origen: desde });
     expect(ingreso).toMatchObject({ ok: true, valor: { centros: [] } });
+  });
+});
+
+describe("cambios de centro concurrentes", () => {
+  async function conTresCentros() {
+    const a = await centroConSedes("A", ["Norte", "Sur"]);
+    const b = await centroConSedes("B", ["Norte"]);
+    const c = await centroConSedes("C", ["Norte"]);
+    const { cuentaId, email } = await cuenta();
+    await usuario(cuentaId, a, a.sedeIds);
+    await usuario(cuentaId, b, b.sedeIds);
+    await usuario(cuentaId, c, c.sedeIds);
+    const acceso = crearAcceso(base);
+    const ingreso = await acceso.entrar({ email, clave: CLAVE, origen: desde });
+    if (!ingreso.ok) throw new Error(ingreso.error.mensaje);
+    const { token } = ingreso.valor;
+    async function resolver() {
+      const sesion = await acceso.resolver(token);
+      if (!sesion) throw new Error("sin sesión");
+      return sesion;
+    }
+    expect(await acceso.elegirCentro(await resolver(), a.centroId)).toEqual({
+      ok: true,
+      valor: null,
+    });
+    return { acceso, a, b, c, resolver };
+  }
+
+  it("después de resolver ambas selecciones sobre A, solo una modifica la fila", async () => {
+    const { acceso, a, b, c, resolver } = await conTresCentros();
+    const [paraB, paraC] = await Promise.all([resolver(), resolver()]);
+    expect(paraB.centro?.contexto.centroId).toBe(a.centroId);
+    expect(paraC.centro?.contexto.centroId).toBe(a.centroId);
+    const [aB, aC] = await Promise.all([
+      acceso.elegirCentro(paraB, b.centroId),
+      acceso.elegirCentro(paraC, c.centroId),
+    ]);
+    expect([aB, aC].filter((r) => r.ok)).toHaveLength(1);
+    expect(aB.ok ? aC : aB).toMatchObject({ error: { codigo: "centro-cambiado" } });
+    expect((await resolver()).centro?.contexto.centroId).toBe(aB.ok ? b.centroId : c.centroId);
+  });
+
+  it("una sede de A que quedó pendiente no modifica B ni recuerda la sede en A", async () => {
+    const { acceso, a, b, resolver } = await conTresCentros();
+    const vistaA = await resolver();
+    expect((await acceso.elegirCentro(vistaA, b.centroId)).ok).toBe(true);
+    const sedeA = a.sedeIds[1];
+    if (!sedeA) throw new Error("sin sede");
+    await expect(acceso.elegirSede(vistaA, id<"Sede">(sedeA))).resolves.toMatchObject({
+      ok: false,
+      error: { codigo: "centro-cambiado" },
+    });
+    const [fila] = await comoDueno<{ sede_activa_id: string }>(
+      "select sede_activa_id from plataforma.sesiones where id = $1",
+      [vistaA.sesionId],
+    );
+    expect(fila?.sede_activa_id).toBe(b.sedeIds[0]);
+    const [anterior] = await comoDueno<{ ultima_sede_id: string | null }>(
+      "select ultima_sede_id from usuarios where centro_id = $1 and cuenta_id = $2",
+      [a.centroId, vistaA.cuentaId],
+    );
+    expect(anterior?.ultima_sede_id).toBeNull();
+  });
+
+  it("puede elegir B si A sigue guardado pero perdió sus permisos", async () => {
+    const { acceso, a, b, resolver } = await conTresCentros();
+    const enA = await resolver();
+    await comoDueno("update usuarios set activo = false where centro_id = $1 and cuenta_id = $2", [
+      a.centroId,
+      enA.cuentaId,
+    ]);
+    const sinCentro = await resolver();
+    expect(sinCentro.centro).toBeNull();
+    expect((await acceso.elegirCentro(sinCentro, b.centroId)).ok).toBe(true);
+    expect((await resolver()).centro?.contexto.centroId).toBe(b.centroId);
   });
 });
 

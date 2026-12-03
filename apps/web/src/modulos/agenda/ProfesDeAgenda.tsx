@@ -1,14 +1,14 @@
-﻿import { clasesDictadas, profeDeSede, paginaDeProfes, paginaDeOcurrencias } from "@app/contratos";
-import { useQuery } from "@tanstack/react-query";
+﻿import { useConsultaDelOrigen } from "../../base/origen.ts";
+import { clasesDictadas, profeDeSede, paginaDeProfes, paginaDeOcurrencias } from "@app/contratos";
 import { useState } from "react";
-import { consultar } from "../../base/api.ts";
+import { consultar, type Origen } from "../../base/api.ts";
 import { Aviso, mensajeDe } from "../../base/controles/Aviso.tsx";
 import { FormularioDesplegable, FormularioRemoto } from "../../base/controles/FormularioRemoto.tsx";
 import { fechaLocal, ListaRemota, Resultados } from "../../base/controles/ListaRemota.tsx";
 
-async function profes(sede: string) {
+async function profes(sede: string, origen: Origen) {
   const pagina = (n: number) =>
-    consultar(`/agenda/sedes/${sede}/profes?pagina=${String(n)}`, paginaDeProfes);
+    consultar(`/agenda/sedes/${sede}/profes?pagina=${String(n)}`, paginaDeProfes, origen);
   const primera = await pagina(1);
   const resto = await Promise.all(
     Array.from({ length: Math.max(0, Math.ceil(primera.total / primera.porPagina) - 1) }, (_, i) =>
@@ -27,7 +27,10 @@ function FormularioProfe({
   actual: string | null;
   sede: string;
 }) {
-  const consulta = useQuery({ queryKey: ["profes-agenda", sede], queryFn: () => profes(sede) });
+  const consulta = useConsultaDelOrigen({
+    queryKey: ["profes-agenda", sede],
+    queryFn: (origen) => profes(sede, origen),
+  });
   if (consulta.isPending) return <p role="status">Cargando…</p>;
   if (consulta.isError) return <Aviso tono="error">{mensajeDe(consulta.error)}</Aviso>;
   return (
@@ -56,7 +59,10 @@ function FormularioProfe({
 
 function ProfeFijo({ sede }: { sede: string }) {
   const ruta = `/agenda/sedes/${sede}/profe`;
-  const consulta = useQuery({ queryKey: [ruta], queryFn: () => consultar(ruta, profeDeSede) });
+  const consulta = useConsultaDelOrigen({
+    queryKey: [ruta],
+    queryFn: (origen) => consultar(ruta, profeDeSede, origen),
+  });
   if (consulta.isPending) return <p role="status">Cargando…</p>;
   if (consulta.isError) return <Aviso tono="error">{mensajeDe(consulta.error)}</Aviso>;
   return (
@@ -121,9 +127,9 @@ function Dictadas({ sede, zona }: { sede: string; zona: string }) {
   const [periodo, elegir] = useState<{ desde: string; hasta: string }>();
   const ruta =
     periodo && `/agenda/clases-dictadas?sede=${sede}&desde=${periodo.desde}&hasta=${periodo.hasta}`;
-  const consulta = useQuery({
+  const consulta = useConsultaDelOrigen({
     queryKey: [ruta],
-    queryFn: () => consultar(ruta ?? "", clasesDictadas),
+    queryFn: (origen) => consultar(ruta ?? "", clasesDictadas, origen),
     enabled: !!ruta,
   });
   return (

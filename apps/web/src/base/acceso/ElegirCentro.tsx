@@ -1,6 +1,6 @@
 // Una cuenta con usuarios en varios centros elige con cuál trabajar (0017).
-import { Aviso, mensajeDe } from "../controles/Aviso.tsx";
 import { Boton } from "../controles/Boton.tsx";
+import { useTransicion } from "../recarga-sesion.ts";
 import { useElegirCentro, useSalir } from "../sesion.ts";
 import estilos from "./ElegirCentro.module.css";
 import { TarjetaDeAcceso } from "./TarjetaDeAcceso.tsx";
@@ -12,7 +12,7 @@ interface Props {
 export function ElegirCentro({ centros }: Props) {
   const elegir = useElegirCentro();
   const salir = useSalir();
-  const error = mensajeDe(elegir.error);
+  const bloqueado = useTransicion().fase !== "lista";
 
   if (centros.length === 0) {
     return (
@@ -22,6 +22,7 @@ export function ElegirCentro({ centros }: Props) {
         </p>
         <Boton
           variante="secundario"
+          deshabilitado={bloqueado || salir.isPending}
           alHacerClic={() => {
             salir.mutate();
           }}
@@ -38,7 +39,7 @@ export function ElegirCentro({ centros }: Props) {
           <li key={centro.id}>
             <Boton
               variante="secundario"
-              deshabilitado={elegir.isPending}
+              deshabilitado={bloqueado || elegir.isPending}
               alHacerClic={() => {
                 elegir.mutate(centro.id);
               }}
@@ -48,7 +49,6 @@ export function ElegirCentro({ centros }: Props) {
           </li>
         ))}
       </ul>
-      {error !== undefined && <Aviso tono="error">{error}</Aviso>}
     </TarjetaDeAcceso>
   );
 }

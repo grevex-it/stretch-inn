@@ -3,6 +3,7 @@
 import type { EstadoDeSesion } from "@app/contratos";
 import isotipo from "@app/ui/assets/isotipo-crema.png";
 import logo from "@app/ui/assets/logo-crema.png";
+import { useTransicion } from "../recarga-sesion.ts";
 import { useElegirCentro, useElegirSede, useSalir } from "../sesion.ts";
 import estilos from "./Barra.module.css";
 import { Selector } from "./Selector.tsx";
@@ -16,6 +17,7 @@ interface Props {
 
 function SelectorDeSede({ centros, centro }: Props) {
   const elegir = useElegirSede();
+  const bloqueado = useTransicion().fase !== "lista";
   const [unica] = centro.sedes;
   if (centro.sedes.length === 1 && unica !== undefined) {
     return <span className={estilos.nombre}>{unica.nombre}</span>;
@@ -30,7 +32,7 @@ function SelectorDeSede({ centros, centro }: Props) {
       ocultarEtiqueta={centros.length <= 1}
       valor={centro.sedeActiva}
       opciones={opciones}
-      deshabilitado={elegir.isPending}
+      deshabilitado={bloqueado || elegir.isPending}
       alCambiar={(sede) => {
         elegir.mutate(sede);
       }}
@@ -40,13 +42,14 @@ function SelectorDeSede({ centros, centro }: Props) {
 
 function SelectorDeCentro({ centros, centro }: Props) {
   const elegir = useElegirCentro();
+  const bloqueado = useTransicion().fase !== "lista";
   if (centros.length <= 1) return null;
   return (
     <Selector
       etiqueta="Centro"
       valor={centro.id}
       opciones={centros.map((c) => ({ valor: c.id, texto: c.nombre }))}
-      deshabilitado={elegir.isPending}
+      deshabilitado={bloqueado || elegir.isPending}
       alCambiar={(centroId) => {
         elegir.mutate(centroId);
       }}
@@ -56,6 +59,7 @@ function SelectorDeCentro({ centros, centro }: Props) {
 
 export function Barra({ centros, centro }: Props) {
   const salir = useSalir();
+  const bloqueado = useTransicion().fase !== "lista";
   return (
     <header className={estilos.barra}>
       <picture>
@@ -69,7 +73,7 @@ export function Barra({ centros, centro }: Props) {
         className={estilos.salir}
         aria-label="Salir"
         title="Salir"
-        disabled={salir.isPending}
+        disabled={bloqueado || salir.isPending}
         onClick={() => {
           salir.mutate();
         }}

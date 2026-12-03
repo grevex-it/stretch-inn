@@ -18,6 +18,8 @@ export interface CentroDelPedido {
 export interface SesionDelPedido {
   sesionId: string;
   cuentaId: string;
+  /** Centro persistido, incluso cuando ya no quedan permisos para usarlo. */
+  centroGuardadoId: string | null;
   debeCambiarClave: boolean;
   /** null mientras no eligió centro. */
   centro: CentroDelPedido | null;

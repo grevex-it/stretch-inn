@@ -33,6 +33,7 @@ export interface DependenciasAcceso {
   hashDeRelleno: Promise<string>;
 }
 
+const CENTRO_CAMBIADO = falla("centro-cambiado", "El centro cambió: no se aplicó el pedido.");
 const INCORRECTAS = falla("credenciales-incorrectas", "Email o contraseña incorrectos.");
 
 /** La cuenta si la clave es correcta. Con un email que no existe verifica igual, contra el relleno. */
@@ -72,7 +73,7 @@ export async function entrar(
   const centros = await deps.repo.centrosDe(cuenta.id);
   const [unico] = centros;
   if (centros.length === 1 && unico !== undefined) {
-    await fijarCentro(deps.repo, sesionId, cuenta.id, unico);
+    await fijarCentro(deps.repo, sesionId, null, cuenta.id, unico);
   }
   return ok({
     token,
@@ -84,6 +85,7 @@ export async function entrar(
 async function fijarCentro(
   repo: RepositorioAcceso,
   sesionId: string,
+  centroAnterior: string | null,
   cuentaId: string,
   centro: { centroId: string; usuarioId: string; ultimaSedeId: string | null },
 ): Promise<Resultado<null, ErrorDeCentro>> {
@@ -91,12 +93,12 @@ async function fijarCentro(
   const preferida = centro.ultimaSedeId === null ? null : id<"Sede">(centro.ultimaSedeId);
   const sede = elegirSedeActiva(preferida, permisos);
   if (!sede.ok) return sede;
-  await repo.fijarCentro(sesionId, {
+  const aplicado = await repo.fijarCentro(sesionId, centroAnterior, {
     centroId: centro.centroId,
     usuarioId: centro.usuarioId,
     sedeActivaId: sede.valor.sede === "todas" ? null : sede.valor.sede,
   });
-  return ok(null);
+  return aplicado ? ok(null) : CENTRO_CAMBIADO;
 }
 
 export async function elegirCentro(
@@ -106,7 +108,7 @@ export async function elegirCentro(
 ): Promise<Resultado<null, ErrorDeCentro>> {
   const centro = (await deps.repo.centrosDe(sesion.cuentaId)).find((c) => c.centroId === centroId);
   if (centro === undefined) return falla("centro-ajeno", "No tenés acceso a ese centro.");
-  return fijarCentro(deps.repo, sesion.sesionId, sesion.cuentaId, centro);
+  return fijarCentro(deps.repo, sesion.sesionId, sesion.centroGuardadoId, sesion.cuentaId, centro);
 }
 
 export async function resolver(
@@ -119,6 +121,7 @@ export async function resolver(
   return {
     sesionId: sesion.id,
     cuentaId: sesion.cuentaId,
+    centroGuardadoId: sesion.centroId,
     debeCambiarClave: sesion.debeCambiarClave,
     centro: await centroActivo(deps.repo, sesion),
   };
@@ -136,7 +139,7 @@ async function centroActivo(
   const sede = elegirSedeActiva(preferida, permisos);
   if (!sede.ok) return null;
   if (sede.valor.cambiada) {
-    await repo.fijarSede(sesion.id, sede.valor.sede === "todas" ? null : sede.valor.sede);
+    await repo.fijarSede(sesion.id, centroId, sede.valor.sede === "todas" ? null : sede.valor.sede);
   }
   return {
     contexto: {
@@ -161,7 +164,9 @@ export async function elegirSede(
     return falla("sede-ajena", "No tenés permisos en esa sede.");
   }
   const sedeId = sede === "todas" ? null : sede;
-  await deps.repo.fijarSede(sesion.sesionId, sedeId);
+  if (!(await deps.repo.fijarSede(sesion.sesionId, sesion.centroGuardadoId, sedeId))) {
+    return CENTRO_CAMBIADO;
+  }
   // usuarios se aísla solo por centro: alcanza el contexto de la sesión, sea cual sea su sede.
   const actor = centro.contexto.actor;
   if (actor.tipo === "usuario") {

@@ -2,7 +2,7 @@
 // panel. Es experiencia de usuario: la seguridad la aplica la API en cada pedido.
 import type { EstadoDeSesion } from "@app/contratos";
 import { useQueryClient } from "@tanstack/react-query";
-import { Fragment, useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import { useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { CambiarClave } from "./acceso/CambiarClave.tsx";
 import { ElegirCentro } from "./acceso/ElegirCentro.tsx";
 import { Login } from "./acceso/Login.tsx";
@@ -10,49 +10,92 @@ import { SesionCambiada } from "./acceso/SesionCambiada.tsx";
 import { TarjetaDeAcceso } from "./acceso/TarjetaDeAcceso.tsx";
 import { Aviso, mensajeDe } from "./controles/Aviso.tsx";
 import { Boton } from "./controles/Boton.tsx";
-import { fijarSesionDelPanel } from "./api.ts";
 import { descartarCambios } from "./consultas.ts";
+import { ContextoDelOrigen, type OrigenDelPanel } from "./origen.ts";
+import {
+  CLAVE_DE_SESION,
+  perteneceA,
+  reintentarConfirmacion,
+  transicionDe,
+  useTransicion,
+} from "./recarga-sesion.ts";
 import { useSesion } from "./sesion.ts";
 
-/**
- * Lo que está en pantalla es de la sesión con la que se montó. Si pasa a haber otra sin pasar por
- * el login (entraron en otra pestaña), se desmonta todo, con sus formularios y borradores.
- */
-function ConSesion({ sesionId, children }: { sesionId: string; children: ReactNode }) {
-  const [montada, setMontada] = useState(sesionId);
-  // La montada y no la última leída: mientras lo viejo siga en pantalla, la API se lo rechaza.
-  useLayoutEffect(() => {
-    fijarSesionDelPanel(montada);
-    return () => {
-      fijarSesionDelPanel(undefined);
+/** El montaje y todas sus operaciones llevan el mismo origen hasta que se descartan. */
+function Montaje({ clave, children }: { clave: OrigenDelPanel["clave"]; children: ReactNode }) {
+  const cliente = useQueryClient();
+  const [origen] = useState(() => {
+    const [sesionId, centroId, revision] = clave;
+    const origen = {
+      clave,
+      sesionId,
+      centroId,
+      montado: true,
+      activo: () =>
+        origen.montado &&
+        transicionDe(cliente).revision === revision &&
+        perteneceA(origen, cliente.getQueryData(CLAVE_DE_SESION)),
+      vigente: () => origen.activo() && transicionDe(cliente).fase === "lista",
     };
-  }, [montada]);
+    return origen;
+  });
+  useLayoutEffect(() => {
+    origen.montado = true;
+    return () => {
+      origen.montado = false;
+    };
+  }, [origen]);
+  return <ContextoDelOrigen.Provider value={origen}>{children}</ContextoDelOrigen.Provider>;
+}
+
+function ConSesion({ clave, children }: { clave: OrigenDelPanel["clave"]; children: ReactNode }) {
+  const [sesionId, centroId, revision] = clave;
+  const [montada, setMontada] = useState(sesionId);
+  const [anterior, setAnterior] = useState({ centroId, revision });
+  const [aviso, setAviso] = useState(false);
+  if (anterior.centroId !== centroId || anterior.revision !== revision) {
+    setAnterior({ centroId, revision });
+    setAviso(anterior.centroId !== null);
+  }
   if (montada !== sesionId) {
     return (
       <SesionCambiada
         alSeguir={() => {
           setMontada(sesionId);
+          setAviso(false);
         }}
       />
     );
   }
-  return <Fragment key={montada}>{children}</Fragment>;
+  return (
+    <Montaje key={JSON.stringify(clave)} clave={clave}>
+      {aviso && (
+        <Aviso tono="alerta">Actualizamos el centro. Se descartaron los cambios pendientes.</Aviso>
+      )}
+      {children}
+    </Montaje>
+  );
 }
 
-/**
- * Lo que no llegó a salir se descarta solo cuando la API dijo que la sesión es otra o terminó. Ni
- * un desmontaje ni una recarga fallida dicen eso.
- */
-function useDescartarSiCambia(estado: EstadoDeSesion | null | undefined): void {
+/** Al cambiar el montaje se borra su caché antes de volver a habilitar el trabajo. */
+function useDescartarSiCambia(estado: EstadoDeSesion | null | undefined, revision: number) {
   const cliente = useQueryClient();
   const vista = useRef<string | undefined>(undefined);
+  const clave: OrigenDelPanel["clave"] | undefined = estado
+    ? [estado.sesionId, estado.centroActivo?.id ?? null, revision]
+    : undefined;
+  const id = clave && JSON.stringify(clave);
   useLayoutEffect(() => {
-    // Todavía sin respuesta: no se sabe nada.
     if (estado === undefined) return;
     const antes = vista.current;
-    vista.current = estado?.sesionId;
-    if (antes !== undefined && antes !== estado?.sesionId) descartarCambios(cliente);
-  }, [cliente, estado]);
+    vista.current = id;
+    if (antes === undefined || antes === id) return;
+    cliente.removeQueries({
+      predicate: (consulta) => JSON.stringify(consulta.queryKey.at(-1)) === antes,
+    });
+    descartarCambios(cliente);
+  }, [cliente, estado, id]);
+  return clave;
 }
 
 function pantallaDe(estado: EstadoDeSesion, panel: ReactNode): ReactNode {
@@ -61,14 +104,53 @@ function pantallaDe(estado: EstadoDeSesion, panel: ReactNode): ReactNode {
   return panel;
 }
 
+function ConfirmandoCentro() {
+  const cliente = useQueryClient();
+  const { fase, falla } = useTransicion();
+  return (
+    <TarjetaDeAcceso titulo="Confirmando el centro">
+      {fase === "fallo" ? (
+        <>
+          <Aviso tono="error">{mensajeDe(falla ?? null)}</Aviso>
+          <Boton alHacerClic={() => void reintentarConfirmacion(cliente)}>Reintentar</Boton>
+        </>
+      ) : (
+        <p role="status">Consultando la sesión…</p>
+      )}
+    </TarjetaDeAcceso>
+  );
+}
+
+function RechazoDelSelector({ estado }: { estado: EstadoDeSesion | null | undefined }) {
+  const { rechazo } = useTransicion();
+  if (rechazo === undefined || !perteneceA(rechazo.origen, estado)) return null;
+  return <Aviso tono="error">{mensajeDe(rechazo.error)}</Aviso>;
+}
+
+function Contenido({
+  estado,
+  clave,
+  children,
+}: {
+  estado: EstadoDeSesion | null | undefined;
+  clave: OrigenDelPanel["clave"] | undefined;
+  children: ReactNode;
+}) {
+  if (estado === undefined) return null;
+  if (estado === null) return <Login />;
+  return clave && <ConSesion clave={clave}>{pantallaDe(estado, children)}</ConSesion>;
+}
+
 export function Puerta({ children }: { children: ReactNode }) {
   const sesion = useSesion();
-  useDescartarSiCambia(sesion.data);
-  if (sesion.isPending) {
+  const transicion = useTransicion();
+  const clave = useDescartarSiCambia(sesion.data, transicion.revision);
+  const bloqueada = transicion.fase !== "lista";
+  if (sesion.isPending && !bloqueada) {
     return <TarjetaDeAcceso titulo="Cargando…">{null}</TarjetaDeAcceso>;
   }
   // Con una sesión ya leída, una recarga fallida no desmonta el panel ni lo escrito en él.
-  if (sesion.isError && !sesion.data) {
+  if (sesion.isError && !sesion.data && !bloqueada) {
     return (
       <TarjetaDeAcceso titulo="No pudimos abrir el panel">
         <Aviso tono="error">{mensajeDe(sesion.error)}</Aviso>
@@ -77,6 +159,15 @@ export function Puerta({ children }: { children: ReactNode }) {
     );
   }
   const estado = sesion.data;
-  if (estado === null) return <Login />;
-  return <ConSesion sesionId={estado.sesionId}>{pantallaDe(estado, children)}</ConSesion>;
+  return (
+    <>
+      {bloqueada && <ConfirmandoCentro />}
+      <div hidden={bloqueada} inert={bloqueada}>
+        {!bloqueada && <RechazoDelSelector estado={estado} />}
+        <Contenido estado={estado} clave={clave}>
+          {children}
+        </Contenido>
+      </div>
+    </>
+  );
 }

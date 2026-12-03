@@ -1,4 +1,5 @@
-import { useQuery, useQueryClient, type QueryClient, type QueryKey } from "@tanstack/react-query";
+import { useConsultaDelOrigen } from "../origen.ts";
+import { useQueryClient, type QueryClient, type QueryKey } from "@tanstack/react-query";
 import { useState, type ReactNode } from "react";
 import type { z } from "zod";
 import { consultar, ErrorDeApi } from "../api.ts";
@@ -36,9 +37,10 @@ function esRechazo(error: unknown): error is ErrorDeApi {
 
 /** Olvida lo guardado de todas las páginas de la lista a la que la API le rechazó una. */
 function olvidarLista(cliente: QueryClient, rechazada: QueryKey, error: ErrorDeApi) {
-  const lista = rechazada.slice(0, -1);
+  const lista = rechazada.slice(0, -2);
   for (const guardada of cliente.getQueryCache().findAll({ queryKey: lista })) {
-    if (guardada.queryKey.at(-1) === rechazada.at(-1)) {
+    if (guardada.queryKey.at(-1) !== rechazada.at(-1)) continue;
+    if (guardada.queryKey.at(-2) === rechazada.at(-2)) {
       // Sin reset: cancelaría el pedido que está fallando y el error se perdería.
       guardada.setState({ data: undefined, status: "pending" });
       continue;
@@ -84,11 +86,15 @@ export function ListaRemota<T>({
   const centro = sesion?.centroActivo;
   const lista = [ruta, centro?.id, centro?.sedeActiva];
   const cliente = useQueryClient();
-  const consulta = useQuery({
+  const consulta = useConsultaDelOrigen({
     queryKey: [...lista, pagina],
-    queryFn: (contexto) => {
+    queryFn: (origen, contexto) => {
       const conPagina = ruta + (ruta.includes("?") ? "&" : "?") + "pagina=" + String(pagina);
-      return olvidandoLoRechazado(cliente, contexto, consultar(conPagina, esquema));
+      return olvidandoLoRechazado(
+        cliente,
+        contexto,
+        consultar(conPagina, esquema, origen, contexto.signal),
+      );
     },
     // Mientras llega otra página queda la anterior, pero solo si es de la misma lista: nunca se
     // muestran datos de otra ruta, otro centro u otra sede como si fueran los pedidos.

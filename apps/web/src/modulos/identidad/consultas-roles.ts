@@ -1,5 +1,6 @@
 // Roles a medida, catálogo y permisos de cada persona (ver docs/decisiones/0007). Todo pasa por la
 // API con TanStack Query; cualquier cambio vuelve a pedir lo del equipo.
+import { useConsultaDelOrigen, useMutacionDelOrigen } from "../../base/origen.ts";
 import {
   catalogoDePermisos,
   fichaDeRol,
@@ -10,44 +11,44 @@ import {
   type PedidoDeAjuste,
   type PedidoDeAsignacion,
 } from "@app/contratos";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { consultar, enviar, enviarYLeer } from "../../base/api.ts";
+import { useQueryClient } from "@tanstack/react-query";
+import { consultar, enviar, enviarYLeer, type Origen } from "../../base/api.ts";
 import { EQUIPO } from "./consultas.ts";
 
 export function useCatalogo() {
-  return useQuery({
+  return useConsultaDelOrigen({
     queryKey: [...EQUIPO, "catalogo"],
-    queryFn: () => consultar("/equipo/catalogo", catalogoDePermisos),
+    queryFn: (origen) => consultar("/equipo/catalogo", catalogoDePermisos, origen),
     staleTime: Infinity,
   });
 }
 
 export function useListaDeRoles(pagina: number) {
-  return useQuery({
+  return useConsultaDelOrigen({
     queryKey: [...EQUIPO, "roles", pagina],
-    queryFn: () => consultar(`/equipo/roles?pagina=${String(pagina)}`, paginaDeRoles),
+    queryFn: (origen) => consultar(`/equipo/roles?pagina=${String(pagina)}`, paginaDeRoles, origen),
     placeholderData: (anterior) => anterior,
   });
 }
 
 export function useFichaDeRol(rolId: string | undefined) {
-  return useQuery({
+  return useConsultaDelOrigen({
     queryKey: [...EQUIPO, "rol", rolId],
-    queryFn: () => consultar(`/equipo/roles/${rolId ?? ""}`, fichaDeRol),
+    queryFn: (origen) => consultar(`/equipo/roles/${rolId ?? ""}`, fichaDeRol, origen),
     enabled: rolId !== undefined,
   });
 }
 
 export function usePermisosDe(usuarioId: string) {
-  return useQuery({
+  return useConsultaDelOrigen({
     queryKey: [...EQUIPO, usuarioId, "permisos"],
-    queryFn: () => consultar(`/equipo/${usuarioId}/permisos`, permisosDeIntegrante),
+    queryFn: (origen) => consultar(`/equipo/${usuarioId}/permisos`, permisosDeIntegrante, origen),
   });
 }
 
-function useCambio<Datos>(cambiar: (datos: Datos) => Promise<unknown>) {
+function useCambio<Datos>(cambiar: (datos: Datos, origen: Origen) => Promise<unknown>) {
   const cliente = useQueryClient();
-  return useMutation({
+  return useMutacionDelOrigen({
     mutationFn: cambiar,
     onSuccess: () => cliente.invalidateQueries({ queryKey: EQUIPO }),
   });
@@ -62,29 +63,33 @@ export interface RolAGuardar {
 }
 
 export const useGuardarRol = () =>
-  useCambio(({ id, version, ...rol }: RolAGuardar) =>
+  useCambio(({ id, version, ...rol }: RolAGuardar, origen) =>
     id === undefined || version === undefined
-      ? enviarYLeer("POST", "/equipo/roles", rolCreado, rol)
-      : enviarYLeer("PUT", `/equipo/roles/${id}`, rolEditado, { ...rol, version }),
+      ? enviarYLeer("POST", "/equipo/roles", rolCreado, rol, origen)
+      : enviarYLeer("PUT", `/equipo/roles/${id}`, rolEditado, { ...rol, version }, origen),
   );
 
 export const useBorrarRol = () =>
-  useCambio((rolId: string) => enviar("DELETE", `/equipo/roles/${rolId}`));
+  useCambio((rolId: string, origen) =>
+    enviar("DELETE", `/equipo/roles/${rolId}`, undefined, origen),
+  );
 
 export const useAsignar = (usuarioId: string) =>
-  useCambio((asignacion: PedidoDeAsignacion) =>
-    enviar("POST", `/equipo/${usuarioId}/asignaciones`, asignacion),
+  useCambio((asignacion: PedidoDeAsignacion, origen) =>
+    enviar("POST", `/equipo/${usuarioId}/asignaciones`, asignacion, origen),
   );
 
 export const useQuitarAsignacion = (usuarioId: string) =>
-  useCambio(({ sedeId, rolId }: PedidoDeAsignacion) =>
-    enviar("DELETE", `/equipo/${usuarioId}/asignaciones/${sedeId}/${rolId}`),
+  useCambio(({ sedeId, rolId }: PedidoDeAsignacion, origen) =>
+    enviar("DELETE", `/equipo/${usuarioId}/asignaciones/${sedeId}/${rolId}`, undefined, origen),
   );
 
 export const useAjustar = (usuarioId: string) =>
-  useCambio((ajuste: PedidoDeAjuste) => enviar("PUT", `/equipo/${usuarioId}/ajustes`, ajuste));
+  useCambio((ajuste: PedidoDeAjuste, origen) =>
+    enviar("PUT", `/equipo/${usuarioId}/ajustes`, ajuste, origen),
+  );
 
 export const useQuitarAjuste = (usuarioId: string) =>
-  useCambio(({ sedeId, permiso }: Omit<PedidoDeAjuste, "tipo">) =>
-    enviar("DELETE", `/equipo/${usuarioId}/ajustes/${sedeId}/${permiso}`),
+  useCambio(({ sedeId, permiso }: Omit<PedidoDeAjuste, "tipo">, origen) =>
+    enviar("DELETE", `/equipo/${usuarioId}/ajustes/${sedeId}/${permiso}`, undefined, origen),
   );
