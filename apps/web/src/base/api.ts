@@ -1,6 +1,6 @@
 // Cliente de la API: el único lugar del panel que hace fetch. Las pantallas lo usan a través de
 // TanStack Query (ver AGENTS.md). Las respuestas se validan con @app/contratos.
-import { ENCABEZADO_DE_SESION } from "@app/contratos";
+import { ENCABEZADO_DE_CENTRO, ENCABEZADO_DE_SESION, SIN_CENTRO } from "@app/contratos";
 import type { z } from "zod";
 
 /** La API vive en el mismo origen, bajo /api: así la cookie de sesión viaja sola (0017). */
@@ -10,33 +10,46 @@ const BASE = "/api";
 export class ErrorDeApi extends Error {
   readonly estado: number;
   readonly codigo: string;
+  readonly origen: Origen | undefined;
 
-  constructor(estado: number, codigo: string, mensaje: string) {
+  constructor(estado: number, codigo: string, mensaje: string, origen?: Origen) {
     super(mensaje);
     this.name = "ErrorDeApi";
     this.estado = estado;
     this.codigo = codigo;
+    this.origen = origen;
   }
 }
 
 const SIN_CONEXION = "No pudimos conectarnos. Revisá tu conexión y probá de nuevo.";
 const ALGO_FALLO = "Algo falló. Probá de nuevo en un rato.";
 
-let sesionDelPanel: string | undefined;
-
-/**
- * La sesión que está mostrando esta pestaña: los cambios la nombran y la API los rechaza si la
- * cookie ya es de otra (0017). La fija solo `Puerta`.
- */
-export function fijarSesionDelPanel(sesionId: string | undefined): void {
-  sesionDelPanel = sesionId;
+export interface Origen {
+  readonly sesionId: string;
+  readonly centroId: string | null;
+  readonly vigente?: () => boolean;
 }
 
-async function pedido(metodo: string, ruta: string, cuerpo?: unknown): Promise<Response> {
+function verificarOrigen(origen?: Origen) {
+  if (origen?.vigente?.() === false) {
+    throw new ErrorDeApi(409, "origen-descartado", "El pedido quedó en el centro anterior.");
+  }
+}
+
+async function pedido(
+  metodo: string,
+  ruta: string,
+  cuerpo?: unknown,
+  origen?: Origen,
+  signal?: AbortSignal,
+): Promise<Response> {
+  verificarOrigen(origen);
   const encabezados: Record<string, string> = {};
   const init: RequestInit = { method: metodo, credentials: "same-origin", headers: encabezados };
-  if (metodo !== "GET" && sesionDelPanel !== undefined) {
-    encabezados[ENCABEZADO_DE_SESION] = sesionDelPanel;
+  if (signal !== undefined) init.signal = signal;
+  if (origen !== undefined) {
+    encabezados[ENCABEZADO_DE_SESION] = origen.sesionId;
+    encabezados[ENCABEZADO_DE_CENTRO] = origen.centroId ?? SIN_CENTRO;
   }
   if (cuerpo !== undefined) {
     encabezados["content-type"] = "application/json";
@@ -46,22 +59,25 @@ async function pedido(metodo: string, ruta: string, cuerpo?: unknown): Promise<R
   try {
     respuesta = await fetch(`${BASE}${ruta}`, init);
   } catch {
+    verificarOrigen(origen);
     throw new ErrorDeApi(0, "sin-conexion", SIN_CONEXION);
   }
-  if (!respuesta.ok) throw await errorDe(respuesta);
+  const error = respuesta.ok ? undefined : await errorDe(respuesta, origen);
+  verificarOrigen(origen);
+  if (error !== undefined) throw error;
   return respuesta;
 }
 
 /** La API responde `{ error: { codigo, mensaje } }`; si no, un mensaje genérico. */
-async function errorDe(respuesta: Response): Promise<ErrorDeApi> {
+async function errorDe(respuesta: Response, origen?: Origen): Promise<ErrorDeApi> {
   const cuerpo: unknown = await respuesta.json().catch(() => undefined);
   if (typeof cuerpo === "object" && cuerpo !== null && "error" in cuerpo) {
     const { error } = cuerpo;
     if (typeof error === "object" && error !== null && "codigo" in error && "mensaje" in error) {
-      return new ErrorDeApi(respuesta.status, String(error.codigo), String(error.mensaje));
+      return new ErrorDeApi(respuesta.status, String(error.codigo), String(error.mensaje), origen);
     }
   }
-  return new ErrorDeApi(respuesta.status, "error", ALGO_FALLO);
+  return new ErrorDeApi(respuesta.status, "error", ALGO_FALLO, origen);
 }
 
 /** Una respuesta que no cumple el contrato es un error, no un dato a medias. */
@@ -74,8 +90,15 @@ async function leer<T>(respuesta: Response, esquema: z.ZodType<T>): Promise<T> {
 }
 
 /** GET validado con el contrato. */
-export async function consultar<T>(ruta: string, esquema: z.ZodType<T>): Promise<T> {
-  return leer(await pedido("GET", ruta), esquema);
+export async function consultar<T>(
+  ruta: string,
+  esquema: z.ZodType<T>,
+  origen?: Origen,
+  signal?: AbortSignal,
+): Promise<T> {
+  const datos = await leer(await pedido("GET", ruta, undefined, origen, signal), esquema);
+  verificarOrigen(origen);
+  return datos;
 }
 
 /** POST o PUT cuya respuesta hace falta (una clave temporal, por ejemplo), validada. */
@@ -84,8 +107,11 @@ export async function enviarYLeer<T>(
   ruta: string,
   esquema: z.ZodType<T>,
   cuerpo?: unknown,
+  origen?: Origen,
 ): Promise<T> {
-  return leer(await pedido(metodo, ruta, cuerpo), esquema);
+  const datos = await leer(await pedido(metodo, ruta, cuerpo, origen), esquema);
+  verificarOrigen(origen);
+  return datos;
 }
 
 /** POST, PUT o DELETE. La respuesta se ignora: las pantallas vuelven a consultar lo que cambió. */
@@ -93,6 +119,7 @@ export async function enviar(
   metodo: "POST" | "PUT" | "DELETE",
   ruta: string,
   cuerpo?: unknown,
+  origen?: Origen,
 ): Promise<void> {
-  await pedido(metodo, ruta, cuerpo);
+  await pedido(metodo, ruta, cuerpo, origen);
 }

@@ -49,9 +49,14 @@ export interface RepositorioAcceso {
   marcarUso(sesionId: string, ahora: Date): Promise<void>;
   fijarCentro(
     sesionId: string,
+    centroAnterior: string | null,
     centro: { centroId: string; usuarioId: string; sedeActivaId: string | null },
-  ): Promise<void>;
-  fijarSede(sesionId: string, sedeActivaId: string | null): Promise<void>;
+  ): Promise<boolean>;
+  fijarSede(
+    sesionId: string,
+    centroAnterior: string | null,
+    sedeActivaId: string | null,
+  ): Promise<boolean>;
   revocar(sesionId: string, ahora: Date): Promise<void>;
   /** Revoca todas las sesiones de la cuenta salvo la indicada. */
   revocarOtras(cuentaId: string, salvo: string, ahora: Date): Promise<void>;
@@ -77,8 +82,8 @@ export type CentroActivo = CentroDelPedido;
 export type SesionResuelta = SesionDelPedido;
 
 export type ErrorDeIngreso = "credenciales-incorrectas";
-export type ErrorDeCentro = "centro-ajeno" | "sin-permisos";
-export type ErrorDeSede = "sin-centro" | "sede-ajena";
+export type ErrorDeCentro = "centro-ajeno" | "sin-permisos" | "centro-cambiado";
+export type ErrorDeSede = "sin-centro" | "sede-ajena" | "centro-cambiado";
 export type ErrorDeClave = "clave-incorrecta" | "clave-corta";
 
 export interface Acceso {

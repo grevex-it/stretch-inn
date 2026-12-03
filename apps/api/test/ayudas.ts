@@ -15,6 +15,7 @@ export function sesionCon(
   return {
     sesionId: "sesion-1",
     cuentaId: "cuenta-1",
+    centroGuardadoId: permisos === null ? null : "centro-1",
     debeCambiarClave: opciones.debeCambiarClave ?? false,
     centro:
       permisos === null
@@ -67,3 +68,9 @@ export function appDePrueba(opciones: OpcionesDePrueba = {}) {
 }
 
 export const conCookie = (token: string) => ({ cookie: `__Host-sesion=${token}` });
+
+export const conOrigen = (token: string, centro = "centro-1") => ({
+  ...conCookie(token),
+  "x-sesion": "sesion-1",
+  "x-centro-origen": centro,
+});

@@ -75,3 +75,19 @@ describe("enviarYLeer", () => {
     });
   });
 });
+
+it("las lecturas y escrituras nombran el origen que inició el pedido", async () => {
+  const { pedidos } = servidorFalso({
+    "GET /api/caja": { estado: 200, cuerpo: "datos" },
+    "PUT /api/sesion/centro": { estado: 204 },
+  });
+  const origen = { sesionId: SESION, centroId: null };
+  await consultar("/caja", z.string(), origen);
+  await enviar("PUT", "/sesion/centro", { centroId: SESION }, origen);
+  for (const pedido of pedidos) {
+    const encabezados = new Headers(pedido.init?.headers);
+    expect(encabezados.get("x-sesion")).toBe(SESION);
+    expect(encabezados.get("x-centro-origen")).toBe("sin-centro");
+  }
+  expect(pedidos[1]?.cuerpo).toEqual({ centroId: SESION });
+});

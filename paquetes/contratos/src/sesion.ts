@@ -7,6 +7,10 @@ import { z } from "zod";
  */
 export const ENCABEZADO_DE_SESION = "x-sesion";
 
+/** Centro del montaje que inició el pedido, incluso al elegir otro centro. */
+export const ENCABEZADO_DE_CENTRO = "x-centro-origen";
+export const SIN_CENTRO = "sin-centro";
+
 /** Tope de largo de la clave: scrypt sobre textos enormes sirve para atacar la CPU. */
 const LARGO_MAXIMO_DE_CLAVE = 1024;
 const LARGO_MINIMO_DE_CLAVE_NUEVA = 10;

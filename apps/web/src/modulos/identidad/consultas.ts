@@ -1,4 +1,5 @@
 // Datos del equipo del centro (ver docs/decisiones/0017). Todo pasa por la API con TanStack Query.
+import { useConsultaDelOrigen, useMutacionDelOrigen } from "../../base/origen.ts";
 import {
   altaHecha,
   claveGenerada,
@@ -6,47 +7,55 @@ import {
   paginaDeRoles,
   type PedidoDeAlta,
 } from "@app/contratos";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { consultar, enviar, enviarYLeer } from "../../base/api.ts";
+import { useQueryClient } from "@tanstack/react-query";
+import { consultar, enviar, enviarYLeer, type Origen } from "../../base/api.ts";
 
 /** Toda consulta del equipo cuelga de esta clave: un cambio las vuelve a pedir todas. */
 export const EQUIPO = ["equipo"] as const;
 
 export function useEquipo(pagina: number) {
-  return useQuery({
+  return useConsultaDelOrigen({
     queryKey: [...EQUIPO, pagina],
-    queryFn: () => consultar(`/equipo?pagina=${String(pagina)}`, paginaDeEquipo),
+    queryFn: (origen) => consultar(`/equipo?pagina=${String(pagina)}`, paginaDeEquipo, origen),
     placeholderData: (anterior) => anterior,
   });
 }
 
 /** Los roles para dar en un alta. Una página alcanza mientras un centro no tenga más de 50. */
 export function useRoles() {
-  return useQuery({
+  return useConsultaDelOrigen({
     queryKey: [...EQUIPO, "roles"],
-    queryFn: () => consultar("/equipo/roles?pagina=1", paginaDeRoles),
+    queryFn: (origen) => consultar("/equipo/roles?pagina=1", paginaDeRoles, origen),
   });
 }
 
 /** Después de cualquier cambio se vuelve a pedir la lista. */
-function useCambioDelEquipo<Datos, Resultado>(cambiar: (datos: Datos) => Promise<Resultado>) {
+function useCambioDelEquipo<Datos, Resultado>(
+  cambiar: (datos: Datos, origen: Origen) => Promise<Resultado>,
+) {
   const cliente = useQueryClient();
-  return useMutation({
+  return useMutacionDelOrigen({
     mutationFn: cambiar,
     onSuccess: () => cliente.invalidateQueries({ queryKey: EQUIPO }),
   });
 }
 
 export const useDarDeAlta = () =>
-  useCambioDelEquipo((datos: PedidoDeAlta) => enviarYLeer("POST", "/equipo", altaHecha, datos));
+  useCambioDelEquipo((datos: PedidoDeAlta, origen) =>
+    enviarYLeer("POST", "/equipo", altaHecha, datos, origen),
+  );
 
 export const useNuevaClave = () =>
-  useCambioDelEquipo((usuarioId: string) =>
-    enviarYLeer("POST", `/equipo/${usuarioId}/clave`, claveGenerada),
+  useCambioDelEquipo((usuarioId: string, origen) =>
+    enviarYLeer("POST", `/equipo/${usuarioId}/clave`, claveGenerada, undefined, origen),
   );
 
 export const useBloquear = () =>
-  useCambioDelEquipo((usuarioId: string) => enviar("PUT", `/equipo/${usuarioId}/bloqueo`));
+  useCambioDelEquipo((usuarioId: string, origen) =>
+    enviar("PUT", `/equipo/${usuarioId}/bloqueo`, undefined, origen),
+  );
 
 export const useReactivar = () =>
-  useCambioDelEquipo((usuarioId: string) => enviar("DELETE", `/equipo/${usuarioId}/bloqueo`));
+  useCambioDelEquipo((usuarioId: string, origen) =>
+    enviar("DELETE", `/equipo/${usuarioId}/bloqueo`, undefined, origen),
+  );

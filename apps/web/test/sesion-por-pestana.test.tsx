@@ -15,7 +15,7 @@ import {
   RECEPCION,
   ROLES,
 } from "./equipo-datos.ts";
-import { enCentro, montarPanel, SESION, SIN_SESION, SUR } from "./render.tsx";
+import { CENTRO, enCentro, montarPanel, OTRO_CENTRO, SESION, SIN_SESION, SUR } from "./render.tsx";
 import { retener } from "./retener.ts";
 import { servidorFalso, type Respuesta } from "./servidor-falso.ts";
 
@@ -219,4 +219,74 @@ it("con la misma sesión, el guardado en pausa sale al volver la conexión", asy
   await volverLaConexion();
 
   expect(enviadas()).toEqual([SESION]);
+});
+
+const EN_A = enCentro(DOS_SEDES, { permisos: GESTIONA, centros: 2 });
+const EN_B = enCentro(DOS_SEDES, { permisos: GESTIONA, centros: 2, centroId: OTRO_CENTRO });
+const DESFASADO = {
+  estado: 412,
+  cuerpo: { error: { codigo: "centro-cambiado", mensaje: "Cambió el centro." } },
+};
+
+it.each(["guardar", "elegir", "consultar"] as const)(
+  "si la otra pestaña cambió el centro, %s desde A bloquea hasta que se pueda leer B",
+  async (accion) => {
+    const servidor = conEquipo({ "GET /api/sesion": EN_A });
+    const cliente = crearClienteDeConsultas({ reintentar: false });
+    const usuario = await empezarUnAlta(cliente);
+    await usuario.type(screen.getByLabelText("Email"), "caro@ejemplo.com");
+    await usuario.selectOptions(screen.getByLabelText("Rol"), RECEPCION);
+    await usuario.click(screen.getByRole("checkbox", { name: "Norte" }));
+
+    // La cookie, los permisos y los nombres de sede son iguales en las dos vistas.
+    servidor.responder("GET /api/sesion", { estado: 503 });
+    const clave =
+      accion === "guardar"
+        ? "POST /api/equipo"
+        : accion === "elegir"
+          ? "PUT /api/sesion/centro"
+          : LISTA;
+    servidor.responder(clave, (_cuerpo, init) =>
+      new Headers(init?.headers).get("x-centro-origen") === CENTRO
+        ? DESFASADO
+        : pagina([integrante(ANA, "Bea")]),
+    );
+    if (accion === "guardar") await usuario.click(screen.getByRole("button", { name: "Sumar" }));
+    if (accion === "elegir")
+      await usuario.selectOptions(screen.getByLabelText("Centro"), OTRO_CENTRO);
+    if (accion === "consultar") {
+      await act(() => cliente.refetchQueries({ predicate: (q) => q.queryKey[0] !== "sesion" }));
+    }
+    await screen.findByRole("button", { name: "Reintentar" });
+    expect(screen.queryByRole("heading", { name: "Equipo" })).toBeNull();
+    expect(screen.queryByRole("row", { name: /Bea/ })).toBeNull();
+
+    servidor.responder("GET /api/sesion", EN_B);
+    servidor.responder(LISTA, pagina([integrante(ANA, "Bea")]));
+    await usuario.click(screen.getByRole("button", { name: "Reintentar" }));
+    await screen.findByRole("row", { name: /Bea/ });
+    expect(screen.queryByDisplayValue("Caro")).toBeNull();
+    expect(screen.queryByRole("row", { name: /Ana/ })).toBeNull();
+    const lista = servidor.pedidos.findLast((p) => p.clave === LISTA);
+    expect(new Headers(lista?.init?.headers).get("x-centro-origen")).toBe(OTRO_CENTRO);
+  },
+);
+
+it("una recarga ordinaria con B remonta el equipo y elimina la caché de A", async () => {
+  const servidor = conEquipo({ "GET /api/sesion": EN_A });
+  const cliente = crearClienteDeConsultas({ reintentar: false });
+  await empezarUnAlta(cliente);
+  servidor.responder("GET /api/sesion", EN_B);
+  servidor.responder(LISTA, (_cuerpo, init) =>
+    new Headers(init?.headers).get("x-centro-origen") === OTRO_CENTRO
+      ? pagina([integrante(ANA, "Bea")])
+      : DESFASADO,
+  );
+  volverALaPestana();
+  await screen.findByRole("row", { name: /Bea/ });
+  expect(screen.queryByDisplayValue("Caro")).toBeNull();
+  expect(screen.queryByRole("row", { name: /Ana/ })).toBeNull();
+  expect(cliente.getQueriesData({ queryKey: ["equipo"] })).not.toContainEqual(
+    expect.arrayContaining([expect.objectContaining({ elementos: [integrante(ANA, "Ana")] })]),
+  );
 });

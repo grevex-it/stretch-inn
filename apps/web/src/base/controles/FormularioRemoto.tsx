@@ -1,4 +1,5 @@
-import { useMutation, useQueryClient, type QueryKey } from "@tanstack/react-query";
+import { useMutacionDelOrigen, useOrigen } from "../origen.ts";
+import { useQueryClient, type QueryKey } from "@tanstack/react-query";
 import { useRef, type ReactNode } from "react";
 import { enviar } from "../api.ts";
 import { Aviso, mensajeDe } from "./Aviso.tsx";
@@ -25,14 +26,15 @@ export function FormularioRemoto({
   invalida?: QueryKey[];
 }) {
   const cliente = useQueryClient();
+  const origen = useOrigen();
   // isPending llega recién al redibujar: la marca frena también dos envíos en el mismo instante.
   const enCurso = useRef(false);
-  const guardar = useMutation({
-    mutationFn: (datos: FormData) => enviar(metodo, ruta, cuerpo(datos)),
+  const guardar = useMutacionDelOrigen({
+    mutationFn: (datos: FormData, origen) => enviar(metodo, ruta, cuerpo(datos), origen),
     onSuccess: async () => {
       const claves = invalida?.map((queryKey) => ({ queryKey })) ?? [{}];
       await Promise.all(claves.map((filtro) => cliente.invalidateQueries(filtro)));
-      alGuardar?.();
+      if (origen.vigente()) alGuardar?.();
     },
     onSettled: () => {
       enCurso.current = false;
@@ -43,7 +45,7 @@ export function FormularioRemoto({
       className={estilos.formulario}
       onSubmit={(evento) => {
         evento.preventDefault();
-        if (enCurso.current) return;
+        if (enCurso.current || !origen.vigente()) return;
         enCurso.current = true;
         guardar.mutate(new FormData(evento.currentTarget));
       }}

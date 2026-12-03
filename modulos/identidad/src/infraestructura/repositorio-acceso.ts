@@ -120,6 +120,8 @@ function deSesion(f: FilaDeSesion | undefined): SesionGuardada | undefined {
 
 function repositorioDeSesiones({ db }: Base): Sesiones {
   const vigente = (sesionId: string) => and(eq(sesiones.id, sesionId), isNull(sesiones.revocadaEn));
+  const enCentro = (sesionId: string, anterior: string | null) =>
+    and(vigente(sesionId), sql`${sesiones.centroId} is not distinct from ${anterior}::uuid`);
   return {
     async crearSesion({ hashToken, cuentaId, ahora }) {
       const [fila] = await db
@@ -138,11 +140,19 @@ function repositorioDeSesiones({ db }: Base): Sesiones {
     async marcarUso(sesionId, ahora) {
       await db.update(sesiones).set({ ultimoUsoEn: ahora }).where(vigente(sesionId));
     },
-    async fijarCentro(sesionId, { centroId, usuarioId, sedeActivaId }) {
-      await db.update(sesiones).set({ centroId, usuarioId, sedeActivaId }).where(vigente(sesionId));
+    async fijarCentro(sesionId, anterior, { centroId, usuarioId, sedeActivaId }) {
+      const cambio = await db
+        .update(sesiones)
+        .set({ centroId, usuarioId, sedeActivaId })
+        .where(enCentro(sesionId, anterior));
+      return cambio.rowCount === 1;
     },
-    async fijarSede(sesionId, sedeActivaId) {
-      await db.update(sesiones).set({ sedeActivaId }).where(vigente(sesionId));
+    async fijarSede(sesionId, anterior, sedeActivaId) {
+      const cambio = await db
+        .update(sesiones)
+        .set({ sedeActivaId })
+        .where(enCentro(sesionId, anterior));
+      return cambio.rowCount === 1;
     },
     async revocar(sesionId, ahora) {
       await db.update(sesiones).set({ revocadaEn: ahora }).where(vigente(sesionId));

@@ -1,7 +1,7 @@
+import { useConsultaDelOrigen } from "../../base/origen.ts";
 import { Resultados } from "./Resultados.tsx";
 import { ClasesPorProfe } from "./ClasesPorProfe.tsx";
 import { reporte } from "@app/contratos";
-import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { consultar } from "../../base/api.ts";
 import { Campo } from "../../base/controles/Campo.tsx";
@@ -39,9 +39,9 @@ function Tablero({ centro }: { centro: Centro }) {
     (Date.parse(hasta) - Date.parse(desde)) / 86400000 < 62 &&
     sedes.length > 0;
   const params = new URLSearchParams({ desde, hasta, sedes: sedes.join(",") });
-  const consulta = useQuery({
+  const consulta = useConsultaDelOrigen({
     queryKey: ["reportes", centro.id, centro.sedeActiva, params.toString()],
-    queryFn: () => consultar(`/reportes?${params}`, reporte),
+    queryFn: (origen) => consultar(`/reportes?${params}`, reporte, origen),
     enabled: valido,
   });
   return (

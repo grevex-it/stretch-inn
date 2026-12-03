@@ -7,9 +7,9 @@ import {
   pedidoDeSede,
   type EstadoDeSesion,
 } from "@app/contratos";
-import { id } from "@app/nucleo";
+import { id, type Falla } from "@app/nucleo";
 import { borrarCookieDeSesion, fijarCookieDeSesion, sesionDe } from "@app/plataforma";
-import type { FastifyPluginCallback } from "fastify";
+import type { FastifyPluginCallback, FastifyReply } from "fastify";
 import type { Acceso, SesionResuelta } from "../aplicacion/puertos-acceso.ts";
 import { leer, responder } from "./comun.ts";
 
@@ -48,6 +48,11 @@ async function estado(acceso: Acceso, sesion: SesionResuelta): Promise<EstadoDeS
   };
 }
 
+function responderEleccion(respuesta: FastifyReply, error?: Falla) {
+  if (error === undefined) return respuesta.code(204).send();
+  return responder(respuesta, error.codigo === "centro-cambiado" ? 412 : 403, error);
+}
+
 export function rutasDeSesion(acceso: Acceso): FastifyPluginCallback {
   return (app, _opciones, listo) => {
     app.post("/sesion", { config: { publica: true } }, async (pedido, respuesta) => {
@@ -82,8 +87,7 @@ export function rutasDeSesion(acceso: Acceso): FastifyPluginCallback {
       const datos = leer(pedidoDeCentro, pedido.body, respuesta);
       if (datos === undefined) return respuesta;
       const eleccion = await acceso.elegirCentro(sesionDe(pedido), datos.centroId);
-      if (!eleccion.ok) return responder(respuesta, 403, eleccion.error);
-      return respuesta.code(204).send();
+      return responderEleccion(respuesta, eleccion.ok ? undefined : eleccion.error);
     });
 
     app.put("/sesion/sede", { config: conSesion }, async (pedido, respuesta) => {
@@ -91,8 +95,7 @@ export function rutasDeSesion(acceso: Acceso): FastifyPluginCallback {
       if (datos === undefined) return respuesta;
       const sede = datos.sede === "todas" ? "todas" : id<"Sede">(datos.sede);
       const eleccion = await acceso.elegirSede(sesionDe(pedido), sede);
-      if (!eleccion.ok) return responder(respuesta, 403, eleccion.error);
-      return respuesta.code(204).send();
+      return responderEleccion(respuesta, eleccion.ok ? undefined : eleccion.error);
     });
     listo();
   };

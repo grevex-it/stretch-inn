@@ -11,6 +11,7 @@ const SESION = "5e550000-6a8f-4f58-9a43-1b2c3d4e5f60";
 const sesion: SesionDelPedido = {
   sesionId: SESION,
   cuentaId: "c-1",
+  centroGuardadoId: null,
   debeCambiarClave: false,
   centro: {
     contexto: {
@@ -160,6 +161,22 @@ describe("estado, centro, sede, clave y salida", () => {
     });
     expect(respuesta.statusCode).toBe(204);
     expect(acceso.elegirCentro).toHaveBeenCalledWith(sesion, SEDE);
+  });
+
+  it.each(["centro", "sede"] as const)("un cambio concurrente de %s responde 412", async (tipo) => {
+    const acceso = accesoDoble();
+    // Se simula el resultado de la comparación dentro del UPDATE, después de resolver A.
+    const rechazo = falla("centro-cambiado", "El centro cambió.");
+    acceso.elegirCentro.mockResolvedValue(rechazo);
+    acceso.elegirSede.mockResolvedValue(rechazo);
+    const { servidor } = await app(acceso);
+    const respuesta = await servidor.inject({
+      method: "PUT",
+      url: `/sesion/${tipo}`,
+      payload: tipo === "centro" ? { centroId: SEDE } : { sede: SEDE },
+    });
+    expect(respuesta.statusCode).toBe(412);
+    expect(respuesta.json()).toMatchObject({ error: { codigo: "centro-cambiado" } });
   });
 
   it("PUT /sesion/clave: una clave actual incorrecta responde 400", async () => {

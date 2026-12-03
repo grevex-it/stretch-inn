@@ -3,16 +3,18 @@
 import { MutationCache, QueryCache, QueryClient } from "@tanstack/react-query";
 import { ErrorDeApi } from "./api.ts";
 
-export const CLAVE_DE_SESION = ["sesion"] as const;
+import { CLAVE_DE_SESION, confirmarCambioRemoto, esConsultaDeNegocio } from "./recarga-sesion.ts";
+
+export { CLAVE_DE_SESION } from "./recarga-sesion.ts";
 
 /** Borra todo lo pedido con la sesión que había, también lo que esté en camino. */
-export function olvidarDatos(cliente: QueryClient): void {
-  cliente.removeQueries({ predicate: (consulta) => consulta.queryKey[0] !== CLAVE_DE_SESION[0] });
+function olvidarDatos(cliente: QueryClient): void {
+  cliente.removeQueries({ predicate: esConsultaDeNegocio });
 }
 
 /**
- * Un cambio encolado y sin salir (en pausa por falta de conexión) es de la sesión en la que se
- * tocó, pero toma la de la pantalla recién al salir: si esa sesión deja de estar, se descarta.
+ * Quita los cambios en pausa para que la reconexión no los reanude. Los que ya salieron
+ * conservan su origen, aun si la respuesta llega después del desmontaje.
  */
 export function descartarCambios(cliente: QueryClient): void {
   cliente.getMutationCache().clear();
@@ -20,17 +22,22 @@ export function descartarCambios(cliente: QueryClient): void {
 
 /** Sin sesión: se olvidan los datos del centro y la sesión queda en null (muestra el login). */
 export function olvidarSesion(cliente: QueryClient): void {
+  void cliente.cancelQueries({ queryKey: CLAVE_DE_SESION });
   olvidarDatos(cliente);
+  descartarCambios(cliente);
   cliente.setQueryData(CLAVE_DE_SESION, null);
 }
 
 export function crearClienteDeConsultas({ reintentar = true } = {}): QueryClient {
   const alFallar = (error: Error) => {
-    if (!(error instanceof ErrorDeApi)) return;
+    if (!(error instanceof ErrorDeApi) || error.origen?.vigente?.() === false) return;
     if (error.estado === 401) olvidarSesion(cliente);
     // En otra pestaña entraron de nuevo: al releer la sesión, la puerta lo avisa.
-    if (error.codigo === "sesion-cambiada") {
-      void cliente.invalidateQueries({ queryKey: CLAVE_DE_SESION });
+    if (
+      error.estado === 412 &&
+      (error.codigo === "centro-cambiado" || error.codigo === "sesion-cambiada")
+    ) {
+      void confirmarCambioRemoto(cliente);
     }
   };
   const cliente: QueryClient = new QueryClient({

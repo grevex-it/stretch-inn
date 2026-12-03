@@ -1,5 +1,5 @@
+import { useConsultaDelOrigen } from "../../base/origen.ts";
 import { clasesDictadas } from "@app/contratos";
-import { useQuery } from "@tanstack/react-query";
 import { consultar } from "../../base/api.ts";
 import { usePermiso } from "../../base/sesion.ts";
 
@@ -14,9 +14,9 @@ export function ClasesPorProfe({
 }) {
   const permitido = usePermiso("agenda.gestionar");
   const params = new URLSearchParams({ sede, desde, hasta });
-  const consulta = useQuery({
+  const consulta = useConsultaDelOrigen({
     queryKey: ["clases-dictadas", params.toString()],
-    queryFn: () => consultar(`/agenda/clases-dictadas?${params}`, clasesDictadas),
+    queryFn: (origen) => consultar(`/agenda/clases-dictadas?${params}`, clasesDictadas, origen),
     enabled: permitido && sede !== "todas",
   });
   if (!permitido) return null;

@@ -11,20 +11,23 @@ El panel del centro: React + TypeScript + Vite + TanStack Router y Query (ver
   - `fuente.ts`: carga Jost (pesos 300, 400 y 500) con `@fontsource/jost`, alojada con el
     panel: sirve sin conexión y sin Google Fonts. `--si-fuente` la toma.
   - `api.ts`: el único lugar que hace `fetch`. `consultar(ruta, esquema)` valida la respuesta
-    con el contrato; `enviar(metodo, ruta, cuerpo)` para los cambios, y
-    `enviarYLeer(metodo, ruta, esquema, cuerpo)` cuando hace falta la respuesta. Todo lo que no
-    es GET nombra la sesión de la pantalla (`x-sesion`, que fija solo `Puerta`).
-  - `consultas.ts`: cliente de TanStack Query. Un 401 en cualquier pedido vuelve al login; un 412
-    `sesion-cambiada` vuelve a pedir la sesión.
+    con el contrato; `enviar` para los cambios y `enviarYLeer` cuando hace falta la respuesta.
+    El login y el GET de sesión son independientes del montaje. Los demás pedidos llevan su par
+    de sesión y centro (`x-sesion` y `x-centro-origen`, con `sin-centro` en la selección inicial).
+  - `origen.ts`: toma el origen de `Puerta` para la clave de la consulta y los datos de cada
+    mutación al encolarla. Las respuestas de un montaje descartado no tocan el panel nuevo.
+  - `consultas.ts` y `recarga-sesion.ts`: un 401 vuelve al login. Al elegir un centro o recibir
+    un 412 por cambio de centro o sesión, se bloquea el panel hasta confirmar con GET /sesion.
+    Si falla, «Reintentar» repite la lectura.
   - `sesion.ts`: `useSesion`, `usePermiso(permiso)` y las acciones de la sesión (entrar, salir,
     centro, sede, clave). El centro activo trae su `zonaHoraria`: toda fecha de la API viene en
     UTC y se muestra en esa zona, nunca en la del navegador.
   - `estructura/Navegacion.tsx`: las secciones del menú. Cada una se muestra solo con su permiso.
   - `Puerta.tsx`: según la sesión muestra login, clave temporal, elegir centro o el panel. Si la
     sesión pasa a ser otra sin pasar por el login (entraron en otra pestaña), desmonta todo y
-    muestra `acceso/SesionCambiada.tsx` (0017, «Sesión por pestaña»). Al dejar de ser la misma
-    sesión (otra o ninguna) descarta también los cambios que no habían salido. Si falla una recarga
-    y ya había una sesión, no es un cambio: el panel sigue como estaba.
+    muestra `acceso/SesionCambiada.tsx` (0017, «Sesión por pestaña»). Si cambia el centro, incluso
+    con la misma sesión, descarta los borradores, los cambios en pausa y las consultas de ese
+    montaje. Una recarga de fondo fallida, sin señal de cambio, conserva el panel y lo pendiente.
   - `rutas.tsx`: las rutas. Cada módulo suma las suyas como hijas de la raíz.
   - `controles/`: campo (obligatorio salvo `opcional`), botón, aviso, formulario y paginación;
     `ListaRemota` y `FormularioRemoto` para listas y formularios contra la API, y
@@ -91,14 +94,14 @@ index.ts`), como en el backend (regla 4). Ahí se exporta solo lo pensado para o
   (`docs/pendientes.md`).
 - Ocultar un botón según el permiso es solo para la experiencia de usuario: **la seguridad la
   aplica la API**. Nunca confíes en el front para eso.
-- Cambiar de centro o de sede cambia qué datos se ven: esas acciones invalidan todas las
-  consultas.
+- Cambiar de centro remonta el panel y vuelve a pedir los datos con el origen nuevo. Cambiar de
+  sede invalida las consultas sin cambiar el origen del montaje.
 - Un borrador vive en el estado de React, debajo de `Puerta`: nunca en variables de módulo ni en
   el navegador (`localStorage` y parecidos). Así se descarta solo cuando la sesión cambia.
 - Todo cambio se manda con `useMutation` y no se guarda nada desde un `useLayoutEffect` al
   montar: la sesión de la pantalla todavía no está fijada.
-- Una mutación hace una sola escritura y sin `retry`: la sesión se toma al salir, y el descarte
-  alcanza lo que no salió, no un segundo envío de algo que ya había empezado.
+- Una mutación hace una sola escritura y sin `retry`. Su origen se fija al encolarla. Las
+  escrituras que ya salieron conservan ese origen; el descarte quita las que estaban en pausa.
 - Estilos con CSS Modules, un archivo por componente. Nada de CSS global salvo
   `src/base/estilos.css`. Solo variables `--si-…` de `@app/ui`, y solo pares de color que
   controla su test.

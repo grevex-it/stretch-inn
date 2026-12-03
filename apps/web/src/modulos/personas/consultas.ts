@@ -1,5 +1,6 @@
 // Datos de los alumnos del centro (ver docs/decisiones/0011). Todo pasa por la API con TanStack
 // Query.
+import { useConsultaDelOrigen, useMutacionDelOrigen } from "../../base/origen.ts";
 import {
   alumno,
   alumnoCreado,
@@ -12,8 +13,8 @@ import {
   type FichaDeAlumno,
   type SaludDeAlumno,
 } from "@app/contratos";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { consultar, enviar, enviarYLeer } from "../../base/api.ts";
+import { useQueryClient } from "@tanstack/react-query";
+import { consultar, enviar, enviarYLeer, type Origen } from "../../base/api.ts";
 
 const ALUMNOS = ["alumnos"] as const;
 
@@ -32,9 +33,9 @@ function rutaDeLaLista({ pagina, buscar, conBajas }: Filtro): string {
 }
 
 export function useAlumnos(filtro: Filtro) {
-  return useQuery({
+  return useConsultaDelOrigen({
     queryKey: [...ALUMNOS, filtro],
-    queryFn: () => consultar(rutaDeLaLista(filtro), paginaDeAlumnos),
+    queryFn: (origen) => consultar(rutaDeLaLista(filtro), paginaDeAlumnos, origen),
     placeholderData: (anterior) => anterior,
   });
 }
@@ -43,35 +44,41 @@ export function useAlumnos(filtro: Filtro) {
  * Después de cualquier cambio se vuelve a pedir la lista, también si falló: si otra persona
  * cambió la ficha en el medio, la lista trae la versión nueva para volver a editarla.
  */
-function useCambioDeAlumnos<Datos, Resultado>(cambiar: (datos: Datos) => Promise<Resultado>) {
+function useCambioDeAlumnos<Datos, Resultado>(
+  cambiar: (datos: Datos, origen: Origen) => Promise<Resultado>,
+) {
   const cliente = useQueryClient();
-  return useMutation({
+  return useMutacionDelOrigen({
     mutationFn: cambiar,
     onSettled: () => cliente.invalidateQueries({ queryKey: ALUMNOS }),
   });
 }
 
 export const useCrearAlumno = () =>
-  useCambioDeAlumnos((ficha: FichaDeAlumno) =>
-    enviarYLeer("POST", "/alumnos", alumnoCreado, ficha),
+  useCambioDeAlumnos((ficha: FichaDeAlumno, origen) =>
+    enviarYLeer("POST", "/alumnos", alumnoCreado, ficha, origen),
   );
 
 export const useEditarAlumno = () =>
-  useCambioDeAlumnos(({ id, ...cambio }: EdicionDeAlumno & { id: string }) =>
-    enviarYLeer("PUT", `/alumnos/${id}`, alumnoEditado, cambio),
+  useCambioDeAlumnos(({ id, ...cambio }: EdicionDeAlumno & { id: string }, origen) =>
+    enviarYLeer("PUT", `/alumnos/${id}`, alumnoEditado, cambio, origen),
   );
 
 export const useDarDeBaja = () =>
-  useCambioDeAlumnos((id: string) => enviar("PUT", `/alumnos/${id}/baja`));
+  useCambioDeAlumnos((id: string, origen) =>
+    enviar("PUT", `/alumnos/${id}/baja`, undefined, origen),
+  );
 
 export const useReactivar = () =>
-  useCambioDeAlumnos((id: string) => enviar("DELETE", `/alumnos/${id}/baja`));
+  useCambioDeAlumnos((id: string, origen) =>
+    enviar("DELETE", `/alumnos/${id}/baja`, undefined, origen),
+  );
 
 /** Un alumno por su id: la ficha que queda abierta después del alta. */
 export function useAlumno(id: string) {
-  return useQuery({
+  return useConsultaDelOrigen({
     queryKey: [...ALUMNOS, "uno", id],
-    queryFn: () => consultar(`/alumnos/${id}`, alumno),
+    queryFn: (origen) => consultar(`/alumnos/${id}`, alumno, origen),
   });
 }
 
@@ -79,9 +86,9 @@ export function useAlumno(id: string) {
  * Los integrantes activos del equipo para elegir el profe. Recorre todas las páginas (la API las
  * da de a 50): la primera dice cuántas hay y las demás se piden juntas. Solo con personas.editar.
  */
-async function todosLosProfes() {
+async function todosLosProfes(origen: Origen) {
   const pagina = (numero: number) =>
-    consultar(`/alumnos/profes?pagina=${String(numero)}`, paginaDeProfes);
+    consultar(`/alumnos/profes?pagina=${String(numero)}`, paginaDeProfes, origen);
   const primera = await pagina(1);
   const cuantas = Math.ceil(primera.total / Math.max(primera.porPagina, 1));
   const resto = await Promise.all(
@@ -91,16 +98,20 @@ async function todosLosProfes() {
 }
 
 export function useProfes(activo: boolean) {
-  return useQuery({ queryKey: [...ALUMNOS, "profes"], queryFn: todosLosProfes, enabled: activo });
+  return useConsultaDelOrigen({
+    queryKey: [...ALUMNOS, "profes"],
+    queryFn: todosLosProfes,
+    enabled: activo,
+  });
 }
 
 const salud = (id: string) => [...ALUMNOS, "salud", id];
 
 /** Los antecedentes y patologías del alumno: solo con personas.ver-salud (0019). */
 export function useSalud(id: string, activo: boolean) {
-  return useQuery({
+  return useConsultaDelOrigen({
     queryKey: salud(id),
-    queryFn: () => consultar(`/alumnos/${id}/salud`, saludDeAlumno),
+    queryFn: (origen) => consultar(`/alumnos/${id}/salud`, saludDeAlumno, origen),
     enabled: activo,
   });
 }
@@ -108,9 +119,9 @@ export function useSalud(id: string, activo: boolean) {
 /** Guarda con la versión que se vio (0013) y vuelve a pedirlos, también si falló. */
 export function useGuardarSalud(id: string) {
   const cliente = useQueryClient();
-  return useMutation({
-    mutationFn: (datos: SaludDeAlumno) =>
-      enviarYLeer("PUT", `/alumnos/${id}/salud`, saludGuardada, datos),
+  return useMutacionDelOrigen({
+    mutationFn: (datos: SaludDeAlumno, origen) =>
+      enviarYLeer("PUT", `/alumnos/${id}/salud`, saludGuardada, datos, origen),
     onSettled: () => cliente.invalidateQueries({ queryKey: salud(id) }),
   });
 }

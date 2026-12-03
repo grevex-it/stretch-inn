@@ -13,7 +13,7 @@ import {
   RECEPCION,
   ROLES,
 } from "./equipo-datos.ts";
-import { enCentro, montarPanel, SESION, SIN_SESION } from "./render.tsx";
+import { CENTRO, enCentro, montarPanel, OTRO_CENTRO, SESION, SIN_SESION } from "./render.tsx";
 import { retener } from "./retener.ts";
 import { servidorFalso } from "./servidor-falso.ts";
 
@@ -22,7 +22,10 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-const SESION_BIEN = enCentro(DOS_SEDES, { permisos: GESTIONA });
+const SESION_BIEN = enCentro(DOS_SEDES, { permisos: GESTIONA, centros: 2 });
+const EN_B = enCentro(DOS_SEDES, { permisos: GESTIONA, centros: 2, centroId: OTRO_CENTRO });
+const PUT = "PUT /api/sesion/centro";
+const LISTA = "GET /api/equipo?pagina=1";
 const CAIDA = { estado: 503 };
 const sinPanel = () => screen.queryByRole("heading", { name: "No pudimos abrir el panel" });
 
@@ -110,4 +113,61 @@ it("sin sesión en pantalla, una recarga fallida se avisa y se puede reintentar"
 
   expect(await screen.findByRole("heading", { name: "No pudimos abrir el panel" })).toBeDefined();
   expect(screen.getByRole("button", { name: "Reintentar" })).toBeDefined();
+});
+
+it.each(["confirmado", "sin respuesta"] as const)(
+  "bloquea el panel al cambiar de centro con PUT %s, hasta confirmar por GET",
+  async (resultado) => {
+    const { usuario, servidor } = await altaEscrita();
+    const soltarLecturaVieja = retener("GET /api/sesion", 1);
+    const cuenta = (clave: string) => servidor.pedidos.filter((p) => p.clave === clave).length;
+    const lecturas = cuenta("GET /api/sesion");
+    volverALaPestana();
+    await vi.waitFor(() => {
+      expect(cuenta("GET /api/sesion")).toBe(lecturas + 1);
+    });
+
+    servidor.responder(PUT, () => {
+      servidor.responder("GET /api/sesion", CAIDA);
+      if (resultado === "sin respuesta") throw new TypeError("Se perdió la respuesta");
+      return { estado: 204 };
+    });
+    const soltarSelector = retener(PUT);
+    await usuario.selectOptions(screen.getByLabelText("Centro"), OTRO_CENTRO);
+    expect(screen.queryByRole("heading", { name: "Equipo" })).toBeNull();
+    expect(screen.queryByRole("combobox", { name: "Centro" })).toBeNull();
+    const pedidosDeNegocio = cuenta(LISTA);
+    act(soltarLecturaVieja);
+    act(soltarSelector);
+    await screen.findByRole("button", { name: "Reintentar" });
+    volverALaPestana();
+    await asentar();
+    expect(screen.queryByRole("heading", { name: "Equipo" })).toBeNull();
+    expect(cuenta(LISTA)).toBe(pedidosDeNegocio);
+    expect(cuenta("POST /api/equipo")).toBe(0);
+    const put = servidor.pedidos.find((p) => p.clave === PUT);
+    expect(new Headers(put?.init?.headers).get("x-centro-origen")).toBe(CENTRO);
+    expect(put?.cuerpo).toEqual({ centroId: OTRO_CENTRO });
+
+    servidor.responder("GET /api/sesion", EN_B);
+    servidor.responder(LISTA, pagina([integrante(ANA, "Bea")]));
+    await usuario.click(screen.getByRole("button", { name: "Reintentar" }));
+    await screen.findByRole("row", { name: /Bea/ });
+    expect(screen.queryByDisplayValue("Caro")).toBeNull();
+    expect(screen.queryByRole("row", { name: /Ana/ })).toBeNull();
+    expect(cuenta(PUT)).toBe(1);
+  },
+);
+
+it("un rechazo definitivo con A confirmado conserva el formulario", async () => {
+  const { usuario, servidor } = await altaEscrita();
+  servidor.responder(PUT, {
+    estado: 403,
+    cuerpo: { error: { codigo: "centro-ajeno", mensaje: "No tenés acceso." } },
+  });
+  const antes = servidor.pedidos.filter((p) => p.clave === "GET /api/sesion").length;
+  await usuario.selectOptions(screen.getByLabelText("Centro"), OTRO_CENTRO);
+  await screen.findByText("No tenés acceso.");
+  expect(servidor.pedidos.filter((p) => p.clave === "GET /api/sesion")).toHaveLength(antes + 1);
+  expect(screen.getByRole<HTMLInputElement>("textbox", { name: "Nombre" }).value).toBe("Caro");
 });
