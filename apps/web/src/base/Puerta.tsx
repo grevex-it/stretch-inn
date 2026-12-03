@@ -14,6 +14,7 @@ import { descartarCambios } from "./consultas.ts";
 import { ContextoDelOrigen, type OrigenDelPanel } from "./origen.ts";
 import {
   CLAVE_DE_SESION,
+  esperarMontaje,
   perteneceA,
   reintentarConfirmacion,
   transicionDe,
@@ -26,25 +27,28 @@ function Montaje({ clave, children }: { clave: OrigenDelPanel["clave"]; children
   const cliente = useQueryClient();
   const [origen] = useState(() => {
     const [sesionId, centroId, revision] = clave;
+    let desmontaje = new AbortController();
     const origen = {
       clave,
       sesionId,
       centroId,
-      montado: true,
       activo: () =>
-        origen.montado &&
+        !desmontaje.signal.aborted &&
         transicionDe(cliente).revision === revision &&
         perteneceA(origen, cliente.getQueryData(CLAVE_DE_SESION)),
       vigente: () => origen.activo() && transicionDe(cliente).fase === "lista",
+      esperarConfirmacion: () => esperarMontaje(cliente, origen.activo, desmontaje.signal),
+      montar: () => {
+        if (desmontaje.signal.aborted) desmontaje = new AbortController();
+        const ciclo = desmontaje;
+        return () => {
+          ciclo.abort();
+        };
+      },
     };
     return origen;
   });
-  useLayoutEffect(() => {
-    origen.montado = true;
-    return () => {
-      origen.montado = false;
-    };
-  }, [origen]);
+  useLayoutEffect(() => origen.montar(), [origen]);
   return <ContextoDelOrigen.Provider value={origen}>{children}</ContextoDelOrigen.Provider>;
 }
 

@@ -18,7 +18,8 @@ El panel del centro: React + TypeScript + Vite + TanStack Router y Query (ver
     mutación al encolarla. Las respuestas de un montaje descartado no tocan el panel nuevo.
   - `consultas.ts` y `recarga-sesion.ts`: un 401 vuelve al login. Al elegir un centro o recibir
     un 412 por cambio de centro o sesión, se bloquea el panel hasta confirmar con GET /sesion.
-    Si falla, «Reintentar» repite la lectura.
+    Si falla, «Reintentar» repite la lectura. Los resultados de guardados ya enviados esperan esa
+    confirmación. Si se conserva el montaje, se muestran al volver al panel.
   - `sesion.ts`: `useSesion`, `usePermiso(permiso)` y las acciones de la sesión (entrar, salir,
     centro, sede, clave). El centro activo trae su `zonaHoraria`: toda fecha de la API viene en
     UTC y se muestra en esa zona, nunca en la del navegador.
