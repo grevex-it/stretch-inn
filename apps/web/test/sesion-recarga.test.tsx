@@ -13,7 +13,7 @@ import {
   RECEPCION,
   ROLES,
 } from "./equipo-datos.ts";
-import { CENTRO, enCentro, montarPanel, OTRO_CENTRO, SESION, SIN_SESION } from "./render.tsx";
+import { CENTRO, enCentro, montarPanel, OTRO_CENTRO, SESION, SIN_SESION, SUR } from "./render.tsx";
 import { retener } from "./retener.ts";
 import { servidorFalso } from "./servidor-falso.ts";
 
@@ -159,18 +159,24 @@ it.each(["confirmado", "sin respuesta"] as const)(
   },
 );
 
-it("un rechazo definitivo con A confirmado conserva el formulario", async () => {
-  const { usuario, servidor } = await altaEscrita();
-  servidor.responder(PUT, {
-    estado: 403,
-    cuerpo: { error: { codigo: "centro-ajeno", mensaje: "No tenés acceso." } },
-  });
-  const antes = servidor.pedidos.filter((p) => p.clave === "GET /api/sesion").length;
-  await usuario.selectOptions(screen.getByLabelText("Centro"), OTRO_CENTRO);
-  await screen.findByText("No tenés acceso.");
-  expect(servidor.pedidos.filter((p) => p.clave === "GET /api/sesion")).toHaveLength(antes + 1);
-  expect(screen.getByRole<HTMLInputElement>("textbox", { name: "Nombre" }).value).toBe("Caro");
-});
+it.each([
+  { etiqueta: "Centro", put: PUT, destino: OTRO_CENTRO, codigo: "centro-ajeno" },
+  { etiqueta: "Sede", put: "PUT /api/sesion/sede", destino: SUR, codigo: "sede-ajena" },
+])(
+  "un rechazo definitivo de $etiqueta con el contexto confirmado conserva el formulario",
+  async ({ etiqueta, put, destino, codigo }) => {
+    const { usuario, servidor } = await altaEscrita();
+    servidor.responder(put, {
+      estado: 403,
+      cuerpo: { error: { codigo, mensaje: "No tenés acceso." } },
+    });
+    const antes = servidor.pedidos.filter((p) => p.clave === "GET /api/sesion").length;
+    await usuario.selectOptions(screen.getByLabelText(etiqueta), destino);
+    await screen.findByText("No tenés acceso.");
+    expect(servidor.pedidos.filter((p) => p.clave === "GET /api/sesion")).toHaveLength(antes + 1);
+    expect(screen.getByRole<HTMLInputElement>("textbox", { name: "Nombre" }).value).toBe("Caro");
+  },
+);
 
 it.each(["A", "B"] as const)(
   "una clave recibida durante la confirmación solo se muestra si se conserva el montaje (%s)",

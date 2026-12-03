@@ -16,8 +16,9 @@ El panel del centro: React + TypeScript + Vite + TanStack Router y Query (ver
     de sesión y centro (`x-sesion` y `x-centro-origen`, con `sin-centro` en la selección inicial).
   - `origen.ts`: toma el origen de `Puerta` para la clave de la consulta y los datos de cada
     mutación al encolarla. Las respuestas de un montaje descartado no tocan el panel nuevo.
-  - `consultas.ts` y `recarga-sesion.ts`: un 401 vuelve al login. Al elegir un centro o recibir
-    un 412 por cambio de centro o sesión, se bloquea el panel hasta confirmar con GET /sesion.
+  - `consultas.ts` y `recarga-sesion.ts`: un 401 vuelve al login. Al elegir un centro o una sede,
+    o al recibir un 412 por cambio de centro o sesión, se bloquea el panel hasta confirmar con
+    GET /sesion.
     Si falla, «Reintentar» repite la lectura. Los resultados de guardados ya enviados esperan esa
     confirmación. Si se conserva el montaje, se muestran al volver al panel.
   - `sesion.ts`: `useSesion`, `usePermiso(permiso)` y las acciones de la sesión (entrar, salir,
@@ -105,8 +106,8 @@ index.ts`), como en el backend (regla 4). Ahí se exporta solo lo pensado para o
   (`docs/pendientes.md`).
 - Ocultar un botón según el permiso es solo para la experiencia de usuario: **la seguridad la
   aplica la API**. Nunca confíes en el front para eso.
-- Cambiar de centro remonta el panel y vuelve a pedir los datos con el origen nuevo. Cambiar de
-  sede invalida las consultas sin cambiar el origen del montaje.
+- Confirmar un cambio elegido de centro o de sede remonta el panel antes de volver a pedir sus
+  datos.
 - Un borrador vive en el estado de React, debajo de `Puerta`: nunca en variables de módulo ni en
   el navegador (`localStorage` y parecidos). Así se descarta solo cuando la sesión cambia.
 - Todo cambio se manda con `useMutation` y no se guarda nada desde un `useLayoutEffect` al
