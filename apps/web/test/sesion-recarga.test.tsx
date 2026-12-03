@@ -171,3 +171,46 @@ it("un rechazo definitivo con A confirmado conserva el formulario", async () => 
   expect(servidor.pedidos.filter((p) => p.clave === "GET /api/sesion")).toHaveLength(antes + 1);
   expect(screen.getByRole<HTMLInputElement>("textbox", { name: "Nombre" }).value).toBe("Caro");
 });
+
+it.each(["A", "B"] as const)(
+  "una clave recibida durante la confirmación solo se muestra si se conserva el montaje (%s)",
+  async (centro) => {
+    const { usuario, servidor, altas } = await altaEscrita();
+    const claveTemporal = "Clave temporal del alta";
+    const ALTA = "POST /api/equipo";
+    servidor.responder(ALTA, { estado: 201, cuerpo: { usuarioId: ANA, claveTemporal } });
+    const soltarAlta = retener(ALTA, 1);
+    await usuario.click(screen.getByRole("button", { name: "Sumar" }));
+    await vi.waitFor(() => {
+      expect(altas()).toEqual([SESION]);
+    });
+
+    servidor.responder(PUT, {
+      estado: 403,
+      cuerpo: { error: { codigo: "centro-ajeno", mensaje: "No tenés acceso." } },
+    });
+    servidor.responder("GET /api/sesion", CAIDA);
+    await usuario.selectOptions(screen.getByLabelText("Centro"), OTRO_CENTRO);
+    await screen.findByRole("button", { name: "Reintentar" });
+
+    const cuentaListas = () => servidor.pedidos.filter((p) => p.clave === LISTA).length;
+    const antes = cuentaListas();
+    act(soltarAlta);
+    await asentar();
+    expect(cuentaListas()).toBe(antes);
+    expect(screen.queryByText(claveTemporal)).toBeNull();
+
+    servidor.responder("GET /api/sesion", centro === "A" ? SESION_BIEN : EN_B);
+    await usuario.click(screen.getByRole("button", { name: "Reintentar" }));
+    if (centro === "A") {
+      await screen.findByText(claveTemporal);
+      expect(screen.queryByText("El pedido quedó en el centro anterior.")).toBeNull();
+      expect(cuentaListas()).toBeGreaterThan(antes);
+    } else {
+      await screen.findByText(/Se descartaron los cambios pendientes/);
+      expect(screen.queryByText(claveTemporal)).toBeNull();
+      expect(screen.queryByDisplayValue("Caro")).toBeNull();
+    }
+    expect(altas()).toEqual([SESION]);
+  },
+);

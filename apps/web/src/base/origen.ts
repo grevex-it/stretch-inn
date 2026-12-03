@@ -13,6 +13,7 @@ export interface OrigenDelPanel extends Origen {
   readonly clave: readonly [sesionId: string, centroId: string | null, revision: number];
   readonly activo: () => boolean;
   readonly vigente: () => boolean;
+  readonly esperarConfirmacion: () => Promise<void>;
 }
 
 export const ContextoDelOrigen = createContext<OrigenDelPanel | undefined>(undefined);
@@ -62,8 +63,9 @@ export function useMutacionDelOrigen<Datos, Resultado>({
   const mutacion = useMutation({
     mutationFn: (variables: { datos: Datos; origen: OrigenDelPanel }) =>
       mutationFn(variables.datos, variables.origen),
-    onSuccess: (resultado, variables) => {
-      return variables.origen.vigente() ? onSuccess?.(resultado) : undefined;
+    onSuccess: async (resultado, { origen }) => {
+      await origen.esperarConfirmacion();
+      return origen.vigente() ? onSuccess?.(resultado) : undefined;
     },
     onSettled: (_datos, _error, variables) => {
       return variables.origen.activo() ? onSettled?.() : undefined;
@@ -78,7 +80,9 @@ export function useMutacionDelOrigen<Datos, Resultado>({
         { datos, origen },
         {
           onSuccess: (resultado) => {
-            if (origen.vigente()) void efectos?.onSuccess?.(resultado);
+            // Puede empezar otra transición mientras se invalidan las consultas. El resultado
+            // ya confirmado puede quedar en el montaje oculto hasta que vuelva a mostrarse.
+            if (origen.activo()) void efectos?.onSuccess?.(resultado);
           },
           onError: (error) => {
             if (origen.vigente()) efectos?.onError?.(error);

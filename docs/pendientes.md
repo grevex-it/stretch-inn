@@ -50,21 +50,10 @@ ajustes, y sus pantallas en el panel ya están (0007, 0019). Queda abierto: `GET
 pide `usuarios.gestionar`, así que quien tenga `roles.gestionar` sin él no ve la lista de roles
 (hoy no pasa: solo el Dueño tiene `roles.gestionar`).
 
-### Cambiar de centro en otra pestaña
+### Relectura tras cambiar de sede o de clave
 
-«Sesión por pestaña» (0017) no lo cubre: con la misma sesión, un formulario que quedó abierto (el
-alta de un alumno, por ejemplo) se guardaría en el centro que se eligió en la otra pestaña, y los
-centros pueden ser competidores. Se cubre con el mismo mecanismo, sumando el centro al encabezado y
-a la `key` del panel, pero entonces cambiar de centro en la misma pestaña también descarta lo
-abierto. Lo decide el dueño.
-
-### Cambio de centro o de clave con la relectura caída
-
-Una recarga fallida de la sesión ya no desmonta el panel (0017). Contracara: si en la misma pestaña
-se guarda un cambio de centro y justo falla la relectura, el panel sigue mostrando el centro
-anterior, sin aviso, mientras la API ya trabaja con el nuevo; las listas pueden traer sus datos y lo
-que se guarde va ahí. Con la sede o la clave temporal queda igual la pantalla anterior, sin aviso.
-Hay que decidir qué hacer cuando falla la relectura de un cambio hecho acá.
+Si falla la relectura de sesión después de cambiar la sede o la clave temporal, queda la pantalla
+anterior, sin aviso. Queda por decidir qué mostrar y cómo retomar la relectura en esos dos casos.
 
 ### Nombre del producto
 

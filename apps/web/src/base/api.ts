@@ -28,6 +28,7 @@ export interface Origen {
   readonly sesionId: string;
   readonly centroId: string | null;
   readonly vigente?: () => boolean;
+  readonly esperarConfirmacion?: () => Promise<void>;
 }
 
 function verificarOrigen(origen?: Origen) {
@@ -63,7 +64,7 @@ async function pedido(
     throw new ErrorDeApi(0, "sin-conexion", SIN_CONEXION);
   }
   const error = respuesta.ok ? undefined : await errorDe(respuesta, origen);
-  verificarOrigen(origen);
+  if (metodo === "GET" || error !== undefined) verificarOrigen(origen);
   if (error !== undefined) throw error;
   return respuesta;
 }
@@ -101,6 +102,12 @@ export async function consultar<T>(
   return datos;
 }
 
+/** Una escritura que ya salió conserva su resultado mientras se confirma el montaje. */
+async function confirmarEscritura(origen?: Origen): Promise<void> {
+  await origen?.esperarConfirmacion?.();
+  verificarOrigen(origen);
+}
+
 /** POST o PUT cuya respuesta hace falta (una clave temporal, por ejemplo), validada. */
 export async function enviarYLeer<T>(
   metodo: "POST" | "PUT",
@@ -110,7 +117,7 @@ export async function enviarYLeer<T>(
   origen?: Origen,
 ): Promise<T> {
   const datos = await leer(await pedido(metodo, ruta, cuerpo, origen), esquema);
-  verificarOrigen(origen);
+  await confirmarEscritura(origen);
   return datos;
 }
 
@@ -122,4 +129,5 @@ export async function enviar(
   origen?: Origen,
 ): Promise<void> {
   await pedido(metodo, ruta, cuerpo, origen);
+  await confirmarEscritura(origen);
 }

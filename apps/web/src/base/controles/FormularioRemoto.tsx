@@ -34,7 +34,7 @@ export function FormularioRemoto({
     onSuccess: async () => {
       const claves = invalida?.map((queryKey) => ({ queryKey })) ?? [{}];
       await Promise.all(claves.map((filtro) => cliente.invalidateQueries(filtro)));
-      if (origen.vigente()) alGuardar?.();
+      if (origen.activo()) alGuardar?.();
     },
     onSettled: () => {
       enCurso.current = false;

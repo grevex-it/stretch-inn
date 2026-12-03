@@ -19,6 +19,26 @@ export function transicionDe(cliente: QueryClient): Transicion {
   return cliente.getQueryData<Transicion>(CLAVE_DE_TRANSICION) ?? INICIAL;
 }
 
+/** Espera a que se confirme o se descarte el montaje, incluso si hay que reintentar el GET. */
+export function esperarMontaje(
+  cliente: QueryClient,
+  activo: () => boolean,
+  signal: AbortSignal,
+): Promise<void> {
+  const esperando = () => !signal.aborted && activo() && transicionDe(cliente).fase !== "lista";
+  if (!esperando()) return Promise.resolve();
+  return new Promise((resolver) => {
+    const comprobar = () => {
+      if (esperando()) return;
+      dejarDeEscuchar();
+      signal.removeEventListener("abort", comprobar);
+      resolver();
+    };
+    const dejarDeEscuchar = cliente.getQueryCache().subscribe(comprobar);
+    signal.addEventListener("abort", comprobar, { once: true });
+  });
+}
+
 export function useTransicion(): Transicion {
   return (
     useQuery<Transicion>({
