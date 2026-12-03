@@ -50,10 +50,10 @@ ajustes, y sus pantallas en el panel ya están (0007, 0019). Queda abierto: `GET
 pide `usuarios.gestionar`, así que quien tenga `roles.gestionar` sin él no ve la lista de roles
 (hoy no pasa: solo el Dueño tiene `roles.gestionar`).
 
-### Relectura tras cambiar de sede o de clave
+### Relectura tras cambiar de clave
 
-Si falla la relectura de sesión después de cambiar la sede o la clave temporal, queda la pantalla
-anterior, sin aviso. Queda por decidir qué mostrar y cómo retomar la relectura en esos dos casos.
+Si falla la relectura de sesión después de cambiar la clave temporal, queda la pantalla anterior,
+sin aviso. Queda por decidir qué mostrar y cómo retomar esa relectura.
 
 ### Nombre del producto
 

@@ -104,11 +104,13 @@ describe("salir y sesión vencida", () => {
   it("si la API dice que la sesión terminó, vuelve al login", async () => {
     const servidor = servidorFalso({
       "GET /api/sesion": enCentro(DOS_SEDES),
-      "PUT /api/sesion/sede": SIN_SESION,
+      "PUT /api/sesion/sede": () => {
+        servidor.responder("GET /api/sesion", SIN_SESION);
+        return SIN_SESION;
+      },
     });
     const usuario = montarPanel();
     await usuario.selectOptions(await screen.findByLabelText("Sede"), SUR);
-    servidor.responder("GET /api/sesion", SIN_SESION);
     expect(await screen.findByRole("button", { name: "Entrar" })).toBeDefined();
   });
 });

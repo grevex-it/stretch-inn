@@ -14,6 +14,7 @@ import { descartarCambios } from "./consultas.ts";
 import { ContextoDelOrigen, type OrigenDelPanel } from "./origen.ts";
 import {
   CLAVE_DE_SESION,
+  conservaContexto,
   esperarMontaje,
   perteneceA,
   reintentarConfirmacion,
@@ -56,17 +57,20 @@ function ConSesion({ clave, children }: { clave: OrigenDelPanel["clave"]; childr
   const [sesionId, centroId, revision] = clave;
   const [montada, setMontada] = useState(sesionId);
   const [anterior, setAnterior] = useState({ centroId, revision });
-  const [aviso, setAviso] = useState(false);
+  const { ambito } = useTransicion();
+  const [aviso, setAviso] = useState<string | null>(null);
   if (anterior.centroId !== centroId || anterior.revision !== revision) {
     setAnterior({ centroId, revision });
-    setAviso(anterior.centroId !== null);
+    const mismoCentro = anterior.centroId === centroId;
+    const contexto = mismoCentro && ambito === "sede" ? "la sede" : "el centro";
+    setAviso(anterior.centroId === null ? null : contexto);
   }
   if (montada !== sesionId) {
     return (
       <SesionCambiada
         alSeguir={() => {
           setMontada(sesionId);
-          setAviso(false);
+          setAviso(null);
         }}
       />
     );
@@ -74,7 +78,7 @@ function ConSesion({ clave, children }: { clave: OrigenDelPanel["clave"]; childr
   return (
     <Montaje key={JSON.stringify(clave)} clave={clave}>
       {aviso && (
-        <Aviso tono="alerta">Actualizamos el centro. Se descartaron los cambios pendientes.</Aviso>
+        <Aviso tono="alerta">Actualizamos {aviso}. Se descartaron los cambios pendientes.</Aviso>
       )}
       {children}
     </Montaje>
@@ -108,11 +112,11 @@ function pantallaDe(estado: EstadoDeSesion, panel: ReactNode): ReactNode {
   return panel;
 }
 
-function ConfirmandoCentro() {
+function ConfirmandoContexto() {
   const cliente = useQueryClient();
-  const { fase, falla } = useTransicion();
+  const { fase, falla, ambito } = useTransicion();
   return (
-    <TarjetaDeAcceso titulo="Confirmando el centro">
+    <TarjetaDeAcceso titulo={ambito === "sede" ? "Confirmando la sede" : "Confirmando el centro"}>
       {fase === "fallo" ? (
         <>
           <Aviso tono="error">{mensajeDe(falla ?? null)}</Aviso>
@@ -127,7 +131,7 @@ function ConfirmandoCentro() {
 
 function RechazoDelSelector({ estado }: { estado: EstadoDeSesion | null | undefined }) {
   const { rechazo } = useTransicion();
-  if (rechazo === undefined || !perteneceA(rechazo.origen, estado)) return null;
+  if (rechazo === undefined || !conservaContexto(rechazo, estado)) return null;
   return <Aviso tono="error">{mensajeDe(rechazo.error)}</Aviso>;
 }
 
@@ -165,7 +169,7 @@ export function Puerta({ children }: { children: ReactNode }) {
   const estado = sesion.data;
   return (
     <>
-      {bloqueada && <ConfirmandoCentro />}
+      {bloqueada && <ConfirmandoContexto />}
       <div hidden={bloqueada} inert={bloqueada}>
         {!bloqueada && <RechazoDelSelector estado={estado} />}
         <Contenido estado={estado} clave={clave}>

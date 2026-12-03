@@ -4,7 +4,12 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { enviar, type Origen } from "./api.ts";
 import { olvidarSesion } from "./consultas.ts";
 import { useMutacionDelOrigen, useOrigen } from "./origen.ts";
-import { consultaDeSesion, seleccionarCentro, useTransicion } from "./recarga-sesion.ts";
+import {
+  consultaDeSesion,
+  seleccionarContexto,
+  useTransicion,
+  type AmbitoDeSeleccion,
+} from "./recarga-sesion.ts";
 
 /** El estado de la sesión, o null si no hay sesión (hay que entrar). */
 export function useSesion() {
@@ -25,14 +30,6 @@ export function usePermiso(permiso: string): boolean {
   return sesion?.centroActivo?.permisos.includes(permiso) ?? false;
 }
 
-function useCambioDeSesion<Datos>(cambiar: (datos: Datos, origen: Origen) => Promise<void>) {
-  const cliente = useQueryClient();
-  return useMutacionDelOrigen({
-    mutationFn: cambiar,
-    onSuccess: () => cliente.invalidateQueries(),
-  });
-}
-
 export function useEntrar() {
   const cliente = useQueryClient();
   return useMutation({
@@ -41,29 +38,33 @@ export function useEntrar() {
   });
 }
 
-export const useCambiarClave = () =>
-  useCambioDeSesion((datos: PedidoDeCambioDeClave, origen) =>
-    enviar("PUT", "/sesion/clave", datos, origen),
-  );
+export function useCambiarClave() {
+  const cliente = useQueryClient();
+  return useMutacionDelOrigen({
+    mutationFn: (datos: PedidoDeCambioDeClave, origen) =>
+      enviar("PUT", "/sesion/clave", datos, origen),
+    onSuccess: () => cliente.invalidateQueries(),
+  });
+}
 
-export function useElegirCentro() {
+function useElegirContexto(ambito: AmbitoDeSeleccion) {
   const origen = useOrigen();
   const cliente = useQueryClient();
   const { mutate, isPending } = useMutation({
     networkMode: "always",
-    mutationFn: ({ centroId, origen }: { centroId: string; origen: Origen }) =>
-      seleccionarCentro(cliente, origen, centroId),
+    mutationFn: ({ destino, origen }: { destino: string; origen: Origen }) =>
+      seleccionarContexto(cliente, origen, ambito, destino),
   });
   return {
     isPending,
-    mutate: (centroId: string) => {
-      mutate({ centroId, origen });
+    mutate: (destino: string) => {
+      mutate({ destino, origen });
     },
   };
 }
 
-export const useElegirSede = () =>
-  useCambioDeSesion((sede: string, origen) => enviar("PUT", "/sesion/sede", { sede }, origen));
+export const useElegirCentro = () => useElegirContexto("centro");
+export const useElegirSede = () => useElegirContexto("sede");
 
 export function useSalir() {
   const cliente = useQueryClient();
