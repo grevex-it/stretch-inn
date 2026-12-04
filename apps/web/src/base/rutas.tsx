@@ -6,6 +6,7 @@ import {
   createRouter,
   type RouterHistory,
 } from "@tanstack/react-router";
+import { z } from "zod";
 import { Agenda } from "../modulos/agenda/Agenda.tsx";
 import { Asistencia } from "../modulos/asistencia/Asistencia.tsx";
 import { Abonos } from "../modulos/abonos/Abonos.tsx";
@@ -24,9 +25,15 @@ const roles = createRoute({ getParentRoute: () => raiz, path: "/equipo/roles", c
 const alumnos = createRoute({ getParentRoute: () => raiz, path: "/alumnos", component: Alumnos });
 
 const agenda = createRoute({ getParentRoute: () => raiz, path: "/agenda", component: Agenda });
+const destinoDePlanilla = z.object({
+  planilla: z.uuid().optional().catch(undefined),
+  centro: z.uuid().optional().catch(undefined),
+  sede: z.uuid().optional().catch(undefined),
+});
 const asistencia = createRoute({
   getParentRoute: () => raiz,
   path: "/asistencia",
+  validateSearch: (busqueda) => destinoDePlanilla.parse(busqueda),
   component: Asistencia,
 });
 const abonos = createRoute({ getParentRoute: () => raiz, path: "/abonos", component: Abonos });

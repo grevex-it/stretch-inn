@@ -1,53 +1,129 @@
-.inicio {
+﻿.inicio {
   display: grid;
-  gap: 24px;
+  gap: var(--si-espacio-8);
+  width: min(100%, 960px);
+  margin-inline: auto;
 }
 
-.bienvenida {
+.cabecera,
+.agenda {
   display: grid;
-  gap: 8px;
-  padding: clamp(24px, 5vw, 56px);
-  border-radius: var(--si-radio-lg);
-  background: var(--si-degrade-marca);
-  color: var(--si-texto-sobre-oliva);
+  gap: var(--si-espacio-2);
 }
 
-.bienvenida h1 {
+.cabecera h1,
+.agenda h2,
+.clase h3 {
   margin: 0;
-  font-size: clamp(1.75rem, 5vw, 3rem);
-  line-height: 1.1;
+  font-weight: var(--si-peso-medio);
 }
 
-.bienvenida p {
+.cabecera h1 {
+  font-size: var(--si-letra-titulo);
+}
+
+.agenda h2,
+.clase h3 {
+  font-size: var(--si-letra-media);
+}
+
+.inicio p {
   margin: 0;
+  color: var(--si-texto-suave);
 }
 
-.accesos {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
-  gap: 16px;
+.cabecera p::first-letter {
+  text-transform: uppercase;
 }
 
-.tarjeta {
+.lista {
+  padding: 0;
+  margin: 0;
+  list-style: none;
+  border-top: 1px solid var(--si-borde);
+}
+
+.turno {
   display: grid;
-  gap: 8px;
-  padding: 24px;
-  border: 1px solid var(--si-borde);
-  border-radius: var(--si-radio-lg);
+  grid-template-columns: 4.5em minmax(0, 1fr) auto minmax(10em, auto);
+  align-items: center;
+  gap: var(--si-espacio-4);
+  padding: var(--si-espacio-4);
+  border-bottom: 1px solid var(--si-borde);
+}
+
+.proximo {
+  background: var(--si-crema-200);
+  box-shadow: inset 3px 0 var(--si-oliva-700);
+}
+
+.hora {
+  align-self: start;
+  font-size: var(--si-letra-grande);
+  font-variant-numeric: tabular-nums;
+  font-weight: var(--si-peso-medio);
+}
+
+.clase {
+  overflow-wrap: anywhere;
+}
+
+.cantidad {
+  font-size: var(--si-letra-chica);
+  white-space: nowrap;
+}
+
+.accion {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  min-height: var(--si-alto-control);
+  padding: var(--si-espacio-2) var(--si-espacio-4);
+  border: 1px solid var(--si-borde-control);
+  border-radius: var(--si-radio-md);
   background: var(--si-superficie);
   color: var(--si-texto);
+  font-weight: var(--si-peso-medio);
   text-decoration: none;
+  text-align: center;
 }
 
-.tarjeta:hover {
-  border-color: var(--si-borde-control);
+.accion:hover {
   background: var(--si-crema-50);
 }
 
-.tarjeta strong {
-  font-size: 1.25rem;
+.principal,
+.principal:hover {
+  border-color: var(--si-oliva-700);
+  color: var(--si-crema-50);
+  background: var(--si-oliva-700);
 }
 
-.tarjeta span {
-  color: var(--si-texto-suave);
+.principal:hover {
+  background: var(--si-oliva-900);
+}
+
+.accion:focus-visible {
+  outline: 2px solid var(--si-foco);
+  outline-offset: 2px;
+}
+
+.paginas {
+  display: flex;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: var(--si-espacio-2);
+}
+
+@media (max-width: 600px) {
+  .turno {
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: var(--si-espacio-2) var(--si-espacio-3);
+  }
+
+  .cantidad,
+  .accion {
+    grid-column: 2;
+    justify-self: start;
+  }
 }

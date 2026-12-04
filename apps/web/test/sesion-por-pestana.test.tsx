@@ -120,8 +120,8 @@ it("si la sesión termina y entra otra persona acá, no avisa ni muestra datos d
   const usuario = montarPanel();
   await abrirEquipo(usuario);
   await screen.findByRole("row", { name: /Ana/ });
-  await usuario.click(screen.getByRole("link", { name: "Inicio" }));
-  await screen.findByRole("heading", { name: "Te damos la bienvenida" });
+  await usuario.click(screen.getByRole("link", { name: "Hoy" }));
+  await screen.findByRole("heading", { name: "Hoy" });
 
   servidor.responder("GET /api/sesion", SIN_SESION);
   volverALaPestana();
@@ -134,7 +134,7 @@ it("si la sesión termina y entra otra persona acá, no avisa ni muestra datos d
   await usuario.type(screen.getByLabelText("Email"), "bea@ejemplo.com");
   await usuario.type(screen.getByLabelText("Contraseña"), "una clave larga");
   await usuario.click(screen.getByRole("button", { name: "Entrar" }));
-  await screen.findByRole("heading", { name: "Te damos la bienvenida" });
+  await screen.findByRole("heading", { name: "Hoy" });
   expect(sinTarjeta()).toBeNull();
 
   retener(LISTA);

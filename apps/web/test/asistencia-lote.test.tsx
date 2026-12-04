@@ -50,8 +50,6 @@ it("quien no se marcó queda «Sin marcar» y no viaja en el pedido", async () =
   await usuario.click(verPlanilla());
 
   const sinTocar = await fila("Alumno 2");
-  expect(opcion(sinTocar, "Presente").checked).toBe(false);
-  expect(opcion(sinTocar, "Ausente").checked).toBe(false);
   expect(pastilla(sinTocar).textContent).toBe("Sin marcar");
   expect(guardar().disabled).toBe(true);
 
@@ -71,7 +69,7 @@ it("solo manda lo que cambió respecto de lo guardado", async () => {
   await usuario.click(verPlanilla());
 
   const primero = await fila("Alumno 1");
-  expect(opcion(primero, "Presente").checked).toBe(true);
+  expect(pastilla(primero).textContent).toBe("Presente");
   await usuario.click(opcion(primero, "Ausente"));
   await usuario.click(opcion(primero, "Presente"));
   expect(guardar().disabled).toBe(true);
@@ -97,7 +95,7 @@ it("las marcas sin guardar siguen al cambiar de página y salen juntas", async (
   await usuario.click(screen.getByRole("button", { name: "Siguiente" }));
   await usuario.click(opcion(await fila("Alumno 2"), "Ausente"));
   await usuario.click(screen.getByRole("button", { name: "Anterior" }));
-  expect(opcion(await fila("Alumno 1"), "Presente").checked).toBe(true);
+  expect(pastilla(await fila("Alumno 1")).textContent).toBe("Presente");
   await usuario.click(guardar());
   await screen.findByText("Planilla guardada.");
 
@@ -114,7 +112,7 @@ it("sin asistencia.tomar o con la fecha cancelada no se puede marcar", async () 
   await usuario.click(verPlanilla());
 
   await fila("Alumno 1");
-  expect(screen.queryByRole("radio")).toBeNull();
+  expect(screen.queryByRole("button", { name: /^Marcar/ })).toBeNull();
   expect(screen.queryByRole("button", { name: "Guardar planilla" })).toBeNull();
 });
 
@@ -124,6 +122,6 @@ it("una fecha cancelada no ofrece marcar", async () => {
   await usuario.click(verPlanilla());
 
   await fila("Alumno 1");
-  expect(screen.queryByRole("radio")).toBeNull();
+  expect(screen.queryByRole("button", { name: /^Marcar/ })).toBeNull();
   expect(screen.queryByRole("button", { name: "Guardar planilla" })).toBeNull();
 });

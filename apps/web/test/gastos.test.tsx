@@ -147,7 +147,7 @@ it("pagina sin cambiar el total y reinicia la página al filtrar otro período",
 it("no ofrece el menú ni consulta gastos sin permiso de lectura", async () => {
   const servidor = preparar([]);
   montarPanel();
-  await screen.findByRole("heading", { name: "Te damos la bienvenida" });
+  await screen.findByRole("heading", { name: "Hoy" });
   expect(screen.queryByRole("link", { name: "Gastos" })).toBeNull();
   expect(servidor.pedidos.some((p) => p.clave.startsWith("GET /api/gastos"))).toBe(false);
 });

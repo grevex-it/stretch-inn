@@ -1,25 +1,49 @@
-.asistencia {
+﻿.asistencia {
   display: grid;
   gap: var(--si-espacio-4);
+  width: min(100%, 880px);
+  margin-inline: auto;
 }
 
-/* Mismo título de pantalla que Alumnos, Abonos, Caja y Agenda. */
-.titulo {
+.titulo,
+.subtitulo {
   margin: 0;
-  font-size: var(--si-letra-titulo);
   font-weight: var(--si-peso-medio);
   color: var(--si-texto);
 }
 
-/* La semana no necesita todo el ancho. */
+.titulo {
+  font-size: var(--si-letra-titulo);
+}
+
+.subtitulo {
+  font-size: var(--si-letra-grande);
+}
+
 .semana {
   justify-self: start;
 }
 
-/* Cada fecha: el nombre, debajo el dato y, al final, «Ver planilla». */
-.fecha {
+.lista {
+  padding: 0;
+  margin: 0;
+  list-style: none;
+  border-top: 1px solid var(--si-borde);
+}
+
+.fecha,
+.alumno {
   display: grid;
-  gap: var(--si-espacio-3);
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--si-espacio-2) var(--si-espacio-4);
+  padding: var(--si-espacio-3) 0;
+  border-bottom: 1px solid var(--si-borde);
+  overflow-wrap: anywhere;
+}
+
+.fecha > .planilla {
+  grid-column: 1 / -1;
 }
 
 .nombre {
@@ -28,66 +52,90 @@
   color: var(--si-texto);
 }
 
-.detalle {
+.detalle,
+.estados {
   margin: 0;
-  color: var(--si-texto-medio);
+  color: var(--si-texto-suave);
 }
 
-/* «Ver planilla» con el aspecto del botón secundario; marcado, el de la fecha que se ve. */
-.ver {
+.ver,
+.accionSuave,
+.volver a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   justify-self: start;
   min-height: var(--si-alto-control);
   padding: 0 var(--si-espacio-4);
   font: inherit;
   font-weight: var(--si-peso-medio);
   color: var(--si-texto);
+  text-align: center;
   cursor: pointer;
   background: var(--si-superficie);
   border: 1px solid var(--si-borde-control);
   border-radius: var(--si-radio-md);
 }
 
+.accionSuave,
+.volver a {
+  background: transparent;
+  border-color: transparent;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.volver a {
+  padding-inline: 0;
+}
+
+.ver:hover,
 .ver[aria-pressed="true"] {
-  background: var(--si-crema-50);
+  background: var(--si-crema-200);
   border-color: var(--si-texto);
 }
 
-.ver:focus-visible {
+.ver:disabled,
+.accionSuave:disabled {
+  cursor: not-allowed;
+  opacity: 0.7;
+}
+
+.ver:focus-visible,
+.subtitulo:focus-visible,
+.accionSuave:focus-visible,
+.volver a:focus-visible {
   outline: 2px solid var(--si-foco);
   outline-offset: 2px;
 }
 
-/* La planilla, dentro de la tarjeta de su fecha y separada de sus datos. */
 .planilla {
   display: grid;
   gap: var(--si-espacio-3);
+  min-width: 0;
   padding-top: var(--si-espacio-4);
   border-top: 1px solid var(--si-borde);
 }
 
-.subtitulo {
-  margin: 0;
-  font-size: var(--si-letra-media);
-  font-weight: var(--si-peso-medio);
-  color: var(--si-texto);
+.estados,
+.marca,
+.masivo,
+.acciones,
+.volver {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--si-espacio-2) var(--si-espacio-3);
+  align-items: center;
 }
 
-.subtitulo:focus-visible {
-  outline: 2px solid var(--si-foco);
-  outline-offset: 2px;
+.estados {
+  font-size: var(--si-letra-chica);
 }
 
-/* Cada alumno: el dato arriba y, debajo, sus acciones en una fila. El desplegable abierto ocupa
-   todo el ancho, para que su formulario no quede apretado al lado de los demás. */
-.alumno {
-  display: grid;
-  gap: var(--si-espacio-2);
-}
-
-/* El estado guardado: una pastilla con su palabra y su par (los controla el test de @app/ui). */
 .estado {
   display: inline-block;
   padding: var(--si-espacio-1) var(--si-espacio-3);
+  font-weight: var(--si-peso-medio);
   white-space: nowrap;
   border-radius: var(--si-radio-pildora);
 }
@@ -98,8 +146,8 @@
 }
 
 .ausente {
-  color: var(--si-alerta-texto);
-  background: var(--si-alerta-fondo);
+  color: var(--si-ausencia-texto);
+  background: var(--si-ausencia-fondo);
 }
 
 .sin-marcar {
@@ -107,69 +155,171 @@
   background: var(--si-neutro-fondo);
 }
 
-/* Presente o Ausente: toda la caja (48px) se toca; la elegida, como «Ver planilla» marcado. */
-.marca {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--si-espacio-3);
+.masivo {
+  padding-block: var(--si-espacio-2);
 }
 
-.opcion {
-  display: flex;
-  gap: var(--si-espacio-2);
-  align-items: center;
-  min-height: var(--si-alto-control);
-  padding: 0 var(--si-espacio-4);
-  color: var(--si-texto);
-  cursor: pointer;
-  background: var(--si-superficie);
-  border: 1px solid var(--si-borde-control);
-  border-radius: var(--si-radio-md);
-}
-
-.opcion:has(input:checked) {
-  background: var(--si-crema-50);
-  border-color: var(--si-texto);
-}
-
-.opcion:has(input:focus-visible) {
-  outline: 2px solid var(--si-foco);
-  outline-offset: 2px;
-}
-
-.opcion:has(input:disabled) {
-  cursor: default;
-}
-
-.opcion > input {
-  width: var(--si-espacio-5);
-  height: var(--si-espacio-5);
-  margin: 0;
-  accent-color: var(--si-oliva-700);
-}
-
-/* Lo elegido que todavía no se guardó, con la opción de quitarlo. */
-.borrador {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--si-espacio-3);
-  align-items: center;
-  color: var(--si-texto-medio);
+.masivo > p {
+  flex-basis: 100%;
 }
 
 .guardado {
-  display: grid;
-  justify-items: start;
-  gap: var(--si-espacio-3);
-}
-
-.acciones {
+  position: sticky;
+  bottom: 0;
+  z-index: 1;
   display: flex;
   flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
   gap: var(--si-espacio-3);
-  align-items: start;
+  padding-block: var(--si-espacio-3);
+  border-top: 1px solid var(--si-borde);
+  background: var(--si-superficie);
+  padding-inline: var(--si-espacio-4);
+}
+
+.acciones:empty {
+  display: none;
 }
 
 .acciones > details[open] {
   flex-basis: 100%;
+}
+
+/* La fila conserva su eje: identidad a la izquierda y acciones a la derecha. */
+.alumno {
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0 var(--si-espacio-4);
+  padding-block: var(--si-espacio-4);
+}
+
+.alumno > div:first-child {
+  grid-row: 1 / 3;
+  align-self: center;
+}
+
+.marca {
+  justify-content: flex-end;
+}
+
+.acciones {
+  grid-column: 2;
+  justify-content: flex-end;
+}
+
+.acciones > details > summary,
+.recuperaciones > details > summary {
+  padding-inline: var(--si-espacio-2);
+  border-color: transparent;
+  background: transparent;
+  color: var(--si-texto-suave);
+  font-size: var(--si-letra-chica);
+}
+
+.acciones:has(details[open]) {
+  grid-column: 1 / -1;
+  margin-top: var(--si-espacio-3);
+}
+
+.acciones > details[open] {
+  width: 100%;
+}
+
+.estados {
+  margin-top: var(--si-espacio-1);
+}
+
+.accionSuave {
+  padding-inline: var(--si-espacio-2);
+  font-size: var(--si-letra-chica);
+  font-weight: var(--si-peso-normal);
+  color: var(--si-texto-suave);
+}
+
+.recuperaciones {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--si-espacio-3);
+  padding-top: var(--si-espacio-4);
+  border-top: 1px solid var(--si-borde);
+}
+
+.recuperaciones:has(details[open]) {
+  display: grid;
+}
+
+.volver {
+  gap: var(--si-espacio-5);
+}
+
+.volver a {
+  min-height: var(--si-alto-control-min);
+  font-size: var(--si-letra-chica);
+  font-weight: var(--si-peso-normal);
+  color: var(--si-texto-suave);
+}
+
+.planilla {
+  gap: var(--si-espacio-4);
+}
+
+@media (max-width: 600px) {
+  .fecha {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .alumno {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 0 var(--si-espacio-2);
+  }
+
+  .nombre {
+    font-size: var(--si-letra-normal);
+  }
+
+  .marca {
+    align-items: flex-end;
+    gap: 0;
+  }
+
+  .marca > .ver {
+    min-height: var(--si-alto-control-min);
+    padding-inline: var(--si-espacio-3);
+    font-size: var(--si-letra-chica);
+  }
+
+  .guardado {
+    gap: var(--si-espacio-2);
+    padding-inline: var(--si-espacio-3);
+    margin-inline: calc(-1 * var(--si-espacio-3));
+  }
+
+  .guardado > p {
+    font-size: var(--si-letra-chica);
+  }
+
+  .guardado > button {
+    flex-shrink: 0;
+  }
+}
+
+.deshacerFila {
+  display: inline-block;
+  min-height: var(--si-alto-control-min);
+  margin-left: calc(-1 * var(--si-espacio-2));
+  padding: 0 var(--si-espacio-2);
+  font: inherit;
+  font-size: var(--si-letra-chica);
+  color: var(--si-texto-suave);
+  border: 0;
+  background: transparent;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.deshacerFila:focus-visible {
+  outline: 2px solid var(--si-foco);
+  outline-offset: 2px;
 }

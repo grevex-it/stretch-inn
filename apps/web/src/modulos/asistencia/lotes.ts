@@ -19,6 +19,8 @@ const MAXIMO = 100;
 interface Lote {
   /** Lo marcado y todavía sin guardar, de todas las páginas de la planilla. */
   pendientes: ReadonlyMap<string, Estado>;
+  /** Marcas del atajo que todavía no se editaron por separado. */
+  marcadosEnLote: ReadonlySet<string>;
   /** El pedido que se está guardando. */
   enVuelo: PedidoDeAsistencia | null;
   guardada: boolean;
@@ -33,13 +35,23 @@ export interface Marcas extends Lote {
   comoSeVe: (planilla: PlanillaDeAsistencia) => PlanillaDeAsistencia;
   /** Ya no entra otro alumno en el pedido. */
   lleno: boolean;
+  espacio: number;
   marcar: (alumnoId: string, estado: Estado, guardado: Estado | null) => void;
+  marcarPresentes: (alumnos: readonly Renglon[]) => void;
+  deshacerLote: () => void;
   quitar: (alumnoId: string) => void;
   /** Manda junto lo marcado. Quien no se marcó no viaja: queda como estaba. */
   guardar: () => void;
 }
 
-const VACIO: Lote = { pendientes: new Map(), enVuelo: null, guardada: false, error: null };
+type Renglon = PlanillaDeAsistencia["alumnos"]["elementos"][number];
+const VACIO: Lote = {
+  pendientes: new Map(),
+  marcadosEnLote: new Set(),
+  enVuelo: null,
+  guardada: false,
+  error: null,
+};
 
 type CambiarLote = (fecha: string, cambio: (lote: Lote) => Partial<Lote>) => void;
 
@@ -94,12 +106,45 @@ function useTomarAsistencia(cambiar: CambiarLote, claveDe: (fecha: string) => Qu
 
 /** Cambiar lo marcado borra el resultado del guardado anterior. */
 function conPendiente(alumnoId: string, estado: Estado | null) {
-  return ({ pendientes }: Lote): Partial<Lote> => {
+  return ({ pendientes, marcadosEnLote, enVuelo }: Lote): Partial<Lote> => {
+    if (estado && (enVuelo || (!pendientes.has(alumnoId) && pendientes.size >= MAXIMO))) return {};
     const nuevos = new Map(pendientes);
     if (estado === null) nuevos.delete(alumnoId);
     else nuevos.set(alumnoId, estado);
-    return { pendientes: nuevos, guardada: false, error: null };
+    const masivos = new Set(marcadosEnLote);
+    masivos.delete(alumnoId);
+    return { pendientes: nuevos, marcadosEnLote: masivos, guardada: false, error: null };
   };
+}
+
+export function sinMarcar(alumnos: readonly Renglon[], pendientes: ReadonlyMap<string, Estado>) {
+  return new Set(
+    alumnos
+      .filter(({ alumnoId, estado }) => estado === null && !pendientes.has(alumnoId))
+      .map(({ alumnoId }) => alumnoId),
+  );
+}
+
+function conPresentes(alumnos: readonly Renglon[]) {
+  return ({ pendientes, marcadosEnLote, enVuelo }: Lote): Partial<Lote> => {
+    const ids = sinMarcar(alumnos, pendientes);
+    if (enVuelo || ids.size === 0 || pendientes.size + ids.size > MAXIMO) return {};
+    const nuevos = new Map(pendientes);
+    for (const id of ids) nuevos.set(id, "presente");
+    return {
+      pendientes: nuevos,
+      marcadosEnLote: new Set([...marcadosEnLote, ...ids]),
+      guardada: false,
+      error: null,
+    };
+  };
+}
+
+function sinLote({ pendientes, marcadosEnLote, enVuelo }: Lote): Partial<Lote> {
+  if (enVuelo || marcadosEnLote.size === 0) return {};
+  const nuevos = new Map(pendientes);
+  for (const id of marcadosEnLote) nuevos.delete(id);
+  return { pendientes: nuevos, marcadosEnLote: new Set(), guardada: false, error: null };
 }
 
 /** Las marcas de cada fecha, para quien muestra las tarjetas. */
@@ -123,15 +168,22 @@ export function useLotes() {
       guardando: enVuelo !== null,
       comoSeVe: (planilla) => (enVuelo ? conMarcas(planilla, enVuelo) : planilla),
       lleno: lote.pendientes.size >= MAXIMO,
+      espacio: Math.max(0, MAXIMO - lote.pendientes.size),
       // Volver a lo que ya estaba guardado deja de ser un cambio.
       marcar: (alumnoId, estado, guardado) => {
         cambiar(fecha, conPendiente(alumnoId, estado === guardado ? null : estado));
+      },
+      marcarPresentes: (alumnos) => {
+        cambiar(fecha, conPresentes(alumnos));
+      },
+      deshacerLote: () => {
+        cambiar(fecha, sinLote);
       },
       quitar: (alumnoId) => {
         cambiar(fecha, conPendiente(alumnoId, null));
       },
       guardar: () => {
-        if (!origen.vigente()) return;
+        if (!origen.vigente() || enVuelo || lote.pendientes.size === 0) return;
         const marcas = [...lote.pendientes].map(([alumnoId, estado]) => ({ alumnoId, estado }));
         const pedido = { marcas };
         cambiar(fecha, () => ({ enVuelo: pedido, guardada: false, error: null }));

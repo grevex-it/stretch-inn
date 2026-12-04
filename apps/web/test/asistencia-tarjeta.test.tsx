@@ -55,7 +55,7 @@ function reglaDe(clase: string) {
 
 it.each([
   { estado: "presente" as const, palabra: "Presente", clase: "presente", par: "ok" },
-  { estado: "ausente" as const, palabra: "Ausente", clase: "ausente", par: "alerta" },
+  { estado: "ausente" as const, palabra: "Ausente", clase: "ausente", par: "ausencia" },
   { estado: null, palabra: "Sin marcar", clase: "sin-marcar", par: "neutro" },
 ])("«$palabra» lleva su pastilla con el par $par", async ({ estado, palabra, clase, par }) => {
   const { usuario } = await abrirAsistencia(TOMA, planilla(alumnos(1, estado)));

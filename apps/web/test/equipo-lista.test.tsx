@@ -19,7 +19,7 @@ afterEach(() => {
 });
 
 describe("navegación", () => {
-  it("con permiso para ver el equipo, el menú lo ofrece junto a Inicio", async () => {
+  it("con permiso para ver el equipo, el menú lo ofrece junto a Hoy", async () => {
     servidorFalso({ "GET /api/sesion": enCentro(DOS_SEDES, { permisos: VE }) });
     montarPanel();
     const menu = await screen.findByRole("navigation", { name: "Secciones" });
@@ -27,7 +27,7 @@ describe("navegación", () => {
       within(menu)
         .getAllByRole("link")
         .map((l) => l.textContent),
-    ).toEqual(["Inicio", "Equipo"]);
+    ).toEqual(["Hoy", "Equipo"]);
   });
 
   it("sin ese permiso, Equipo no aparece", async () => {

@@ -7,6 +7,7 @@ import {
   alumnos,
   demorarElGuardado,
   fila,
+  marcaElegida,
   opcion,
   pastilla,
   PLANILLA,
@@ -59,6 +60,6 @@ it("si la API falla, vuelven los estados previos y se ve el motivo", async () =>
   expect(pastilla(await fila("Alumno 1")).textContent).toBe("Ausente");
   expect(pastilla(await fila("Alumno 2")).textContent).toBe("Sin marcar");
   // Lo elegido se conserva para reintentar con un solo toque.
-  expect(opcion(await fila("Alumno 2"), "Presente").checked).toBe(true);
+  expect(marcaElegida(await fila("Alumno 2"))).toBe("Presente");
   expect(guardar()).toBeDefined();
 });

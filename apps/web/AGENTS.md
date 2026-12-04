@@ -25,6 +25,8 @@ El panel del centro: React + TypeScript + Vite + TanStack Router y Query (ver
     centro, sede, clave). El centro activo trae su `zonaHoraria`: toda fecha de la API viene en
     UTC y se muestra en esa zona, nunca en la del navegador.
   - `estructura/Navegacion.tsx`: las secciones del menú. Cada una se muestra solo con su permiso.
+    «Hoy» lista las clases del día de la sede activa, con un enlace directo a Asistencia si
+    tiene permiso para verla.
   - `Puerta.tsx`: según la sesión muestra login, clave temporal, elegir centro o el panel. Si la
     sesión pasa a ser otra sin pasar por el login (entraron en otra pestaña), desmonta todo y
     muestra `acceso/SesionCambiada.tsx` (0017, «Sesión por pestaña»). Si cambia el centro, incluso
@@ -71,10 +73,11 @@ El panel del centro: React + TypeScript + Vite + TanStack Router y Query (ver
     impiden (`clases-de-la-sede.ts` recorre todas las páginas).
   - `asistencia/`: planilla de una fecha, marcar, avisos y recuperaciones, y las reglas de
     recuperación de la sede (`ReglasDeLaSede.tsx`, con `asistencia.configurar`, 0020). La planilla
-    (`Planilla.tsx`) se abre dentro de la tarjeta de su fecha, con el foco en su título. Se marca
-    Presente o Ausente por alumno y un solo «Guardar planilla» manda lo que cambió; quien no se
-    marcó queda «Sin marcar». Lo sin guardar se señala, se puede quitar y vive por fecha por encima
-    de las tarjetas (`lotes.ts`): no se pierde al ver otra fecha, al paginar ni si falla una
+    (`Planilla.tsx`) se abre desde Hoy o dentro de su fila en Asistencia, con el foco en su título.
+    «Marcar todos presentes» completa los estados vacíos, por página si hay varias. Las ausencias
+    se pueden marcar por alumno y un solo «Guardar planilla» manda lo que cambió. Lo sin guardar
+    se señala, se puede quitar y vive por fecha (`lotes.ts`): no se pierde al ver otra fecha, al
+    paginar ni si falla una
     recarga (sí al salir de Asistencia, cambiar de sede o de centro, o si cambia la sesión). Hasta
     100 marcas por pedido.
     El guardado es optimista (0013): lo que viaja se muestra encima de la planilla sin tocar la

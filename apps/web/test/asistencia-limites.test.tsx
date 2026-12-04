@@ -1,6 +1,6 @@
 // Casos límite de la planilla en lote: lo marcado de alguien que deja de estar, y el máximo de
 // marcas por pedido que pone el contrato.
-import { fireEvent, screen, within } from "@testing-library/react";
+import { screen, within } from "@testing-library/react";
 import { afterEach, expect, it, vi } from "vitest";
 import {
   abrirAsistencia,
@@ -59,30 +59,53 @@ it("al anular una recuperación se olvida lo marcado de esa persona", async () =
 });
 
 it("al llegar a 100 marcas no deja sumar otra, y quitando una vuelve a dejar", async () => {
-  const { servidor, usuario } = await abrirAsistencia(TOMA, planilla(alumnos(101)));
+  const base = planilla(alumnos(50), { total: 51 });
+  const elementos = alumnos(50, null, 51).map((alumno, i) => ({
+    ...alumno,
+    recuperacionId: idDeAlumno(1000 + i),
+  }));
+  const primera = {
+    ...base,
+    cuerpo: {
+      ...(base.cuerpo as object),
+      recuperan: { pagina: 1, porPagina: 50, total: 50, elementos },
+    },
+  };
+  const segunda = planilla(alumnos(1, null, 101), { pagina: 2, total: 51 });
+  const { servidor, usuario } = await abrirAsistencia(TOMA, primera);
+  servidor.responder(`GET ${PLANILLA}?pagina=2`, segunda);
   servidor.responder(`PUT ${PLANILLA}`, { estado: 204 });
   await usuario.click(verPlanilla());
-  const ultimo = await fila("Alumno 101");
-  // Clic directo: marcar 100 como una persona haría el test lentísimo.
-  const presentes = [...document.querySelectorAll<HTMLInputElement>('input[type="radio"]')].filter(
-    (radio) => radio.closest("label")?.textContent === "Presente",
-  );
-  for (const radio of presentes.slice(0, 100)) fireEvent.click(radio);
+  const marcarPagina = () =>
+    screen.getByRole<HTMLButtonElement>("button", {
+      name: "Marcar página como presentes",
+    });
+  await usuario.click(await screen.findByRole("button", { name: "Marcar página como presentes" }));
 
   const limite = /Se pueden guardar hasta 100 alumnos por vez/;
   expect(screen.getByText(limite)).toBeDefined();
+  await usuario.click(screen.getByRole("button", { name: "Siguiente" }));
+  const ultimo = await fila("Alumno 101");
+  expect(marcarPagina().disabled).toBe(true);
   expect(opcion(ultimo, "Presente").disabled).toBe(true);
   expect(opcion(ultimo, "Ausente").disabled).toBe(true);
-  // Lo ya marcado se puede seguir cambiando.
-  const primero = await fila("Alumno 1");
-  expect(opcion(primero, "Ausente").disabled).toBe(false);
 
-  fireEvent.click(within(primero).getByRole("button", { name: "Quitar marca" }));
+  await usuario.click(screen.getByRole("button", { name: "Anterior" }));
+  // Lo ya marcado se puede seguir cambiando.
+  await usuario.click(opcion(await fila("Alumno 2"), "Ausente"));
+  const primero = await fila("Alumno 1");
+  await usuario.click(within(primero).getByRole("button", { name: "Quitar marca" }));
   expect(screen.queryByText(limite)).toBeNull();
-  await usuario.click(opcion(ultimo, "Presente"));
+  await usuario.click(screen.getByRole("button", { name: "Siguiente" }));
+  await fila("Alumno 101");
+  await usuario.click(marcarPagina());
   await usuario.click(guardar());
   await screen.findByText("Planilla guardada.");
 
   const put = servidor.pedidos.find((p) => p.clave === `PUT ${PLANILLA}`);
-  expect((put?.cuerpo as { marcas: unknown[] }).marcas).toHaveLength(100);
+  const { marcas } = put?.cuerpo as { marcas: { alumnoId: string; estado: string }[] };
+  expect(marcas).toHaveLength(100);
+  expect(marcas.find((marca) => marca.alumnoId === idDeAlumno(1))).toBeUndefined();
+  expect(marcas).toContainEqual({ alumnoId: idDeAlumno(2), estado: "ausente" });
+  expect(marcas).toContainEqual({ alumnoId: idDeAlumno(101), estado: "presente" });
 });

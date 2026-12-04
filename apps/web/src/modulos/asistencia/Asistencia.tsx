@@ -3,9 +3,11 @@ import { useLotes, type Marcas } from "./lotes.ts";
 import { Planilla } from "./Planilla.tsx";
 import { ReglasDeLaSede } from "./ReglasDeLaSede.tsx";
 import { paginaDeOcurrencias, type PaginaDeOcurrencias } from "@app/contratos";
-import { Fragment, useState } from "react";
+import { getRouteApi, Link } from "@tanstack/react-router";
+import { useState } from "react";
 import { Campo } from "../../base/controles/Campo.tsx";
-import { fechaLocal, ListaRemota, Resultados } from "../../base/controles/ListaRemota.tsx";
+import { fechaLocal, ListaRemota } from "../../base/controles/ListaRemota.tsx";
+import { Paginacion } from "../../base/controles/Paginacion.tsx";
 import { usePermiso, useSesion } from "../../base/sesion.ts";
 import estilos from "./Asistencia.module.css";
 
@@ -21,11 +23,12 @@ export function Asistencia() {
         centro.sedeActiva === "todas" ? (
           <p>Elegí una sede en la barra para ver sus clases.</p>
         ) : (
-          // Una sola clave para las dos: cambiar de centro o de sede las vuelve a armar juntas.
-          <Fragment key={centro.id + centro.sedeActiva}>
-            <ReglasDeLaSede sede={centro.sedeActiva} />
-            <Fechas sede={centro.sedeActiva} zona={centro.zonaHoraria} />
-          </Fragment>
+          <AsistenciaDeSede
+            key={centro.id + centro.sedeActiva}
+            centro={centro.id}
+            sede={centro.sedeActiva}
+            zona={centro.zonaHoraria}
+          />
         )
       ) : (
         <p>Necesitás acceso a Asistencia y Agenda para consultar las planillas.</p>
@@ -34,19 +37,58 @@ export function Asistencia() {
   );
 }
 
+const rutaDeAsistencia = getRouteApi("/asistencia");
+
+function AsistenciaDeSede({ centro, sede, zona }: { centro: string; sede: string; zona: string }) {
+  const destino = rutaDeAsistencia.useSearch();
+  const marcasDe = useLotes();
+  if (destino.planilla && destino.centro === centro && destino.sede === sede) {
+    return (
+      <>
+        <nav className={estilos.volver} aria-label="Volver desde la planilla">
+          <Link to="/">Volver a Hoy</Link>
+          <Link to="/asistencia" search={{}}>
+            Ver otras clases
+          </Link>
+        </nav>
+        <Planilla
+          key={destino.planilla}
+          fecha={destino.planilla}
+          sede={sede}
+          marcas={marcasDe(destino.planilla)}
+        />
+      </>
+    );
+  }
+  return (
+    <>
+      <ReglasDeLaSede sede={sede} />
+      <Fechas sede={sede} zona={zona} marcasDe={marcasDe} />
+    </>
+  );
+}
+
 function horaLocal(instante: string, zona: string) {
   const hora = new Intl.DateTimeFormat("es-AR", {
     timeZone: zona,
     hour: "2-digit",
     minute: "2-digit",
+    hourCycle: "h23",
   });
   return hora.format(new Date(instante));
 }
 
-function Fechas({ sede, zona }: { sede: string; zona: string }) {
+function Fechas({
+  sede,
+  zona,
+  marcasDe,
+}: {
+  sede: string;
+  zona: string;
+  marcasDe: (fecha: string) => Marcas;
+}) {
   const [desde, cambiarFecha] = useState(() => fechaLocal(zona));
   const [fecha, elegir] = useState<string>();
-  const marcasDe = useLotes();
   const ruta = `/agenda/ocurrencias?sede=${sede}&desde=${desde}`;
   return (
     <>
@@ -67,19 +109,13 @@ function Fechas({ sede, zona }: { sede: string; zona: string }) {
           ruta={ruta}
           esquema={paginaDeOcurrencias}
           mostrar={(datos, alIrA) => (
-            <Resultados
+            <ClasesDeSemana
               datos={datos}
               alIrA={alIrA}
-              fila={(item) => (
-                <FichaDeFecha
-                  key={item.id}
-                  item={item}
-                  zona={zona}
-                  marcas={marcasDe(item.id)}
-                  elegida={fecha === item.id}
-                  alElegir={elegir}
-                />
-              )}
+              zona={zona}
+              marcasDe={marcasDe}
+              elegida={fecha}
+              alElegir={elegir}
             />
           )}
         />
@@ -88,9 +124,44 @@ function Fechas({ sede, zona }: { sede: string; zona: string }) {
   );
 }
 
+function ClasesDeSemana({
+  datos,
+  alIrA,
+  zona,
+  marcasDe,
+  elegida,
+  alElegir,
+}: {
+  datos: PaginaDeOcurrencias;
+  alIrA: (pagina: number) => void;
+  zona: string;
+  marcasDe: (fecha: string) => Marcas;
+  elegida: string | undefined;
+  alElegir: (id: string) => void;
+}) {
+  if (datos.elementos.length === 0 && datos.total === 0) return <p>No hay clases en esa semana.</p>;
+  return (
+    <>
+      <ul className={estilos.lista} aria-label="Clases de la semana">
+        {datos.elementos.map((item) => (
+          <FichaDeFecha
+            key={item.id}
+            item={item}
+            zona={zona}
+            marcas={marcasDe(item.id)}
+            elegida={elegida === item.id}
+            alElegir={alElegir}
+          />
+        ))}
+      </ul>
+      <Paginacion pagina={datos} alIrA={alIrA} />
+    </>
+  );
+}
+
 type Ocurrencia = PaginaDeOcurrencias["elementos"][number];
 
-/** Una fecha: el nombre, el día y la hora, «Ver planilla» y, al tocarlo, su planilla debajo. */
+/** Una fila por clase, con la planilla debajo cuando está abierta. */
 function FichaDeFecha({
   item,
   zona,
@@ -106,12 +177,14 @@ function FichaDeFecha({
 }) {
   return (
     <li className={estilos.fecha}>
-      <strong className={estilos.nombre}>{item.nombre}</strong>
-      <p className={estilos.detalle}>
-        {fechaLegible(item.fecha)} · {horaLocal(item.empiezaEn, zona)}
-        {item.cancelada && " · Cancelada"}
-      </p>
-      {!elegida && <SinGuardar marcas={marcas} />}
+      <div>
+        <strong className={estilos.nombre}>{item.nombre}</strong>
+        <p className={estilos.detalle}>
+          {fechaLegible(item.fecha)} · {horaLocal(item.empiezaEn, zona)}
+          {item.cancelada && " · Cancelada"}
+        </p>
+        {!elegida && <SinGuardar marcas={marcas} />}
+      </div>
       <button
         type="button"
         className={estilos.ver}
@@ -129,7 +202,7 @@ function FichaDeFecha({
   );
 }
 
-/** En una tarjeta cerrada: que lo marcado y sin guardar no se olvide. */
+/** Una clase cerrada sigue mostrando si quedó algo sin guardar. */
 function SinGuardar({ marcas: { pendientes, guardando } }: { marcas: Marcas }) {
   if (guardando || pendientes.size === 0) return null;
   const cuantas = pendientes.size === 1 ? "1 marca" : `${String(pendientes.size)} marcas`;

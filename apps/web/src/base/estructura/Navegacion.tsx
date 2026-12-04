@@ -14,7 +14,7 @@ export function Navegacion() {
   return (
     <nav className={estilos.navegacion} aria-label="Secciones">
       <Link to="/" activeOptions={{ exact: true }} {...enlace}>
-        Inicio
+        Hoy
       </Link>
       {veAlumnos && (
         <Link to="/alumnos" {...enlace}>

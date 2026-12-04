@@ -7,6 +7,7 @@ import {
   abrirAsistencia,
   alumnos,
   fila,
+  marcaElegida,
   opcion,
   pastilla,
   PLANILLA,
@@ -184,7 +185,7 @@ it("un 503 de fondo con A estable conserva marcas, error y formulario", async ()
   volverALaPestana();
   await asentar();
   expect(screen.getByText(motivo)).toBeDefined();
-  expect(opcion(await fila("Alumno 1"), "Presente").checked).toBe(true);
+  expect(marcaElegida(await fila("Alumno 1"))).toBe("Presente");
   expect(guardar().disabled).toBe(false);
   expect(origenDe(envios()[0]?.init)).toBe(CENTRO);
   expect(lecturas().every((p) => origenDe(p.init) === CENTRO)).toBe(true);

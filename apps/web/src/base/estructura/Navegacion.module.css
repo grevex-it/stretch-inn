@@ -1,8 +1,8 @@
 .navegacion {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
-  padding: 8px 20px;
+  gap: var(--si-espacio-2);
+  padding: var(--si-espacio-2) var(--si-espacio-5);
   background: var(--si-crema-200);
   border-bottom: 1px solid var(--si-borde);
 }
@@ -12,7 +12,7 @@
   display: inline-flex;
   align-items: center;
   min-height: var(--si-alto-control-min);
-  padding: 0 16px;
+  padding: 0 var(--si-espacio-4);
   font-weight: var(--si-peso-medio);
   color: var(--si-texto-suave);
   text-decoration: none;
@@ -27,4 +27,22 @@
 .enlace:focus-visible {
   outline: 2px solid var(--si-foco);
   outline-offset: 2px;
+}
+
+@media (max-width: 600px) {
+  .navegacion {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: thin;
+    padding-inline: var(--si-espacio-3);
+  }
+
+  .enlace[aria-current="page"] {
+    order: -1;
+  }
+
+  .enlace {
+    flex-shrink: 0;
+    white-space: nowrap;
+  }
 }

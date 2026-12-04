@@ -88,6 +88,7 @@ describe("contraste (WCAG AA)", () => {
     ["si-ok-texto", "si-ok-fondo"],
     ["si-neutro-texto", "si-neutro-fondo"],
     ["si-alerta-texto", "si-alerta-fondo"],
+    ["si-ausencia-texto", "si-ausencia-fondo"],
     ["si-error-texto", "si-superficie"],
   ];
 

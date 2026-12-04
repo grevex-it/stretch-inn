@@ -10,6 +10,7 @@ import {
   alumnos,
   demorarElGuardado,
   fila,
+  marcaElegida,
   opcion,
   pastilla,
   planilla,
@@ -44,11 +45,11 @@ async function marcarPresente(usuario: UserEvent) {
   await usuario.click(opcion(await fila("Alumno 1"), "Presente"));
 }
 
-async function sigueMarcadoSinGuardar() {
+async function sigueMarcadoSinGuardar(estadoPrincipal = "Presente") {
   const li = await fila("Alumno 1");
-  expect(opcion(li, "Presente").checked).toBe(true);
+  expect(marcaElegida(li)).toBe("Presente");
   expect(within(li).getByText("Sin guardar")).toBeDefined();
-  expect(pastilla(li).textContent).toBe("Sin marcar");
+  expect(pastilla(li).textContent).toBe(estadoPrincipal);
 }
 
 it("una marca sin guardar se ve como tal y se puede quitar", async () => {
@@ -59,8 +60,7 @@ it("una marca sin guardar se ve como tal y se puede quitar", async () => {
   const li = await fila("Alumno 1");
   await usuario.click(within(li).getByRole("button", { name: "Quitar marca" }));
 
-  expect(opcion(li, "Presente").checked).toBe(false);
-  expect(opcion(li, "Ausente").checked).toBe(false);
+  expect(marcaElegida(li)).toBe("Sin marcar");
   expect(within(li).queryByText("Sin guardar")).toBeNull();
   expect(guardar().disabled).toBe(true);
 });
@@ -72,7 +72,7 @@ it("si falla el guardado, lo elegido queda señalado como sin guardar", async ()
   await usuario.click(guardar());
 
   await screen.findByText(MOTIVO);
-  await sigueMarcadoSinGuardar();
+  await sigueMarcadoSinGuardar("Sin marcar");
 });
 
 it("no se pierde al ver otra fecha y volver, y la tarjeta avisa que falta guardar", async () => {
@@ -151,7 +151,7 @@ it("si falla estando en otra fecha, al volver se ven el motivo y lo elegido", as
   await usuario.click(verPlanilla("Stretching"));
 
   expect(await screen.findByText(MOTIVO)).toBeDefined();
-  await sigueMarcadoSinGuardar();
+  await sigueMarcadoSinGuardar("Sin marcar");
 });
 
 it("si guarda estando en otra fecha, no queda nada pendiente", async () => {
@@ -188,7 +188,7 @@ async function nadaMarcado() {
   for (const numero of [1, 2, 3]) {
     const li = await fila(`Alumno ${String(numero)}`);
     expect(pastilla(li).textContent).toBe("Sin marcar");
-    expect(opcion(li, "Presente").checked).toBe(false);
+    expect(marcaElegida(li)).toBe("Sin marcar");
   }
   expect(screen.queryByText(/sin guardar/i)).toBeNull();
   expect(guardar().disabled).toBe(true);

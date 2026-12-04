@@ -49,10 +49,10 @@ async function pedirPagina(
 }
 
 /** Una página de la planilla. Al paginar se sigue viendo la anterior hasta que llega la nueva. */
-export function usePlanilla(fecha: string, clave: QueryKey) {
+export function usePlanilla(fecha: string, clave: QueryKey, sede?: string) {
   const [pagina, alIrA] = useState(1);
   const cliente = useQueryClient();
-  const { data, error, isPending } = useConsultaDelOrigen({
+  const { data, error, isPending, isPlaceholderData } = useConsultaDelOrigen({
     queryKey: [...clave, pagina],
     queryFn: (origen, { signal }) => pedirPagina(fecha, pagina, origen, signal),
     placeholderData: (anterior) => anterior,
@@ -62,10 +62,14 @@ export function usePlanilla(fecha: string, clave: QueryKey) {
   useEffect(() => {
     if (negada) cliente.removeQueries({ queryKey: PLANILLAS, type: "inactive" });
   }, [cliente, negada]);
+  const planilla = data && !("negada" in data) ? data : undefined;
+  const otraSede = planilla !== undefined && sede !== undefined && planilla.fecha.sedeId !== sede;
   return {
-    planilla: data && !("negada" in data) ? data : undefined,
+    planilla: otraSede ? undefined : planilla,
+    otraSede,
     error: negada ?? error,
     cargando: isPending,
+    cambiandoDePagina: isPlaceholderData,
     alIrA,
   };
 }

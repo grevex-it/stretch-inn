@@ -127,14 +127,20 @@ export async function fila(alumno: string) {
 }
 
 export function opcion(li: HTMLElement, nombre: "Presente" | "Ausente") {
-  return within(li).getByRole<HTMLInputElement>("radio", { name: nombre });
+  return within(li).getByRole<HTMLButtonElement>("button", {
+    name: new RegExp(`^Marcar ${nombre.toLowerCase()} a `),
+  });
 }
 
-/** El estado guardado que muestra la fila, en su pastilla. */
+/** El estado principal de la fila. Si falló el guardado, vuelve a mostrar el de la API. */
 export function pastilla(li: HTMLElement) {
   const encontrada = li.querySelector<HTMLElement>(".estado");
   if (!encontrada) throw new Error("La fila no muestra su estado.");
   return encontrada;
+}
+
+export function marcaElegida(li: HTMLElement) {
+  return [...li.querySelectorAll(".estado")].at(-1)?.textContent;
 }
 
 /** Desde acá, el PUT queda esperando hasta que el test decide qué responde. */

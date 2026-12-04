@@ -1,13 +1,11 @@
-// Un alumno de la planilla: el dato arriba, su marca y, debajo, sus acciones en una fila.
+// Un alumno, su estado y la acción para cambiarlo.
 import type { PlanillaDeAsistencia } from "@app/contratos";
-import { Boton } from "../../base/controles/Boton.tsx";
+import { useRef } from "react";
 import { AnularRecuperacion, AvisoDeAusencia } from "./AccionesDeFecha.tsx";
 import type { Estado, Marcas } from "./lotes.ts";
 import estilos from "./Asistencia.module.css";
 
 type Renglon = PlanillaDeAsistencia["alumnos"]["elementos"][number];
-
-/** Cada estado con la palabra que lo nombra. */
 const PALABRAS = { presente: "Presente", ausente: "Ausente", "sin-marcar": "Sin marcar" } as const;
 
 export function AlumnoDePlanilla({
@@ -19,20 +17,24 @@ export function AlumnoDePlanilla({
   item: Renglon;
   fecha: string;
   cancelada: boolean;
-  /** null si no puede tomar asistencia de esta fecha. */
   marcas: Marcas | null;
 }) {
-  const estado = item.estado ?? "sin-marcar";
+  const nombre = `${item.nombre} ${item.apellido}`;
+  const borrador = marcas?.pendientes.get(item.alumnoId);
+  const elegido = borrador ?? item.estado;
+  const pendiente = borrador !== undefined && borrador !== item.estado;
   return (
     <li className={estilos.alumno}>
-      <p className={estilos.detalle}>
-        <strong className={estilos.nombre}>
-          {item.nombre} {item.apellido}
-        </strong>{" "}
-        · <span className={`${estilos.estado} ${estilos[estado]}`}>{PALABRAS[estado]}</span>
-        {item.avisoId && " · Avisó ausencia"}
-      </p>
-      {marcas && <Marca item={item} fecha={fecha} marcas={marcas} />}
+      <DatosDeAlumno item={item} marcas={marcas} />
+      {marcas && (
+        <Marca
+          item={item}
+          marcas={marcas}
+          nombre={nombre}
+          elegido={elegido}
+          pendiente={pendiente}
+        />
+      )}
       <div className={estilos.acciones}>
         {item.recuperacionId && (
           <AnularRecuperacion
@@ -50,51 +52,104 @@ export function AlumnoDePlanilla({
   );
 }
 
-const OPCIONES: Estado[] = ["presente", "ausente"];
-
-/**
- * Presente o Ausente. Sin elegir ninguno, el alumno queda sin marcar. Lo elegido que difiere de lo
- * guardado se señala y se puede quitar.
- */
-function Marca({ item, fecha, marcas }: { item: Renglon; fecha: string; marcas: Marcas }) {
-  const borrador = marcas.pendientes.get(item.alumnoId);
-  const elegido = borrador ?? item.estado;
-  const noEntra = marcas.lleno && borrador === undefined;
+function DatosDeAlumno({ item, marcas }: { item: Renglon; marcas: Marcas | null }) {
+  const borrador = marcas?.pendientes.get(item.alumnoId);
+  const pendiente = borrador !== undefined && borrador !== item.estado;
   return (
-    <>
-      <div
-        className={estilos.marca}
-        role="radiogroup"
-        aria-label={`Asistencia de ${item.nombre} ${item.apellido}`}
-      >
-        {OPCIONES.map((valor) => (
-          <label key={valor} className={estilos.opcion}>
-            <input
-              type="radio"
-              name={`marca-${fecha}-${item.alumnoId}`}
-              checked={elegido === valor}
-              disabled={marcas.guardando || noEntra}
-              onChange={() => {
-                marcas.marcar(item.alumnoId, valor, item.estado);
-              }}
-            />
-            {PALABRAS[valor]}
-          </label>
-        ))}
-      </div>
-      {borrador !== undefined && borrador !== item.estado && (
-        <div className={estilos.borrador}>
-          <span>Sin guardar</span>
-          <Boton
-            variante="secundario"
-            alHacerClic={() => {
-              marcas.quitar(item.alumnoId);
-            }}
-          >
-            Quitar marca
-          </Boton>
-        </div>
+    <div>
+      <strong className={estilos.nombre}>
+        {item.nombre} {item.apellido}
+      </strong>
+      <EstadosDeAlumno
+        item={item}
+        borrador={pendiente ? borrador : undefined}
+        fallo={marcas?.error != null}
+      />
+      {pendiente && marcas && (
+        <button
+          type="button"
+          className={estilos.deshacerFila}
+          disabled={marcas.guardando}
+          onClick={() => {
+            marcas.quitar(item.alumnoId);
+          }}
+        >
+          Quitar marca
+        </button>
       )}
-    </>
+    </div>
+  );
+}
+
+function EstadosDeAlumno({
+  item,
+  borrador,
+  fallo,
+}: {
+  item: Renglon;
+  borrador: Estado | undefined;
+  fallo: boolean;
+}) {
+  return (
+    <p className={estilos.estados}>
+      <EstadoDeFila estado={fallo ? item.estado : (borrador ?? item.estado)} />
+      {fallo && borrador && (
+        <span>
+          Borrador: <EstadoDeFila estado={borrador} />
+        </span>
+      )}
+      {borrador && <span>Sin guardar</span>}
+      {item.avisoId && <span>Avisó ausencia</span>}
+    </p>
+  );
+}
+
+function EstadoDeFila({ estado }: { estado: Estado | null }) {
+  const clase = estado ?? "sin-marcar";
+  return <span className={`${estilos.estado} ${estilos[clase]}`}>{PALABRAS[clase]}</span>;
+}
+
+interface PropsDeMarca {
+  item: Renglon;
+  marcas: Marcas;
+  nombre: string;
+  elegido: Estado | null;
+  pendiente: boolean;
+}
+
+function Marca({ item, marcas, nombre, elegido, pendiente }: PropsDeMarca) {
+  const botonDeFila = useRef<HTMLButtonElement>(null);
+  const siguiente = elegido === "ausente" ? "presente" : "ausente";
+  const deshabilitado = marcas.guardando || (marcas.lleno && !pendiente);
+  const accion = `Marcar ${siguiente}`;
+  return (
+    <div className={estilos.marca}>
+      <button
+        type="button"
+        ref={botonDeFila}
+        className={estilos.ver}
+        aria-label={`${accion} a ${nombre}`}
+        disabled={deshabilitado}
+        onClick={() => {
+          marcas.marcar(item.alumnoId, siguiente, item.estado);
+        }}
+      >
+        {accion}
+      </button>
+      {elegido === null && (
+        <button
+          type="button"
+          className={estilos.accionSuave}
+          aria-label={`Marcar presente a ${nombre}`}
+          disabled={deshabilitado}
+          onClick={() => {
+            marcas.marcar(item.alumnoId, "presente", item.estado);
+            botonDeFila.current?.focus();
+          }}
+        >
+          Marcar presente
+        </button>
+      )}
+    </div>
   );
 }
