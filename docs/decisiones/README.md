@@ -28,5 +28,6 @@ Una decisión por archivo, con su contexto y su porqué. Una decisión aceptada 
 | [0022](0022-viaje-gastos-y-pago-a-profes.md)       | Viaje, gastos y pago a los profes                           |
 | [0024](0024-tarifas-y-liquidacion-de-profes.md)    | Tarifas y liquidación de los profes (reemplazada por 0025)  |
 | [0025](0025-pago-a-profes-fuera-del-sistema.md)    | El pago a los profes no lo calcula el sistema               |
+| [0026](0026-actor-de-sistema.md)                   | Actor de sistema para las tareas del worker                 |
 
 Temas abiertos: [`../pendientes.md`](../pendientes.md).

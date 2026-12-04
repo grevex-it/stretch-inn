@@ -88,6 +88,11 @@ las suyas con datos de dos centros y sedes distintas (ver `modulos/centros/test/
 
 - La app se conecta con `app_usuario`: sin superusuario y sin `BYPASSRLS`. Puede leer y
   escribir datos, no cambiar el esquema. Su clave la pone `pnpm db:migrar` desde `DATABASE_URL`.
+- `app_sistema` (sin login): el rol que toma `enContexto` con `set local role` cuando el actor
+  es una tarea del sistema (0026). Mismo acceso que `app_usuario` a `public` y a la cola, sin
+  uso del esquema `plataforma` ni de las funciones `security definer`. Una función que tenga que
+  usar el sistema se le otorga a propósito; `paquetes/plataforma/test/contexto-de-sistema.test.ts`
+  falla si alguna queda a su alcance sin cambiar ese test.
 - Las migraciones corren con el dueño del esquema (`DATABASE_URL_MIGRACIONES`). La app
   nunca usa esa conexión.
 - `logs_lector` (para `pnpm logs`, ver 0016): solo lectura y solo sobre el esquema `logs`.

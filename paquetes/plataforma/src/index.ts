@@ -4,6 +4,7 @@ export {
   comprobarBase,
   crearBase,
   enContexto,
+  enContextoDeSistema,
   verificarRolSeguro,
   type Base,
   type OpcionesBase,

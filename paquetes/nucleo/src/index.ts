@@ -5,6 +5,8 @@ export {
   puede,
   sedesVisibles,
   type Actor,
+  type ActorCualquiera,
+  type ActorSistema,
   type CentroId,
   type ContextoCentro,
   type Id,
@@ -14,3 +16,15 @@ export {
   type UsuarioId,
 } from "./contexto.ts";
 export { falla, ok, type Falla, type Resultado } from "./resultado.ts";
+export {
+  autoria,
+  autorParaElCentro,
+  contextoDeSistema,
+  crearRegistroDeTareas,
+  declararTareaDeSistema,
+  type Autoria,
+  type AutorParaElCentro,
+  type ContextoDeSistema,
+  type RegistroDeTareas,
+  type TareaDeSistema,
+} from "./sistema.ts";
