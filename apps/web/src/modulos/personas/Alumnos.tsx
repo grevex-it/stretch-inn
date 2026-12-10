@@ -34,12 +34,11 @@ function Ficha({ editando, ...props }: PropsDeFicha & { editando: NonNullable<Ed
 
 /** El buscador y la tabla. Cambiar la búsqueda o las bajas vuelve a la página 1. */
 interface PropsDeLista {
-  edita: boolean;
   daDeBaja: boolean;
   alAbrir: (alumno: Alumno) => void;
 }
 
-function Lista({ edita, daDeBaja, alAbrir }: PropsDeLista) {
+function Lista({ daDeBaja, alAbrir }: PropsDeLista) {
   const [filtro, setFiltro] = useState<Filtro>({ pagina: 1, buscar: "", conBajas: false });
   const filtrar = (cambio: Partial<Filtro>) => {
     setFiltro((actual) => ({ ...actual, pagina: 1, ...cambio }));
@@ -61,7 +60,6 @@ function Lista({ edita, daDeBaja, alAbrir }: PropsDeLista) {
         <TablaDeAlumnos
           pagina={alumnos.data}
           buscar={filtro.buscar}
-          edita={edita}
           daDeBaja={daDeBaja}
           alAbrir={alAbrir}
           alIrA={(pagina) => {
@@ -115,7 +113,7 @@ export function Alumnos() {
           }}
         />
       )}
-      <Lista edita={edita} daDeBaja={daDeBaja} alAbrir={abrir} />
+      <Lista daDeBaja={daDeBaja} alAbrir={abrir} />
     </section>
   );
 }

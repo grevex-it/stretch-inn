@@ -2,7 +2,7 @@
 // nombre y apellido; sin celular el alumno queda pendiente de completar (0022). La edición manda la versión que se vio (0013): si alguien la
 // cambió en el medio, la API avisa y no se pisa nada. Sin personas.editar se abre en solo lectura.
 import type { Alumno, FichaDeAlumno as Ficha } from "@app/contratos";
-import { useId, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { Aviso, mensajeDe } from "../../base/controles/Aviso.tsx";
 import { Boton } from "../../base/controles/Boton.tsx";
 import { Formulario } from "../../base/controles/Formulario.tsx";
@@ -12,6 +12,7 @@ import { useCrearAlumno, useEditarAlumno } from "./consultas.ts";
 import { DatosDelAlumno, type CampoDe } from "./DatosDelAlumno.tsx";
 import estilos from "./FichaDeAlumno.module.css";
 import { fichaDe, formularioDe } from "./formulario.ts";
+import { edadDe, fechaDe, iniciales, ResumenDeAlumno } from "./ResumenDeAlumno.tsx";
 import { SaludDelAlumno } from "./SaludDelAlumno.tsx";
 
 interface Props {
@@ -51,48 +52,26 @@ function useGuardar(alumno: Alumno | undefined) {
   };
 }
 
-function tituloDe(alumno: Alumno | undefined, soloLectura: boolean): string {
+function tituloDe(alumno: Alumno | undefined): string {
   if (alumno === undefined) return "Sumar alumno";
   const nombre = `${alumno.nombre} ${alumno.apellido}`;
-  return soloLectura ? `Ficha de ${nombre}` : `Editar a ${nombre}`;
+  return `Editar a ${nombre}`;
 }
 
-/** Salud y cuotas: solo de un alumno que ya existe. */
-function DelAlumno({ alumno }: { alumno: Alumno | undefined }) {
-  if (alumno === undefined) return null;
-  return (
-    <>
-      <SaludDelAlumno alumnoId={alumno.id} />
-      <CuotasDelAlumno alumnoId={alumno.id} accion={(cuota) => <AnularPago id={cuota.pagoId} />} />
-    </>
-  );
-}
-
-function Acciones({
-  soloLectura,
-  enviando,
-  alCancelar,
-}: {
-  soloLectura: boolean;
-  enviando: boolean;
-  alCancelar: () => void;
-}) {
+function Acciones({ enviando, alCancelar }: { enviando: boolean; alCancelar: () => void }) {
   return (
     <div className={estilos.acciones}>
-      {!soloLectura && (
-        <Boton tipo="submit" deshabilitado={enviando}>
-          Guardar
-        </Boton>
-      )}
+      <Boton tipo="submit" deshabilitado={enviando}>
+        Guardar
+      </Boton>
       <Boton variante="secundario" alHacerClic={alCancelar}>
-        {soloLectura ? "Cerrar" : "Cancelar"}
+        Cancelar
       </Boton>
     </div>
   );
 }
 
-export function FichaDeAlumno({ alumno, soloLectura = false, alGuardar, alCancelar }: Props) {
-  const titulo = useId();
+function FormularioDeFicha({ alumno, alGuardar, alCancelar }: Omit<Props, "soloLectura">) {
   const [formulario, setFormulario] = useState(() => formularioDe(alumno));
   const [invalido, setInvalido] = useState<string>();
   const { enviando, error, guardar } = useGuardar(alumno);
@@ -103,7 +82,6 @@ export function FichaDeAlumno({ alumno, soloLectura = false, alGuardar, alCancel
     },
   });
   const enviar = () => {
-    if (soloLectura) return;
     const armada = fichaDe(formulario);
     setInvalido("error" in armada ? armada.error : undefined);
     if ("error" in armada) return;
@@ -112,17 +90,155 @@ export function FichaDeAlumno({ alumno, soloLectura = false, alGuardar, alCancel
     });
   };
   const mensaje = invalido ?? error;
+
   return (
-    <section className={estilos.ficha} aria-labelledby={titulo}>
-      <h2 id={titulo} className={estilos.titulo}>
-        {tituloDe(alumno, soloLectura)}
-      </h2>
-      <Formulario alEnviar={enviar}>
-        <DatosDelAlumno campo={campo} alumno={alumno} soloLectura={soloLectura} />
-        {mensaje !== undefined && <Aviso tono="error">{mensaje}</Aviso>}
-        <Acciones soloLectura={soloLectura} enviando={enviando} alCancelar={alCancelar} />
-      </Formulario>
-      <DelAlumno alumno={alumno} />
-    </section>
+    <Formulario alEnviar={enviar}>
+      <DatosDelAlumno campo={campo} alumno={alumno} soloLectura={false} />
+      {mensaje !== undefined && <Aviso tono="error">{mensaje}</Aviso>}
+      <Acciones enviando={enviando} alCancelar={alCancelar} />
+    </Formulario>
+  );
+}
+
+function Identidad({ alumno, titulo }: { alumno: Alumno; titulo: string }) {
+  const nacimiento = fechaDe(alumno.fechaNacimiento);
+  const edad = edadDe(alumno.fechaNacimiento);
+  return (
+    <>
+      <span className={estilos.avatar} aria-hidden="true">
+        {iniciales(alumno.nombre, alumno.apellido)}
+      </span>
+      <div className={estilos.identidad}>
+        <div className={estilos.nombre}>
+          <h2
+            id={titulo}
+            className={estilos.titulo}
+            aria-label={`Ficha de ${alumno.nombre} ${alumno.apellido}`}
+          >
+            {alumno.apellido}, {alumno.nombre}
+          </h2>
+          <span className={alumno.activo ? estilos.activo : estilos.baja}>
+            {alumno.activo ? "Activo" : "De baja"}
+          </span>
+        </div>
+        <p className={estilos.subtitulo}>
+          {[`DNI ${alumno.documento ?? "sin cargar"}`, edad, nacimiento && `Nac. ${nacimiento}`]
+            .filter(Boolean)
+            .join(" · ")}
+        </p>
+      </div>
+    </>
+  );
+}
+
+function EditarFicha({ alEditar }: { alEditar: () => void }) {
+  return (
+    <Boton variante="secundario" alHacerClic={alEditar}>
+      <svg
+        aria-hidden="true"
+        width="17"
+        height="17"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.8"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      >
+        <path d="m4 16-1 5 5-1L20 8l-4-4L4 16Zm10-10 4 4" />
+      </svg>
+      Editar
+    </Boton>
+  );
+}
+
+function Extras({
+  alumno,
+  resumen,
+  soloLectura,
+}: {
+  alumno: Alumno;
+  resumen: boolean;
+  soloLectura: boolean;
+}) {
+  return (
+    <>
+      <SaludDelAlumno alumnoId={alumno.id} resumen={resumen} edicionIndependiente={soloLectura} />
+      {resumen && <ResumenDeAlumno alumno={alumno} />}
+      {resumen && alumno.notas && (
+        <section className={estilos.tarjeta}>
+          <h3>Notas</h3>
+          <p>{alumno.notas}</p>
+        </section>
+      )}
+      <CuotasDelAlumno alumnoId={alumno.id} accion={(cuota) => <AnularPago id={cuota.pagoId} />} />
+    </>
+  );
+}
+
+function useDialogo() {
+  const ref = useRef<HTMLDialogElement>(null);
+  useEffect(() => {
+    const elemento = ref.current;
+    if (elemento === null) return;
+    if (typeof elemento.showModal !== "function") {
+      elemento.setAttribute("open", "");
+      return;
+    }
+    elemento.showModal();
+    return () => {
+      elemento.close();
+    };
+  }, []);
+  return ref;
+}
+
+export function FichaDeAlumno({ alumno, soloLectura = false, alGuardar, alCancelar }: Props) {
+  const titulo = useId();
+  const dialogo = useDialogo();
+  const [editando, setEditando] = useState(alumno === undefined);
+  const resumen = alumno !== undefined && !editando;
+  const cancelarEdicion = () => {
+    if (alumno === undefined) alCancelar();
+    else setEditando(false);
+  };
+  return (
+    <dialog
+      ref={dialogo}
+      className={estilos.ficha}
+      aria-labelledby={titulo}
+      onCancel={(evento) => {
+        evento.preventDefault();
+        alCancelar();
+      }}
+    >
+      <header className={estilos.encabezado}>
+        {resumen ? (
+          <Identidad alumno={alumno} titulo={titulo} />
+        ) : (
+          <h2 id={titulo} className={estilos.titulo}>
+            {tituloDe(alumno)}
+          </h2>
+        )}
+        {resumen && !soloLectura && (
+          <EditarFicha
+            alEditar={() => {
+              setEditando(true);
+            }}
+          />
+        )}
+        <button type="button" className={estilos.cerrar} aria-label="Cerrar" onClick={alCancelar}>
+          <span aria-hidden="true">×</span>
+        </button>
+      </header>
+      <div className={estilos.contenido}>
+        {!resumen && (
+          <FormularioDeFicha alumno={alumno} alGuardar={alGuardar} alCancelar={cancelarEdicion} />
+        )}
+        {alumno !== undefined && (
+          <Extras alumno={alumno} resumen={resumen} soloLectura={soloLectura} />
+        )}
+      </div>
+    </dialog>
   );
 }

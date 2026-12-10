@@ -59,7 +59,7 @@ describe("sumar alumno con la ficha completa", () => {
     const usuario = montarPanel();
     await abrirAlumnos(usuario);
     await usuario.click(await screen.findByRole("button", { name: "Sumar alumno" }));
-    expect(screen.queryByRole("heading", { name: "Salud" })).toBeNull();
+    expect(screen.queryByRole("heading", { name: "Observaciones y patologías" })).toBeNull();
 
     await usuario.type(screen.getByLabelText("Nombre"), "Caro");
     await usuario.type(screen.getByLabelText("Apellido"), "Gómez");
@@ -71,7 +71,7 @@ describe("sumar alumno con la ficha completa", () => {
     await usuario.type(screen.getByLabelText("Teléfono de emergencia"), "11 4444-5555");
     await usuario.click(screen.getByRole("button", { name: "Guardar" }));
 
-    expect(await screen.findByRole("heading", { name: "Editar a Caro Gómez" })).toBeDefined();
+    expect(await screen.findByRole("heading", { name: "Ficha de Caro Gómez" })).toBeDefined();
     expect(screen.getByRole("status").textContent).toBe("Guardamos a Caro Gómez.");
     expect(servidor.pedidos.find((p) => p.clave === "POST /api/alumnos")?.cuerpo).toEqual({
       nombre: "Caro",
@@ -87,7 +87,9 @@ describe("sumar alumno con la ficha completa", () => {
       notas: "",
       email: "",
     });
-    expect(await screen.findByRole("heading", { name: "Salud" })).toBeDefined();
+    expect(
+      await screen.findByRole("heading", { name: "Observaciones y patologías" }),
+    ).toBeDefined();
   });
 
   it("sin número de socio no lo manda (lo pone la API) y sin profe manda null", async () => {
@@ -117,7 +119,7 @@ describe("sumar alumno con la ficha completa", () => {
     const usuario = montarPanel();
     await abrirAlumnos(usuario);
     await usuario.click(await screen.findByRole("button", { name: "Sumar alumno" }));
-    const ficha = screen.getByRole("region", { name: "Sumar alumno" });
+    const ficha = screen.getByRole("dialog", { name: "Sumar alumno" });
     const email = within(ficha).getByLabelText("Email");
     expect(within(ficha).getAllByRole("textbox").at(-1)).toBe(email);
     expect((email as HTMLInputElement).required).toBe(false);
@@ -146,10 +148,11 @@ describe("el celular es opcional (0022)", () => {
       });
     });
 
-    await screen.findByRole("heading", { name: "Editar a Caro Gómez" });
-    await usuario.click(screen.getByRole("button", { name: "Cancelar" }));
+    await screen.findByRole("heading", { name: "Ficha de Caro Gómez" });
+    await usuario.click(screen.getByRole("button", { name: "Cerrar" }));
     const ana = await screen.findByRole("row", { name: /Pérez, Ana/ });
-    await usuario.click(within(ana).getByRole("button", { name: "Editar" }));
+    await usuario.click(within(ana).getByRole("button", { name: "Ver" }));
+    await usuario.click(screen.getByRole("button", { name: "Editar" }));
     expect(screen.getByLabelText<HTMLInputElement>("Teléfono").required).toBe(false);
   });
 });
@@ -162,7 +165,8 @@ describe("editar la ficha completa", () => {
     const usuario = montarPanel();
     await abrirAlumnos(usuario);
     const ana = await screen.findByRole("row", { name: /Pérez, Ana/ });
-    await usuario.click(within(ana).getByRole("button", { name: "Editar" }));
+    await usuario.click(within(ana).getByRole("button", { name: "Ver" }));
+    await usuario.click(screen.getByRole("button", { name: "Editar" }));
 
     expect(valor("Número de socio")).toBe("283");
     expect(valor("Fecha de inicio")).toBe("2024-03-01");
@@ -189,7 +193,8 @@ describe("editar la ficha completa", () => {
     const usuario = montarPanel();
     await abrirAlumnos(usuario);
     const ana = await screen.findByRole("row", { name: /Pérez, Ana/ });
-    await usuario.click(within(ana).getByRole("button", { name: "Editar" }));
+    await usuario.click(within(ana).getByRole("button", { name: "Ver" }));
+    await usuario.click(screen.getByRole("button", { name: "Editar" }));
     await screen.findByRole("option", { name: "Lore" });
     expect(valor("Profe")).toBe(otro);
     expect(screen.getByRole("option", { name: "Juli" })).toBeDefined();
@@ -204,14 +209,12 @@ describe("solo lectura", () => {
     const ana = await screen.findByRole("row", { name: /Pérez, Ana/ });
     await usuario.click(within(ana).getByRole("button", { name: "Ver" }));
 
-    expect(valor("Número de socio")).toBe("283");
-    expect(valor("Fecha de inicio")).toBe("2024-03-01");
-    expect(valor("Contacto de emergencia")).toBe("Marta (madre)");
-    expect(valor("Teléfono de emergencia")).toBe("11 4444-5555");
-    const profe = screen.getByLabelText<HTMLSelectElement>("Profe");
-    expect(profe.selectedOptions[0]?.textContent).toBe("Lore");
-    expect(profe.matches(":disabled")).toBe(true);
-    expect(screen.getByLabelText("Email").matches(":disabled")).toBe(true);
+    expect(screen.getByText("283")).toBeDefined();
+    expect(screen.getByText("01/03/2024")).toBeDefined();
+    expect(screen.getByText("Marta (madre)")).toBeDefined();
+    expect(screen.getByRole("link", { name: "11 4444-5555" })).toBeDefined();
+    expect(screen.getByText("Lore")).toBeDefined();
+    expect(screen.queryByRole("button", { name: "Editar" })).toBeNull();
     expect(servidor.pedidos.some((p) => p.clave.startsWith("GET /api/alumnos/profes"))).toBe(false);
   });
 });

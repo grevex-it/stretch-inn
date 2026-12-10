@@ -41,7 +41,8 @@ function conFicha(permisos: string[], extra: Parameters<typeof servidorFalso>[0]
 async function abrirFichaDeAna(usuario: UserEvent, boton: "Editar" | "Ver") {
   await abrirAlumnos(usuario);
   const ana = await screen.findByRole("row", { name: /Pérez, Ana/ });
-  await usuario.click(within(ana).getByRole("button", { name: boton }));
+  await usuario.click(within(ana).getByRole("button", { name: "Ver" }));
+  if (boton === "Editar") await usuario.click(screen.getByRole("button", { name: "Editar" }));
 }
 
 const cuotas = () => screen.findByRole("region", { name: "Cuotas" });
@@ -53,11 +54,8 @@ describe("ficha en solo lectura", () => {
     await abrirFichaDeAna(usuario, "Ver");
 
     expect(await screen.findByRole("heading", { name: "Ficha de Ana Pérez" })).toBeDefined();
-    const telefono = screen.getByLabelText<HTMLInputElement>("Teléfono");
-    expect(telefono.value).toBe("11 5555-1234");
-    expect(telefono.matches(":disabled")).toBe(true);
-    await usuario.type(telefono, "9");
-    expect(telefono.value).toBe("11 5555-1234");
+    expect(screen.getByRole("link", { name: "11 5555-1234" })).toBeDefined();
+    expect(screen.queryByRole("button", { name: "Editar" })).toBeNull();
     expect(screen.queryByRole("button", { name: "Guardar" })).toBeNull();
     expect(servidor.pedidos.some((p) => p.clave.startsWith("PUT"))).toBe(false);
 
@@ -65,13 +63,16 @@ describe("ficha en solo lectura", () => {
     expect(screen.queryByRole("heading", { name: "Ficha de Ana Pérez" })).toBeNull();
   });
 
-  it("con personas.editar la fila ofrece «Editar» y no «Ver»", async () => {
+  it("con personas.editar el lápiz aparece dentro de la ficha", async () => {
     conFicha(EDITA);
     const usuario = montarPanel();
     await abrirAlumnos(usuario);
     const ana = await screen.findByRole("row", { name: /Pérez, Ana/ });
-    expect(within(ana).getByRole("button", { name: "Editar" })).toBeDefined();
-    expect(within(ana).queryByRole("button", { name: "Ver" })).toBeNull();
+    expect(within(ana).queryByRole("button", { name: "Editar" })).toBeNull();
+    await usuario.click(within(ana).getByRole("button", { name: "Ver" }));
+    expect(
+      within(screen.getByRole("dialog")).getByRole("button", { name: "Editar" }),
+    ).toBeDefined();
   });
 });
 

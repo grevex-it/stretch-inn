@@ -1,22 +1,214 @@
 .ficha {
+  --ficha-padding: clamp(16px, 4vw, 28px);
+  width: min(760px, calc(100% - 32px));
+  max-width: none;
+  max-height: min(90dvh, 840px);
+  padding: 0;
+  overflow: auto;
+  scrollbar-width: none;
+  overscroll-behavior: contain;
+  background: var(--si-crema-50);
+  color: var(--si-texto);
+  border: 1px solid var(--si-borde);
+  border-radius: var(--si-radio-lg);
+  box-shadow: 0 24px 80px rgb(24 32 21 / 32%);
+}
+
+.ficha::backdrop {
+  background: rgb(35 43 29 / 51%);
+  backdrop-filter: blur(3px);
+}
+
+:global(body):has(.ficha[open]) {
+  overflow: hidden;
+}
+
+.encabezado {
+  display: flex;
+  align-items: center;
+  gap: var(--si-espacio-3);
+  padding: var(--ficha-padding);
+  background: var(--si-superficie);
+  border-bottom: 1px solid var(--si-borde);
+}
+
+.titulo {
+  flex: 1;
+  margin: 0;
+  font-size: clamp(1.25rem, 3vw, 1.65rem);
+  font-weight: 600;
+  line-height: 1.15;
+}
+
+.identidad {
+  flex: 1;
+  min-width: 0;
+}
+.nombre {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 10px;
+}
+.nombre .titulo {
+  flex: 0 1 auto;
+  overflow-wrap: anywhere;
+}
+
+.subtitulo {
+  margin: 5px 0 0;
+  color: var(--si-texto-suave);
+}
+
+.avatar {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  color: var(--si-ok-texto);
+  background: var(--si-ok-fondo);
+  font-size: 1.25rem;
+  font-weight: 600;
+}
+
+.activo,
+.baja {
+  padding: 2px 9px;
+  border-radius: var(--si-radio-pildora);
+  font-size: var(--si-letra-chica);
+  font-weight: 500;
+}
+
+.activo {
+  color: var(--si-ok-texto);
+  background: var(--si-ok-fondo);
+}
+.baja {
+  color: var(--si-neutro-texto);
+  background: var(--si-neutro-fondo);
+}
+.activo::before,
+.baja::before {
+  content: "";
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  margin: 0 6px 2px 0;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.encabezado > button {
+  flex: none;
+}
+.encabezado > button svg {
+  vertical-align: middle;
+  margin-inline-end: 5px;
+}
+
+.cerrar {
+  width: 38px;
+  height: 38px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--si-radio-sm);
+  background: transparent;
+  color: var(--si-texto-suave);
+  cursor: pointer;
+  font:
+    1.7rem/1 system-ui,
+    sans-serif;
+}
+
+.cerrar:hover {
+  color: var(--si-ausencia-texto);
+  background: var(--si-ausencia-fondo);
+}
+
+.contenido {
   display: grid;
   gap: var(--si-espacio-4);
-  max-width: 720px;
-  padding: var(--si-espacio-5);
+  padding: var(--ficha-padding);
+}
+.columnas {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--si-espacio-4);
+}
+.tarjeta {
+  padding: var(--si-espacio-4);
   background: var(--si-superficie);
   border: 1px solid var(--si-borde);
   border-radius: var(--si-radio-md);
 }
-
-.titulo {
+.tarjeta h3 {
+  margin: 0 0 12px;
+  color: var(--si-texto-suave);
+  font-size: var(--si-letra-chica);
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+.tarjeta dl,
+.tarjeta p {
   margin: 0;
-  font-size: var(--si-letra-grande);
-  font-weight: var(--si-peso-medio);
-  color: var(--si-texto);
+  overflow-wrap: anywhere;
+}
+.tarjeta p {
+  white-space: pre-wrap;
+}
+.dato + .dato {
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--si-borde);
+}
+.dato dt {
+  color: var(--si-texto-suave);
+  font-size: var(--si-letra-chica);
+}
+.dato dd {
+  display: grid;
+  gap: 4px;
+  margin: 3px 0 0;
+  overflow-wrap: anywhere;
+}
+.dato dd em {
+  color: var(--si-texto-suave);
+}
+.dato a {
+  width: fit-content;
+  color: var(--si-oliva-800);
+  text-underline-offset: 3px;
+}
+.profe {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.profe .avatar {
+  width: 29px;
+  height: 29px;
+  color: var(--si-texto-sobre-oliva);
+  background: var(--si-oliva-900);
+  font-size: 0.7rem;
 }
 
 .acciones {
   display: flex;
   flex-wrap: wrap;
+  justify-content: flex-end;
   gap: var(--si-espacio-3);
+}
+
+@media (max-width: 560px) {
+  .columnas {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .encabezado {
+    flex-wrap: wrap;
+  }
+  .identidad {
+    flex: 1 1 calc(100% - 70px);
+  }
 }

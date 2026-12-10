@@ -78,7 +78,7 @@ describe("lista", () => {
       within(ana)
         .getAllByRole("button")
         .map((b) => b.textContent),
-    ).toEqual(["Editar", "Dar de baja"]);
+    ).toEqual(["Ver", "Dar de baja"]);
     expect(screen.getByRole("button", { name: "Sumar alumno" })).toBeDefined();
   });
 
@@ -94,7 +94,7 @@ describe("lista", () => {
       within(ana)
         .getAllByRole("button")
         .map((b) => b.textContent),
-    ).toEqual(["Editar"]);
+    ).toEqual(["Ver"]);
   });
 
   it("quien da de baja sin editar tiene «Ver» y «Dar de baja»", async () => {
