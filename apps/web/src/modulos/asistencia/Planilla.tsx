@@ -11,6 +11,7 @@ import { usePlanilla } from "./consultas.ts";
 import { fechaLegible } from "./fecha-legible.ts";
 import { sinMarcar, type Marcas } from "./lotes.ts";
 import estilos from "./Asistencia.module.css";
+import { ResumenDePlanilla } from "./ResumenDePlanilla.tsx";
 
 /** El título está desde el principio y toma el foco: así queda a la vista lo que se pidió. */
 function Titulo({ texto }: { texto: string }) {
@@ -99,6 +100,7 @@ function Contenido({
           cambiandoDePagina={cambiandoDePagina}
         />
       )}
+      {elementos.length > 0 && <ResumenDePlanilla alumnos={elementos} marcas={marcas} />}
       <AlumnosDePlanilla alumnos={elementos} fecha={fecha} cancelada={cancelada} marcas={marcas} />
       <Paginacion pagina={pagina} alIrA={alIrA} />
       {marcas && <Guardado marcas={marcas} />}

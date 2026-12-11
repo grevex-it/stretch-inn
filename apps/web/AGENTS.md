@@ -82,7 +82,8 @@ El panel del centro: React + TypeScript + Vite + TanStack Router y Query (ver
   - `asistencia/`: planilla de una fecha, marcar, avisos y recuperaciones, y las reglas de
     recuperación de la sede (`ReglasDeLaSede.tsx`, con `asistencia.configurar`, 0020). La planilla
     (`Planilla.tsx`) se abre desde Hoy o dentro de su fila en Asistencia, con el foco en su título.
-    «Marcar todos presentes» completa los estados vacíos, por página si hay varias. Las ausencias
+    Arriba de la lista, `ResumenDePlanilla.tsx` cuenta presentes, ausentes y sin marcar de la página,
+    con lo marcado sin guardar. «Marcar todos presentes» completa los estados vacíos, por página si hay varias. Las ausencias
     se pueden marcar por alumno y un solo «Guardar planilla» manda lo que cambió. Lo sin guardar
     se señala, se puede quitar y vive por fecha (`lotes.ts`): no se pierde al ver otra fecha, al
     paginar ni si falla una
