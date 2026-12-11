@@ -1,11 +1,14 @@
-// Barra superior: centro y sede con los que se trabaja, y salir (0017). Con un solo centro o una
-// sola sede no hay nada que elegir: se muestra el nombre.
+// Menú lateral (0028): marca, centro y sede con los que se trabaja, secciones y salir (0017). Con
+// un solo centro o una sola sede no hay nada que elegir: se muestra el nombre. En pantallas
+// angostas queda una barra arriba y el resto se pliega detrás de «Menú».
 import type { EstadoDeSesion } from "@app/contratos";
-import isotipo from "@app/ui/assets/isotipo-crema.png";
 import logo from "@app/ui/assets/logo-crema.png";
+import { useId } from "react";
 import { useTransicion } from "../recarga-sesion.ts";
 import { useElegirCentro, useElegirSede, useSalir } from "../sesion.ts";
 import estilos from "./Barra.module.css";
+import { Icono } from "./Iconos.tsx";
+import { Navegacion } from "./Navegacion.tsx";
 import { Selector } from "./Selector.tsx";
 
 type CentroActivo = NonNullable<EstadoDeSesion["centroActivo"]>;
@@ -13,9 +16,14 @@ type CentroActivo = NonNullable<EstadoDeSesion["centroActivo"]>;
 interface Props {
   centros: EstadoDeSesion["centros"];
   centro: CentroActivo;
+  abierto: boolean;
+  alAlternar: () => void;
+  alElegir: () => void;
 }
 
-function SelectorDeSede({ centros, centro }: Props) {
+type Lugar = Pick<Props, "centros" | "centro">;
+
+function SelectorDeSede({ centros, centro }: Lugar) {
   const elegir = useElegirSede();
   const bloqueado = useTransicion().fase !== "lista";
   const [unica] = centro.sedes;
@@ -40,7 +48,7 @@ function SelectorDeSede({ centros, centro }: Props) {
   );
 }
 
-function SelectorDeCentro({ centros, centro }: Props) {
+function SelectorDeCentro({ centros, centro }: Lugar) {
   const elegir = useElegirCentro();
   const bloqueado = useTransicion().fase !== "lista";
   if (centros.length <= 1) return null;
@@ -57,17 +65,12 @@ function SelectorDeCentro({ centros, centro }: Props) {
   );
 }
 
-export function Barra({ centros, centro }: Props) {
+function Salir({ centro }: Pick<Props, "centro">) {
   const salir = useSalir();
   const bloqueado = useTransicion().fase !== "lista";
   return (
-    <header className={estilos.barra}>
-      <picture>
-        <source media="(max-width: 600px)" srcSet={isotipo} />
-        <img className={estilos.logo} src={logo} alt="Stretch Inn" />
-      </picture>
-      <SelectorDeCentro centros={centros} centro={centro} />
-      <SelectorDeSede centros={centros} centro={centro} />
+    <div className={estilos.pie}>
+      <span className={estilos.centro}>{centro.nombre}</span>
       <button
         type="button"
         className={estilos.salir}
@@ -84,7 +87,7 @@ export function Barra({ centros, centro }: Props) {
           viewBox="0 0 24 24"
           fill="none"
           stroke="currentColor"
-          strokeWidth="1.8"
+          strokeWidth="1.6"
           strokeLinecap="round"
           strokeLinejoin="round"
           aria-hidden="true"
@@ -93,6 +96,35 @@ export function Barra({ centros, centro }: Props) {
           <path className={estilos.flecha} d="m12 8 4 4-4 4m4-4H7" />
         </svg>
       </button>
+    </div>
+  );
+}
+
+export function Barra({ centros, centro, abierto, alAlternar, alElegir }: Props) {
+  const idPanel = useId();
+  return (
+    <header className={estilos.barra}>
+      <div className={estilos.cabecera}>
+        <img className={estilos.logo} src={logo} alt="Stretch Inn" />
+        <button
+          type="button"
+          className={estilos.menu}
+          aria-expanded={abierto}
+          aria-controls={idPanel}
+          onClick={alAlternar}
+        >
+          <Icono nombre={abierto ? "cerrar" : "menu"} />
+          Menú
+        </button>
+      </div>
+      <div id={idPanel} className={estilos.panel} data-abierto={abierto}>
+        <div className={estilos.lugar}>
+          <SelectorDeCentro centros={centros} centro={centro} />
+          <SelectorDeSede centros={centros} centro={centro} />
+        </div>
+        <Navegacion alElegir={alElegir} />
+        <Salir centro={centro} />
+      </div>
     </header>
   );
 }

@@ -1,6 +1,6 @@
 # 0018 — Identidad visual
 
-**Fecha:** 03/11/2026 · **Estado:** aceptada
+**Fecha:** 03/11/2026 · **Estado:** reemplazada por 0028
 
 ## Contexto
 

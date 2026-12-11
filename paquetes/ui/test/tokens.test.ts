@@ -36,6 +36,12 @@ describe("tokens", () => {
   });
 });
 
+describe("identidad (0028)", () => {
+  it("la fuente es Inter, con system-ui de respaldo", () => {
+    expect(tokens["si-fuente"]).toBe('"Inter", system-ui, sans-serif');
+  });
+});
+
 describe("escalas", () => {
   const espacios: [Token, number][] = [
     ["si-espacio-1", 4],
@@ -85,6 +91,9 @@ describe("contraste (WCAG AA)", () => {
     ["si-texto-sobre-oliva", "si-oliva-900"],
     ["si-texto-sobre-oliva", "si-oliva-600"],
     ["si-texto-sobre-oliva", "si-oliva-500"],
+    ["si-texto-sobre-oliva-suave", "si-oliva-900"],
+    ["si-oliva-800", "si-ok-fondo"],
+    ["si-texto-suave", "si-crema-100"],
     ["si-ok-texto", "si-ok-fondo"],
     ["si-neutro-texto", "si-neutro-fondo"],
     ["si-alerta-texto", "si-alerta-fondo"],

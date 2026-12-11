@@ -21,7 +21,7 @@ Una decisión por archivo, con su contexto y su porqué. Una decisión aceptada 
 | [0015](0015-logs-y-alertas.md)                     | Logs y alertas                                              |
 | [0016](0016-diagnostico-de-errores-por-agentes.md) | Diagnóstico de errores por agentes                          |
 | [0017](0017-cuentas-login-y-sesiones.md)           | Cuentas, login y sesiones                                   |
-| [0018](0018-identidad-visual.md)                   | Identidad visual                                            |
+| [0018](0018-identidad-visual.md)                   | Identidad visual (reemplazada por 0028)                     |
 | [0019](0019-reglas-de-stretch-inn.md)              | Abonos, recuperaciones, sedes y permisos según Stretch Inn  |
 | [0020](0020-abono-por-clases.md)                   | El abono es un paquete de clases, no un período             |
 | [0021](0021-whatsapp-con-waha.md)                  | WhatsApp con WAHA                                           |
@@ -29,5 +29,6 @@ Una decisión por archivo, con su contexto y su porqué. Una decisión aceptada 
 | [0024](0024-tarifas-y-liquidacion-de-profes.md)    | Tarifas y liquidación de los profes (reemplazada por 0025)  |
 | [0025](0025-pago-a-profes-fuera-del-sistema.md)    | El pago a los profes no lo calcula el sistema               |
 | [0026](0026-actor-de-sistema.md)                   | Actor de sistema para las tareas del worker                 |
+| [0028](0028-identidad-visual-nueva.md)             | Identidad visual nueva                                      |
 
 Temas abiertos: [`../pendientes.md`](../pendientes.md).

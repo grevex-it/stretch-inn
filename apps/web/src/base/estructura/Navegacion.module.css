@@ -1,48 +1,53 @@
+/* Pares de color controlados por el test de @app/ui: el menú va sobre --si-oliva-900. */
 .navegacion {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--si-espacio-2);
-  padding: var(--si-espacio-2) var(--si-espacio-5);
-  background: var(--si-crema-200);
-  border-bottom: 1px solid var(--si-borde);
+  display: grid;
+  gap: var(--si-espacio-4);
 }
 
-/* Pares de color controlados por el test de @app/ui. */
+.grupo {
+  display: grid;
+  gap: var(--si-espacio-1);
+}
+
+.titulo {
+  padding: 0 var(--si-espacio-3);
+  font-size: var(--si-letra-chica);
+  font-weight: var(--si-peso-fuerte);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--si-texto-sobre-oliva-suave);
+}
+
+.lista {
+  display: grid;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
 .enlace {
-  display: inline-flex;
+  display: flex;
   align-items: center;
+  gap: var(--si-espacio-3);
   min-height: var(--si-alto-control-min);
-  padding: 0 var(--si-espacio-4);
-  font-weight: var(--si-peso-medio);
-  color: var(--si-texto-suave);
+  padding: 0 var(--si-espacio-3);
+  color: var(--si-texto-sobre-oliva);
   text-decoration: none;
-  border-radius: var(--si-radio-pildora);
+  border-radius: var(--si-radio-sm);
+}
+
+.enlace:hover {
+  background: var(--si-oliva-600);
 }
 
 .enlace[aria-current="page"] {
-  color: var(--si-crema-50);
-  background: var(--si-oliva-700);
+  font-weight: var(--si-peso-fuerte);
+  color: var(--si-oliva-800);
+  background: var(--si-ok-fondo);
 }
 
 .enlace:focus-visible {
-  outline: 2px solid var(--si-foco);
+  outline: 2px solid var(--si-foco-sobre-oliva);
   outline-offset: 2px;
-}
-
-@media (max-width: 600px) {
-  .navegacion {
-    flex-wrap: nowrap;
-    overflow-x: auto;
-    scrollbar-width: thin;
-    padding-inline: var(--si-espacio-3);
-  }
-
-  .enlace[aria-current="page"] {
-    order: -1;
-  }
-
-  .enlace {
-    flex-shrink: 0;
-    white-space: nowrap;
-  }
 }
