@@ -19,7 +19,7 @@ Elegir el servicio que consulta `/salud` cada minuto y avisa al grupo de Telegra
 
 ### Dominio propio
 
-El panel y la API tienen que estar en el mismo sitio para que la cookie de sesión funcione (0017): por ejemplo `app.dominio` y `api.dominio`. Los dominios `*.up.railway.app` no sirven entre sí. Se compra cuando haga falta publicar el sistema.
+El panel y la API tienen que estar en el mismo sitio para que la cookie de sesión funcione (0017). Mientras tanto, el servidor del panel (`apps/web/servidor/`) pasa `/api` a la API por la red privada de Railway, y alcanza con el dominio `*.up.railway.app` del panel. El dominio propio se compra cuando haga falta publicar el sistema.
 
 ### Alcance de la primera entrega (cotización del 12/11)
 

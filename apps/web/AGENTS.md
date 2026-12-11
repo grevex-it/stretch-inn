@@ -134,6 +134,16 @@ El panel le habla a la API por `/api`, en su mismo origen: Vite lo redirige a la
 `API_URL`, por defecto `http://localhost:3000`). Así viaja la cookie de sesión y no hace falta
 CORS. `ORIGEN_PANEL` de la API tiene que ser `http://localhost:5173`.
 
+## Producción
+
+`servidor/` sirve el panel compilado y pasa `/api` a la API (`servidor/panel.ts`, sin
+dependencias): el mismo papel que el proxy de Vite en desarrollo, así el panel y la API comparten
+el origen sin dominio propio (0017). En Railway el servicio del panel corre
+`pnpm --filter @app/web build` y `pnpm --filter @app/web start`, con `API_URL` apuntando a la API
+por la red privada. La API no tiene dominio público: solo se llega por el panel, y su
+`ORIGEN_PANEL` es el dominio del panel. Los encabezados viajan tal cual, incluido
+`X-Forwarded-For`: la API (`DETRAS_DE_PROXY=1`) confía solo en el salto del panel.
+
 ## Tests
 
 Vitest con jsdom y Testing Library, con el panel montado entero (`test/render.tsx`) y un `fetch`
@@ -142,7 +152,7 @@ textos, no detalles internos.
 
 ## Pendientes
 
-- En producción, servir el panel y la API bajo el mismo dominio propio (`docs/pendientes.md`).
+- Pasar a un dominio propio cuando se publique el sistema (`docs/pendientes.md`).
 - Flujos críticos con Playwright (0004) cuando haya pantallas de negocio.
 
 Agenda ofrece el profe fijo de la sede, reemplazos por fecha y clases dictadas por per?odo con `agenda.gestionar`; el cat?logo paginado de profes lo provee Agenda.
