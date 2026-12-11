@@ -117,7 +117,7 @@ describe("sumar alumno con la ficha completa", () => {
     const usuario = montarPanel();
     await abrirAlumnos(usuario);
     await usuario.click(await screen.findByRole("button", { name: "Sumar alumno" }));
-    const ficha = screen.getByRole("region", { name: "Sumar alumno" });
+    const ficha = screen.getByRole("dialog", { name: "Sumar alumno" });
     const email = within(ficha).getByLabelText("Email");
     expect(within(ficha).getAllByRole("textbox").at(-1)).toBe(email);
     expect((email as HTMLInputElement).required).toBe(false);

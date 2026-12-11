@@ -30,8 +30,9 @@ export function TablaDeAlumnos({ pagina, buscar, edita, daDeBaja, alIrA, alAbrir
           <thead>
             <tr>
               <th scope="col">Alumno</th>
-              <th scope="col">Teléfono</th>
-              <th scope="col">Documento</th>
+              <th scope="col">Celular</th>
+              <th scope="col">DNI</th>
+              <th scope="col">Profe</th>
               <th scope="col">Estado</th>
               <th scope="col">Acciones</th>
             </tr>

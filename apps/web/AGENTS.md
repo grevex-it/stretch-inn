@@ -29,8 +29,10 @@ El panel del centro: React + TypeScript + Vite + TanStack Router y Query (ver
     al elegir una sección.
   - `estructura/Navegacion.tsx`: las secciones del menú, en dos grupos (Gestión y Finanzas); un
     grupo sin secciones visibles no aparece. Cada una se muestra solo con su permiso.
-    «Hoy» lista las clases del día de la sede activa, con un enlace directo a Asistencia si
-    tiene permiso para verla.
+    «Hoy» (`Inicio.tsx`) muestra el resumen del día (`ResumenDelDia.tsx`: clases y lugares
+    ocupados, sin las canceladas) y las clases de la sede activa (`ClasesDeHoy.tsx`), cada una con
+    su estado según la hora (`estado-de-clase.ts`: terminada, ahora, sigue o cancelada), su
+    ocupación y un enlace directo a Asistencia si tiene permiso para verla.
   - `Puerta.tsx`: según la sesión muestra login, clave temporal, elegir centro o el panel. Si la
     sesión pasa a ser otra sin pasar por el login (entraron en otra pestaña), desmonta todo y
     muestra `acceso/SesionCambiada.tsx` (0017, «Sesión por pestaña»). Si cambia el centro, incluso
@@ -46,7 +48,8 @@ El panel del centro: React + TypeScript + Vite + TanStack Router y Query (ver
     `FormularioRemoto` acepta `alGuardar`, que corre después de guardar bien y de volver a
     consultar los datos. `FormularioDesplegable` es el único desplegable del
     panel: título de 48px con el aspecto del botón secundario y el contenido en una tarjeta crema que
-    ocupa el ancho disponible.
+    ocupa el ancho disponible. `Ventana` muestra un contenido encima de la pantalla (fondo velado,
+    toma el foco y se cierra con Escape).
 - `src/modulos/<modulo>/`: pantallas de cada módulo. Una carpeta por módulo, como en el backend.
   - `identidad/`: pantalla Equipo (lista, alta, clave temporal, bloqueo). La clave temporal se
     muestra una sola vez y no se guarda en ninguna consulta. En la fila propia solo está
@@ -62,7 +65,8 @@ El panel del centro: React + TypeScript + Vite + TanStack Router y Query (ver
     permisos en otras sedes, ofrece pasar a «Todas mis sedes».
   - `personas/`: pantalla Alumnos (lista con buscador, alta, edición, baja y reactivación). Con
     `personas.editar` la ficha se abre con «Editar»; con solo `personas.ver`, con «Ver» y en solo
-    lectura, pero con todos los datos. La ficha (`DatosDelAlumno.tsx`) sigue la planilla (0022):
+    lectura, pero con todos los datos. La ficha se abre en una `Ventana`; la lista muestra iniciales, celular (o «Falta»), DNI y profe.
+    La ficha (`DatosDelAlumno.tsx`) sigue la planilla (0022):
     número de socio (vacío en el alta, lo pone la API), fecha de inicio, profe
     (`ElegirProfe.tsx`: los integrantes activos del equipo, todas las páginas, solo para editar)
     y contacto de emergencia (0019); el email, opcional, al final. Al sumar un alumno su ficha
@@ -78,7 +82,8 @@ El panel del centro: React + TypeScript + Vite + TanStack Router y Query (ver
   - `asistencia/`: planilla de una fecha, marcar, avisos y recuperaciones, y las reglas de
     recuperación de la sede (`ReglasDeLaSede.tsx`, con `asistencia.configurar`, 0020). La planilla
     (`Planilla.tsx`) se abre desde Hoy o dentro de su fila en Asistencia, con el foco en su título.
-    «Marcar todos presentes» completa los estados vacíos, por página si hay varias. Las ausencias
+    Arriba de la lista, `ResumenDePlanilla.tsx` cuenta presentes, ausentes y sin marcar de la página,
+    con lo marcado sin guardar. «Marcar todos presentes» completa los estados vacíos, por página si hay varias. Las ausencias
     se pueden marcar por alumno y un solo «Guardar planilla» manda lo que cambió. Lo sin guardar
     se señala, se puede quitar y vive por fecha (`lotes.ts`): no se pierde al ver otra fecha, al
     paginar ni si falla una
@@ -92,11 +97,15 @@ El panel del centro: React + TypeScript + Vite + TanStack Router y Query (ver
     `ciclo.ts` muestra la cuota con su inicio y sus clases («Desde el 30/11/2026 · 4 clases»).
     Ofrece `CuotasDelAlumno`: la lista paginada de cuotas de un alumno, con una acción por cuota
     pagada que decide quien la usa.
-  - `reportes/`: tablero por per?odo y sede, con secciones seg?n permiso y alumnos solo del centro.
-  - `caja/`: el día de caja de una sede, cobrar una cuota (efectivo o transferencia) y anular.
+  - `reportes/`: tablero por período y sede, en pestañas (`PestanasDeReportes.tsx`): Resumen con
+    un número por tema (`ResumenDeReportes.tsx`), una pestaña por tema que trae el reporte y Clases
+    por profe. Cada sección solo con las sedes permitidas y alumnos solo del centro.
+  - `caja/`: el día de caja de una sede (flechas para pasar de día, el total en una tarjeta y los
+    movimientos en una tabla, `MovimientosDeCaja.tsx`), cobrar una cuota (efectivo o transferencia)
+    y anular.
     Ofrece `AnularPago`.
   - `gastos/`: gastos de una sede entre dos días (mes actual por defecto), total del período
-    sin anulados y lista paginada. Carga con `gastos.cargar`, clave estable por contenido para
+    sin anulados y lista paginada, agrupada por día (`GastosPorDia.tsx`). Carga con `gastos.cargar`, clave estable por contenido para
     reintentos y formulario nuevo después de guardar. Anulación con motivo (`gastos.anular`),
     conservando el historial. El menú y la consulta requieren `gastos.ver`; en «Todas mis sedes»
     pide elegir una sede. El consolidado queda para reportes.
