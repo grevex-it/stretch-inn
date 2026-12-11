@@ -3,49 +3,51 @@
   gap: var(--si-espacio-4);
 }
 
-/* Mismo título de pantalla que Alumnos y Abonos. */
 .titulo {
   margin: 0;
   font-size: var(--si-letra-titulo);
-  font-weight: var(--si-peso-medio);
+  font-weight: var(--si-peso-fuerte);
   color: var(--si-texto);
 }
 
-/* El día de caja no necesita todo el ancho. */
+/* Flechas a los costados del día: los botones quedan a la altura del campo. */
 .dia {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--si-espacio-2);
+  align-items: flex-end;
   justify-self: start;
 }
 
+/* Pares de color controlados por el test de @app/ui. */
 .total {
-  margin: 0;
-  font-size: var(--si-letra-grande);
-  font-weight: var(--si-peso-medio);
-  color: var(--si-texto);
-}
-
-/* Cada pago: el dato arriba y, debajo, anular o el motivo de la anulación. */
-.pago {
   display: grid;
-  gap: var(--si-espacio-2);
+  gap: var(--si-espacio-1);
+  justify-self: start;
+  min-width: min(100%, 18rem);
+  padding: var(--si-espacio-4) var(--si-espacio-5);
+  background: var(--si-superficie);
+  border: 1px solid var(--si-borde);
+  border-radius: var(--si-radio-md);
 }
 
-.dato {
+.total h2 {
   margin: 0;
-  color: var(--si-texto-medio);
+  font-size: var(--si-letra-chica);
+  font-weight: var(--si-peso-medio);
+  color: var(--si-texto-suave);
 }
 
 .monto {
-  font-weight: var(--si-peso-medio);
+  margin: 0;
+  font-size: var(--si-letra-titulo);
+  font-weight: var(--si-peso-fuerte);
+  font-variant-numeric: tabular-nums;
   color: var(--si-texto);
 }
 
-/* Par de color controlado por el test de @app/ui, con la palabra que lo nombra. */
-.anulado {
-  display: inline-block;
-  margin-right: var(--si-espacio-2);
-  padding: var(--si-espacio-1) var(--si-espacio-3);
-  color: var(--si-neutro-texto);
-  white-space: nowrap;
-  background: var(--si-neutro-fondo);
-  border-radius: var(--si-radio-pildora);
+.detalle {
+  margin: 0;
+  font-size: var(--si-letra-chica);
+  color: var(--si-texto-suave);
 }

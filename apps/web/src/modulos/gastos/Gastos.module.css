@@ -2,27 +2,83 @@
   display: grid;
   gap: var(--si-espacio-4);
 }
+
 .titulo {
   margin: 0;
   font-size: var(--si-letra-titulo);
-  font-weight: var(--si-peso-medio);
+  font-weight: var(--si-peso-fuerte);
   color: var(--si-texto);
 }
+
 .filtros {
   display: flex;
   flex-wrap: wrap;
   gap: var(--si-espacio-4);
 }
+
+/* Pares de color controlados por el test de @app/ui. */
+.tarjeta {
+  display: grid;
+  gap: var(--si-espacio-1);
+  justify-self: start;
+  padding: var(--si-espacio-4) var(--si-espacio-5);
+  background: var(--si-superficie);
+  border: 1px solid var(--si-borde);
+  border-radius: var(--si-radio-md);
+}
+
 .total {
   margin: 0;
-  font-size: var(--si-letra-grande);
+  font-size: var(--si-letra-media);
   font-weight: var(--si-peso-medio);
+  color: var(--si-texto-medio);
+}
+
+.monto {
+  font-size: var(--si-letra-titulo);
+  font-weight: var(--si-peso-fuerte);
+  font-variant-numeric: tabular-nums;
   color: var(--si-texto);
 }
-.gasto {
+
+.dias {
+  display: grid;
+  gap: var(--si-espacio-5);
+}
+
+.dia {
   display: grid;
   gap: var(--si-espacio-2);
 }
+
+.fecha {
+  margin: 0;
+  font-size: var(--si-letra-chica);
+  font-weight: var(--si-peso-fuerte);
+  font-variant-numeric: tabular-nums;
+  color: var(--si-texto-suave);
+}
+
+.lista {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  background: var(--si-superficie);
+  border: 1px solid var(--si-borde);
+  border-radius: var(--si-radio-md);
+}
+
+.gasto {
+  display: grid;
+  gap: var(--si-espacio-2);
+  padding: var(--si-espacio-3) var(--si-espacio-4);
+}
+
+.gasto + .gasto {
+  border-top: 1px solid var(--si-borde);
+}
+
 .encabezado {
   display: flex;
   flex-wrap: wrap;
@@ -30,9 +86,12 @@
   gap: var(--si-espacio-2);
   color: var(--si-texto);
 }
+
 .encabezado strong {
-  font-weight: var(--si-peso-medio);
+  font-weight: var(--si-peso-fuerte);
+  font-variant-numeric: tabular-nums;
 }
+
 .dato {
   margin: 0;
   color: var(--si-texto-medio);

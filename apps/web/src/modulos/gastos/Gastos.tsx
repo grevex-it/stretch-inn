@@ -1,10 +1,11 @@
 import { paginaDeGastos } from "@app/contratos";
 import { useState } from "react";
 import { Campo } from "../../base/controles/Campo.tsx";
-import { fechaLocal, ListaRemota, pesos, Resultados } from "../../base/controles/ListaRemota.tsx";
+import { fechaLocal, ListaRemota, pesos } from "../../base/controles/ListaRemota.tsx";
+import { Paginacion } from "../../base/controles/Paginacion.tsx";
 import { usePermiso, useSesion } from "../../base/sesion.ts";
 import { NuevoGasto } from "./NuevoGasto.tsx";
-import { FilaDeGasto } from "./FilaDeGasto.tsx";
+import { GastosPorDia } from "./GastosPorDia.tsx";
 import estilos from "./Gastos.module.css";
 
 export function Gastos() {
@@ -12,8 +13,10 @@ export function Gastos() {
   const { data } = useSesion();
   const centro = data?.centroActivo;
   return (
-    <section className={estilos.gastos}>
-      <h1 className={estilos.titulo}>Gastos</h1>
+    <section className={estilos.gastos} aria-labelledby="titulo-gastos">
+      <h1 id="titulo-gastos" className={estilos.titulo}>
+        Gastos
+      </h1>
       {!permitido || !centro ? (
         <p>No tenés acceso a Gastos.</p>
       ) : centro.sedeActiva === "todas" ? (
@@ -78,16 +81,19 @@ function ListaDeGastos({ ruta }: { ruta: string }) {
       esquema={paginaDeGastos}
       mostrar={(datos, alIrA) => (
         <>
-          <h2 className={estilos.total}>Total gastado: {pesos.format(datos.gastado)}</h2>
-          <p className={estilos.dato}>Total del período completo, sin gastos anulados.</p>
+          <div className={estilos.tarjeta}>
+            <h2 className={estilos.total}>
+              Total gastado: <span className={estilos.monto}>{pesos.format(datos.gastado)}</span>
+            </h2>
+            <p className={estilos.dato}>Total del período completo, sin gastos anulados.</p>
+          </div>
           {datos.total === 0 ? (
             <p>No hay gastos en este período.</p>
           ) : (
-            <Resultados
-              datos={datos}
-              alIrA={alIrA}
-              fila={(gasto) => <FilaDeGasto key={gasto.id} gasto={gasto} />}
-            />
+            <>
+              <GastosPorDia gastos={datos.elementos} />
+              <Paginacion pagina={datos} alIrA={alIrA} />
+            </>
           )}
         </>
       )}

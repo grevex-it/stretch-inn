@@ -98,10 +98,12 @@ El panel del centro: React + TypeScript + Vite + TanStack Router y Query (ver
     Ofrece `CuotasDelAlumno`: la lista paginada de cuotas de un alumno, con una acción por cuota
     pagada que decide quien la usa.
   - `reportes/`: tablero por per?odo y sede, con secciones seg?n permiso y alumnos solo del centro.
-  - `caja/`: el día de caja de una sede, cobrar una cuota (efectivo o transferencia) y anular.
+  - `caja/`: el día de caja de una sede (flechas para pasar de día, el total en una tarjeta y los
+    movimientos en una tabla, `MovimientosDeCaja.tsx`), cobrar una cuota (efectivo o transferencia)
+    y anular.
     Ofrece `AnularPago`.
   - `gastos/`: gastos de una sede entre dos días (mes actual por defecto), total del período
-    sin anulados y lista paginada. Carga con `gastos.cargar`, clave estable por contenido para
+    sin anulados y lista paginada, agrupada por día (`GastosPorDia.tsx`). Carga con `gastos.cargar`, clave estable por contenido para
     reintentos y formulario nuevo después de guardar. Anulación con motivo (`gastos.anular`),
     conservando el historial. El menú y la consulta requieren `gastos.ver`; en «Todas mis sedes»
     pide elegir una sede. El consolidado queda para reportes.
