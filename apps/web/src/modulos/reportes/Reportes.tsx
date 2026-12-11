@@ -1,6 +1,5 @@
 import { useConsultaDelOrigen } from "../../base/origen.ts";
-import { Resultados } from "./Resultados.tsx";
-import { ClasesPorProfe } from "./ClasesPorProfe.tsx";
+import { PestanasDeReportes } from "./PestanasDeReportes.tsx";
 import { reporte } from "@app/contratos";
 import { useState } from "react";
 import { consultar } from "../../base/api.ts";
@@ -46,10 +45,6 @@ function Tablero({ centro }: { centro: Centro }) {
   });
   return (
     <>
-      <p>
-        Consultá los resultados de hasta 62 días. Cada sección incluye solo las sedes para las que
-        tenés permiso.
-      </p>
       <Filtros
         centro={centro}
         sede={sede}
@@ -66,10 +61,13 @@ function Tablero({ centro }: { centro: Centro }) {
       ) : consulta.isError ? (
         <p role="alert">No se pudieron cargar los reportes.</p>
       ) : (
-        <>
-          <Resultados datos={consulta.data} nombres={centro.sedes} />
-          <ClasesPorProfe sede={sede} desde={desde} hasta={hasta} />
-        </>
+        <PestanasDeReportes
+          datos={consulta.data}
+          nombres={centro.sedes}
+          sede={sede}
+          desde={desde}
+          hasta={hasta}
+        />
       )}
     </>
   );
@@ -94,6 +92,10 @@ function Filtros({
 }) {
   return (
     <div className={estilos.filtros}>
+      <p className={estilos.ayuda}>
+        Consultá los resultados de hasta 62 días. Cada sección incluye solo las sedes para las que
+        tenés permiso.
+      </p>
       <label>
         Sede
         <select
