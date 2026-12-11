@@ -1,0 +1,34 @@
+.resumen {
+  container-type: inline-size;
+}
+
+.datos {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+  gap: var(--si-espacio-3);
+  margin: 0;
+}
+
+/* Pares de color controlados por el test de @app/ui. */
+.dato {
+  display: grid;
+  gap: var(--si-espacio-1);
+  padding: var(--si-espacio-4) var(--si-espacio-5);
+  background: var(--si-superficie);
+  border: 1px solid var(--si-borde);
+  border-radius: var(--si-radio-md);
+}
+
+.dato dt {
+  font-size: var(--si-letra-chica);
+  font-weight: var(--si-peso-medio);
+  color: var(--si-texto-suave);
+}
+
+.dato dd {
+  margin: 0;
+  font-size: var(--si-letra-titulo);
+  font-weight: var(--si-peso-fuerte);
+  font-variant-numeric: tabular-nums;
+  color: var(--si-texto);
+}
