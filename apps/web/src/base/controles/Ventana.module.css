@@ -1,0 +1,41 @@
+.fondo {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  display: grid;
+  place-items: start center;
+  padding: var(--si-espacio-4);
+  overflow-y: auto;
+  background: color-mix(in srgb, var(--si-texto) 45%, transparent);
+}
+
+/* Pares de color controlados por el test de @app/ui. */
+.ventana {
+  display: grid;
+  gap: var(--si-espacio-4);
+  width: min(100%, 760px);
+  margin-block: var(--si-espacio-6);
+  padding: var(--si-espacio-6);
+  color: var(--si-texto);
+  background: var(--si-superficie);
+  border-radius: var(--si-radio-lg);
+  box-shadow: var(--si-sombra-flotante);
+}
+
+.ventana:focus-visible {
+  outline: 2px solid var(--si-foco);
+  outline-offset: 2px;
+}
+
+@media (max-width: 600px) {
+  .fondo {
+    padding: 0;
+  }
+
+  .ventana {
+    margin-block: 0;
+    min-height: 100dvh;
+    padding: var(--si-espacio-4);
+    border-radius: 0;
+  }
+}

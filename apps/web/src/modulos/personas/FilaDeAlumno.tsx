@@ -99,15 +99,29 @@ function Acciones({ alumno, edita, daDeBaja, alAbrir }: Props) {
   );
 }
 
+function iniciales(alumno: Alumno): string {
+  return `${alumno.nombre.charAt(0)}${alumno.apellido.charAt(0)}`.toUpperCase();
+}
+
 export function FilaDeAlumno(props: Props) {
   const { alumno } = props;
   return (
     <tr className={estilos.fila}>
       <th scope="row" className={estilos.nombre}>
+        <span className={estilos.iniciales} aria-hidden="true">
+          {iniciales(alumno)}
+        </span>
         {alumno.apellido}, {alumno.nombre}
       </th>
-      <td>{alumno.telefono}</td>
-      <td>{alumno.documento ?? "—"}</td>
+      <td>
+        {alumno.telefono ?? (
+          <span className={estilos.falta} title="Falta el celular">
+            Falta
+          </span>
+        )}
+      </td>
+      <td className={estilos.numero}>{alumno.documento ?? "—"}</td>
+      <td>{alumno.profeNombre ?? "—"}</td>
       <td>
         <span className={alumno.activo ? estilos.activo : estilos.baja}>
           {alumno.activo ? "Activo" : "De baja"}

@@ -48,7 +48,8 @@ El panel del centro: React + TypeScript + Vite + TanStack Router y Query (ver
     `FormularioRemoto` acepta `alGuardar`, que corre después de guardar bien y de volver a
     consultar los datos. `FormularioDesplegable` es el único desplegable del
     panel: título de 48px con el aspecto del botón secundario y el contenido en una tarjeta crema que
-    ocupa el ancho disponible.
+    ocupa el ancho disponible. `Ventana` muestra un contenido encima de la pantalla (fondo velado,
+    toma el foco y se cierra con Escape).
 - `src/modulos/<modulo>/`: pantallas de cada módulo. Una carpeta por módulo, como en el backend.
   - `identidad/`: pantalla Equipo (lista, alta, clave temporal, bloqueo). La clave temporal se
     muestra una sola vez y no se guarda en ninguna consulta. En la fila propia solo está
@@ -64,7 +65,8 @@ El panel del centro: React + TypeScript + Vite + TanStack Router y Query (ver
     permisos en otras sedes, ofrece pasar a «Todas mis sedes».
   - `personas/`: pantalla Alumnos (lista con buscador, alta, edición, baja y reactivación). Con
     `personas.editar` la ficha se abre con «Editar»; con solo `personas.ver`, con «Ver» y en solo
-    lectura, pero con todos los datos. La ficha (`DatosDelAlumno.tsx`) sigue la planilla (0022):
+    lectura, pero con todos los datos. La ficha se abre en una `Ventana`; la lista muestra iniciales, celular (o «Falta»), DNI y profe.
+    La ficha (`DatosDelAlumno.tsx`) sigue la planilla (0022):
     número de socio (vacío en el alta, lo pone la API), fecha de inicio, profe
     (`ElegirProfe.tsx`: los integrantes activos del equipo, todas las páginas, solo para editar)
     y contacto de emergencia (0019); el email, opcional, al final. Al sumar un alumno su ficha

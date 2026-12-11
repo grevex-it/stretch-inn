@@ -1,17 +1,7 @@
-.ficha {
-  display: grid;
-  gap: var(--si-espacio-4);
-  max-width: 720px;
-  padding: var(--si-espacio-5);
-  background: var(--si-superficie);
-  border: 1px solid var(--si-borde);
-  border-radius: var(--si-radio-md);
-}
-
 .titulo {
   margin: 0;
   font-size: var(--si-letra-grande);
-  font-weight: var(--si-peso-medio);
+  font-weight: var(--si-peso-fuerte);
   color: var(--si-texto);
 }
 

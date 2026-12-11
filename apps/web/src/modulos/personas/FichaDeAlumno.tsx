@@ -6,6 +6,7 @@ import { useId, useState } from "react";
 import { Aviso, mensajeDe } from "../../base/controles/Aviso.tsx";
 import { Boton } from "../../base/controles/Boton.tsx";
 import { Formulario } from "../../base/controles/Formulario.tsx";
+import { Ventana } from "../../base/controles/Ventana.tsx";
 import { CuotasDelAlumno } from "../abonos/index.ts";
 import { AnularPago } from "../caja/index.ts";
 import { useCrearAlumno, useEditarAlumno } from "./consultas.ts";
@@ -113,7 +114,7 @@ export function FichaDeAlumno({ alumno, soloLectura = false, alGuardar, alCancel
   };
   const mensaje = invalido ?? error;
   return (
-    <section className={estilos.ficha} aria-labelledby={titulo}>
+    <Ventana titulo={titulo} alCerrar={alCancelar}>
       <h2 id={titulo} className={estilos.titulo}>
         {tituloDe(alumno, soloLectura)}
       </h2>
@@ -123,6 +124,6 @@ export function FichaDeAlumno({ alumno, soloLectura = false, alGuardar, alCancel
         <Acciones soloLectura={soloLectura} enviando={enviando} alCancelar={alCancelar} />
       </Formulario>
       <DelAlumno alumno={alumno} />
-    </section>
+    </Ventana>
   );
 }
