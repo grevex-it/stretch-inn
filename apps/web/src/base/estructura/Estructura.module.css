@@ -1,4 +1,8 @@
 .estructura {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  align-items: start;
   min-height: 100dvh;
   background: var(--si-crema-50);
 }
@@ -6,7 +10,18 @@
 .contenido {
   display: grid;
   gap: var(--si-espacio-5);
-  max-width: 1100px;
+  width: 100%;
+  max-width: 1200px;
   margin: 0 auto;
-  padding: var(--si-espacio-6) var(--si-espacio-5);
+  padding: var(--si-espacio-6) var(--si-espacio-4);
+}
+
+@media (min-width: 1024px) {
+  .estructura {
+    grid-template-columns: 248px minmax(0, 1fr);
+  }
+
+  .contenido {
+    padding: var(--si-espacio-8);
+  }
 }

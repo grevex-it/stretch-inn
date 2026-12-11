@@ -1,78 +1,99 @@
-// Secciones del panel. Cada una aparece solo si tiene el permiso para verla (es solo UX: la API
-// aplica la seguridad).
+// Secciones del panel, en dos grupos: Gestión y Finanzas (0028). Cada una aparece solo si tiene el
+// permiso para verla (es solo UX: la API aplica la seguridad). Un grupo sin secciones no se muestra.
 import { Link } from "@tanstack/react-router";
+import { useId, type ReactNode } from "react";
 import { usePermiso } from "../sesion.ts";
+import { Icono, type NombreDeIcono } from "./Iconos.tsx";
 import estilos from "./Navegacion.module.css";
 
-export function Navegacion() {
-  const veAlumnos = usePermiso("personas.ver");
-  const veEquipo = usePermiso("usuarios.ver");
-  const veAgenda = usePermiso("agenda.ver");
-  const veAsistencia = usePermiso("asistencia.ver");
-  const veAbonos = usePermiso("abonos.ver");
-  const enlace = { className: estilos.enlace, activeProps: { "aria-current": "page" as const } };
+type Ruta =
+  | "/"
+  | "/alumnos"
+  | "/equipo"
+  | "/agenda"
+  | "/asistencia"
+  | "/abonos"
+  | "/caja"
+  | "/gastos"
+  | "/reportes";
+
+interface Seccion {
+  ruta: Ruta;
+  texto: string;
+  icono: NombreDeIcono;
+  visible: boolean;
+}
+
+interface Props {
+  /** Se llama al elegir una sección: el menú plegado se cierra. */
+  alElegir: () => void;
+}
+
+export function Navegacion({ alElegir }: Props) {
+  const centro: Seccion[] = [
+    { ruta: "/", texto: "Hoy", icono: "hoy", visible: true },
+    { ruta: "/alumnos", texto: "Alumnos", icono: "alumnos", visible: usePermiso("personas.ver") },
+    { ruta: "/equipo", texto: "Equipo", icono: "equipo", visible: usePermiso("usuarios.ver") },
+    { ruta: "/agenda", texto: "Agenda", icono: "agenda", visible: usePermiso("agenda.ver") },
+    {
+      ruta: "/asistencia",
+      texto: "Asistencia",
+      icono: "asistencia",
+      visible: usePermiso("asistencia.ver"),
+    },
+  ];
+  const finanzas: Seccion[] = [
+    { ruta: "/abonos", texto: "Abonos", icono: "abonos", visible: usePermiso("abonos.ver") },
+    { ruta: "/caja", texto: "Caja", icono: "caja", visible: usePermiso("caja.ver") },
+    { ruta: "/gastos", texto: "Gastos", icono: "gastos", visible: usePermiso("gastos.ver") },
+    {
+      ruta: "/reportes",
+      texto: "Reportes",
+      icono: "reportes",
+      visible: usePermiso("reportes.ver"),
+    },
+  ];
   return (
     <nav className={estilos.navegacion} aria-label="Secciones">
-      <Link to="/" activeOptions={{ exact: true }} {...enlace}>
-        Hoy
-      </Link>
-      {veAlumnos && (
-        <Link to="/alumnos" {...enlace}>
-          Alumnos
-        </Link>
-      )}
-      {veEquipo && (
-        <Link to="/equipo" {...enlace}>
-          Equipo
-        </Link>
-      )}
-      {veAgenda && (
-        <Link to="/agenda" {...enlace}>
-          Agenda
-        </Link>
-      )}
-      {veAsistencia && (
-        <Link to="/asistencia" {...enlace}>
-          Asistencia
-        </Link>
-      )}
-      {veAbonos && (
-        <Link to="/abonos" {...enlace}>
-          Abonos
-        </Link>
-      )}
-      <EnlacesFinancieros />
+      <Grupo titulo="Gestión" secciones={centro} alElegir={alElegir} />
+      <Grupo titulo="Finanzas" secciones={finanzas} alElegir={alElegir} />
     </nav>
   );
 }
 
-function EnlacesFinancieros() {
-  const veCaja = usePermiso("caja.ver");
-  const veReportes = usePermiso("reportes.ver");
-  const enlace = { className: estilos.enlace, activeProps: { "aria-current": "page" as const } };
+function Grupo({
+  titulo,
+  secciones,
+  alElegir,
+}: {
+  titulo: string;
+  secciones: Seccion[];
+  alElegir: () => void;
+}): ReactNode {
+  const id = useId();
+  const visibles = secciones.filter((seccion) => seccion.visible);
+  if (visibles.length === 0) return null;
   return (
-    <>
-      {veCaja && (
-        <Link to="/caja" {...enlace}>
-          Caja
-        </Link>
-      )}
-      <EnlaceDeGastos />
-      {veReportes && (
-        <Link to="/reportes" {...enlace}>
-          Reportes
-        </Link>
-      )}
-    </>
-  );
-}
-
-function EnlaceDeGastos() {
-  const permitido = usePermiso("gastos.ver");
-  if (!permitido) return null;
-  return (
-    <Link to="/gastos" className={estilos.enlace} activeProps={{ "aria-current": "page" }}>
-      Gastos
-    </Link>
+    <div className={estilos.grupo}>
+      <span id={id} className={estilos.titulo}>
+        {titulo}
+      </span>
+      <ul className={estilos.lista} aria-labelledby={id}>
+        {visibles.map((seccion) => (
+          <li key={seccion.ruta}>
+            <Link
+              to={seccion.ruta}
+              className={estilos.enlace}
+              activeOptions={{ exact: seccion.ruta === "/" }}
+              activeProps={{ "aria-current": "page" }}
+              onClick={alElegir}
+            >
+              <Icono nombre={seccion.icono} />
+              {seccion.texto}
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </div>
   );
 }
