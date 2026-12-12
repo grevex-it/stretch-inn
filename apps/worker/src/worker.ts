@@ -1,6 +1,6 @@
 // Punto de entrada del worker: conecta la cola (pg-boss, sobre el mismo Postgres) y procesa las
 // tareas. Railway lo corre como un servicio aparte de la API.
-import { crearCola, crearLogger } from "@app/plataforma";
+import { crearBase, crearCola, crearLogger, verificarRolSeguro } from "@app/plataforma";
 import { registrarTareas } from "./tareas.ts";
 
 const logger = crearLogger({ nivel: "info" });
@@ -19,12 +19,19 @@ if (url === undefined) {
   process.exit(1);
 }
 
+// Las tareas que tocan datos de un centro corren con enContexto, bajo RLS: nunca con un rol que
+// la saltee.
+const base = crearBase(url);
+await verificarRolSeguro(base);
 const cola = crearCola({ url, logger });
 await cola.iniciar();
-await registrarTareas(cola, logger);
+await registrarTareas(cola, logger, base);
 logger.info("Worker listo.");
 
 // Railway manda SIGTERM antes de cambiar al deploy nuevo: se terminan los trabajos en curso.
 process.on("SIGTERM", () => {
-  void cola.detener().then(() => process.exit(0));
+  void cola
+    .detener()
+    .then(() => base.cerrar())
+    .then(() => process.exit(0));
 });

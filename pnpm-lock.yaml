@@ -142,19 +142,31 @@ importers:
 
   apps/worker:
     dependencies:
+      '@app/abonos':
+        specifier: workspace:*
+        version: link:../../modulos/abonos
       '@app/caja':
         specifier: workspace:*
         version: link:../../modulos/caja
+      '@app/centros':
+        specifier: workspace:*
+        version: link:../../modulos/centros
+      '@app/nucleo':
+        specifier: workspace:*
+        version: link:../../paquetes/nucleo
       '@app/plataforma':
         specifier: workspace:*
         version: link:../../paquetes/plataforma
     devDependencies:
+      '@app/agenda':
+        specifier: workspace:*
+        version: link:../../modulos/agenda
       '@app/db':
         specifier: workspace:*
         version: link:../../db
-      '@app/nucleo':
+      '@app/personas':
         specifier: workspace:*
-        version: link:../../paquetes/nucleo
+        version: link:../../modulos/personas
 
   db:
     dependencies:

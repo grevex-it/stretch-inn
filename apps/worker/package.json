@@ -9,11 +9,15 @@
     "test": "vitest run --fsModuleCachePath node_modules/.vitest-cache"
   },
   "dependencies": {
+    "@app/abonos": "workspace:*",
     "@app/caja": "workspace:*",
+    "@app/centros": "workspace:*",
+    "@app/nucleo": "workspace:*",
     "@app/plataforma": "workspace:*"
   },
   "devDependencies": {
+    "@app/agenda": "workspace:*",
     "@app/db": "workspace:*",
-    "@app/nucleo": "workspace:*"
+    "@app/personas": "workspace:*"
   }
 }

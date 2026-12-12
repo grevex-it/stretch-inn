@@ -30,7 +30,7 @@ beforeAll(async () => {
   base = crearBase(inject("urlApp"));
   cola = crearCola({ url: inject("urlApp"), logger });
   await cola.iniciar();
-  await registrarTareas(cola, logger);
+  await registrarTareas(cola, logger, base);
 });
 afterAll(async () => {
   await cola.detener();

@@ -6,14 +6,24 @@ de la transacción del cambio (outbox); el worker toma los trabajos y los proces
 
 ## Estructura
 
-- `src/worker.ts`: punto de entrada. Conecta la cola con `DATABASE_URL`, registra las tareas y
-  se detiene ordenado con SIGTERM (Railway).
-- `src/tareas.ts`: `registrarTareas(cola, logger)` declara cada cola y su manejador.
+- `src/worker.ts`: punto de entrada. Conecta la base y la cola con `DATABASE_URL` (no arranca con
+  un rol que saltee RLS), registra las tareas y se detiene ordenado con SIGTERM (Railway).
+- `src/tareas.ts`: `registrarTareas(cola, logger, base, { ahora? })` declara cada cola, su
+  manejador y las tareas programadas.
+- `src/renovacion.ts`: la renovación diaria de los abonos (0029).
 
 ## Tareas
 
 - `caja.pago-registrado` (`PagoRegistrado` de `@app/caja`): hoy solo deja constancia en el log
   con el pago. Mensajería (aviso al alumno) y reportes se suman acá cuando existan.
+- `abonos.planificar-renovacion`: programada todos los días a las 4 (hora de Argentina). Recorre
+  las sedes de todos los centros (`sedesParaTareas`, de a 200) y encola un `abonos.renovar-sede`
+  por sede con la clave `abonos.renovar + centro + sede + día`: planificar dos veces el mismo día
+  no duplica.
+- `abonos.renovar-sede`: corre `renovarAbonosTerminados` como el actor de sistema
+  `abonos.renovar`, con `abonos.asignar` solo en esa sede (0026), de a páginas de alumnos.
+- `abonos.abono-renovado` (`AbonoRenovado` de `@app/abonos`): hoy solo queda en el log. El aviso
+  de pago por WhatsApp se suma acá cuando exista mensajería (0021).
 
 ## Reglas
 
@@ -33,11 +43,9 @@ de la transacción del cambio (outbox); el worker toma los trabajos y los proces
 ## Tests
 
 Vitest contra Postgres real (`globalSetup: ["@app/db/pruebas"]`): se publica un evento y se
-espera a que el manejador lo procese.
+espera a que el manejador lo procese. Los archivos corren de a uno: cada uno levanta su propio
+worker sobre las mismas colas.
 
 ## Pendientes
 
-- Tareas programadas (cron de pg-boss), por ejemplo generar las cuotas del mes de cada centro:
-  necesitan un actor de sistema en el `ContextoCentro`, que hoy no existe (solo usuario y
-  soporte). Es una decisión de estructura.
 - Latido del worker y alerta si deja de procesar (0015, 0016).
