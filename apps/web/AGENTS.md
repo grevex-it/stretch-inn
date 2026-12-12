@@ -48,8 +48,7 @@ El panel del centro: React + TypeScript + Vite + TanStack Router y Query (ver
     `FormularioRemoto` acepta `alGuardar`, que corre después de guardar bien y de volver a
     consultar los datos. `FormularioDesplegable` es el único desplegable del
     panel: título de 48px con el aspecto del botón secundario y el contenido en una tarjeta crema que
-    ocupa el ancho disponible. `Ventana` muestra un contenido encima de la pantalla (fondo velado,
-    toma el foco y se cierra con Escape).
+    ocupa el ancho disponible.
 - `src/modulos/<modulo>/`: pantallas de cada módulo. Una carpeta por módulo, como en el backend.
   - `identidad/`: pantalla Equipo (lista, alta, clave temporal, bloqueo). La clave temporal se
     muestra una sola vez y no se guarda en ninguna consulta. En la fila propia solo está
@@ -65,7 +64,7 @@ El panel del centro: React + TypeScript + Vite + TanStack Router y Query (ver
     permisos en otras sedes, ofrece pasar a «Todas mis sedes».
   - `personas/`: pantalla Alumnos (lista con buscador, alta, edición, baja y reactivación). Con
     `personas.editar` la ficha se abre con «Editar»; con solo `personas.ver`, con «Ver» y en solo
-    lectura, pero con todos los datos. La ficha se abre en una `Ventana`; la lista muestra iniciales, celular (o «Falta»), DNI y profe.
+    lectura, pero con todos los datos. La ficha se abre en un `<dialog>` modal; la lista muestra iniciales, celular (o «Falta»), DNI y profe.
     La ficha (`DatosDelAlumno.tsx`) sigue la planilla (0022):
     número de socio (vacío en el alta, lo pone la API), fecha de inicio, profe
     (`ElegirProfe.tsx`: los integrantes activos del equipo, todas las páginas, solo para editar)
@@ -147,6 +146,16 @@ El panel le habla a la API por `/api`, en su mismo origen: Vite lo redirige a la
 `API_URL`, por defecto `http://localhost:3000`). Así viaja la cookie de sesión y no hace falta
 CORS. `ORIGEN_PANEL` de la API tiene que ser `http://localhost:5173`.
 
+## Producción
+
+`servidor/` sirve el panel compilado y pasa `/api` a la API (`servidor/panel.ts`, sin
+dependencias): el mismo papel que el proxy de Vite en desarrollo, así el panel y la API comparten
+el origen sin dominio propio (0017). En Railway el servicio del panel corre
+`pnpm --filter @app/web build` y `pnpm --filter @app/web start`, con `API_URL` apuntando a la API
+por la red privada. La API no tiene dominio público: solo se llega por el panel, y su
+`ORIGEN_PANEL` es el dominio del panel. Los encabezados viajan tal cual, incluido
+`X-Forwarded-For`: la API (`DETRAS_DE_PROXY=1`) confía solo en el salto del panel.
+
 ## Tests
 
 Vitest con jsdom y Testing Library, con el panel montado entero (`test/render.tsx`) y un `fetch`
@@ -155,7 +164,7 @@ textos, no detalles internos.
 
 ## Pendientes
 
-- En producción, servir el panel y la API bajo el mismo dominio propio (`docs/pendientes.md`).
+- Pasar a un dominio propio cuando se publique el sistema (`docs/pendientes.md`).
 - Flujos críticos con Playwright (0004) cuando haya pantallas de negocio.
 
 Agenda ofrece el profe fijo de la sede, reemplazos por fecha y clases dictadas por per?odo con `agenda.gestionar`; el cat?logo paginado de profes lo provee Agenda.

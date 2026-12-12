@@ -38,7 +38,8 @@ async function abrirAna(boton: "Editar" | "Ver") {
   const usuario = montarPanel();
   await abrirAlumnos(usuario);
   const ana = await screen.findByRole("row", { name: /Pérez, Ana/ });
-  await usuario.click(within(ana).getByRole("button", { name: boton }));
+  await usuario.click(within(ana).getByRole("button", { name: "Ver" }));
+  if (boton === "Editar") await usuario.click(screen.getByRole("button", { name: "Editar" }));
   return usuario;
 }
 
@@ -56,13 +57,8 @@ describe("antecedentes y patologías", () => {
   it("con personas.ver-salud se ven, sin poder guardarlas", async () => {
     conSalud(["personas.ver", ...SALUD]);
     await abrirAna("Ver");
-    await vi.waitFor(() => {
-      expect(patologias().value).toBe("Escoliosis.");
-    });
-    expect(patologias().disabled).toBe(true);
-    // Etiqueta visible arriba del campo, como el resto de la ficha (0018).
-    expect(screen.getByText("Antecedentes y patologías", { selector: "label" })).toBeDefined();
-    expect(screen.getByRole("heading", { name: "Salud" })).toBeDefined();
+    expect(await screen.findByText("Escoliosis.")).toBeDefined();
+    expect(screen.getByRole("heading", { name: "Observaciones y patologías" })).toBeDefined();
     expect(screen.queryByRole("button", { name: "Guardar antecedentes" })).toBeNull();
   });
 

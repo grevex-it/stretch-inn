@@ -62,7 +62,7 @@ describe("sumar alumno", () => {
       emergenciaTelefono: "",
       notas: "",
     });
-    expect(await screen.findByRole("heading", { name: "Editar a Caro Gómez" })).toBeDefined();
+    expect(await screen.findByRole("heading", { name: "Ficha de Caro Gómez" })).toBeDefined();
     expect(screen.queryByRole("heading", { name: "Sumar alumno" })).toBeNull();
     expect(servidor.pedidos.filter((p) => p.clave === "GET /api/alumnos?pagina=1")).toHaveLength(2);
   });
@@ -94,7 +94,8 @@ describe("editar", () => {
     const usuario = montarPanel();
     await abrirAlumnos(usuario);
     const ana = await screen.findByRole("row", { name: /Pérez, Ana/ });
-    await usuario.click(within(ana).getByRole("button", { name: "Editar" }));
+    await usuario.click(within(ana).getByRole("button", { name: "Ver" }));
+    await usuario.click(screen.getByRole("button", { name: "Editar" }));
 
     const telefono = screen.getByLabelText("Teléfono");
     expect((telefono as HTMLInputElement).value).toBe("11 5555-1234");
@@ -137,7 +138,8 @@ describe("editar una ficha que cambió en el medio", () => {
     );
     const editar = async () => {
       const ana = await screen.findByRole("row", { name: /Pérez, Ana/ });
-      await usuario.click(within(ana).getByRole("button", { name: "Editar" }));
+      await usuario.click(within(ana).getByRole("button", { name: "Ver" }));
+      await usuario.click(screen.getByRole("button", { name: "Editar" }));
       await usuario.click(screen.getByRole("button", { name: "Guardar" }));
     };
 

@@ -85,22 +85,57 @@ function useGuardarSinPerder(alumnoId: string) {
   return { guardar, escrito, mutar };
 }
 
-function Contenido({ alumnoId }: { alumnoId: string }) {
+interface Props {
+  alumnoId: string;
+  resumen?: boolean;
+  edicionIndependiente?: boolean;
+}
+
+function ResumenDeSalud({
+  texto,
+  alEditar,
+}: {
+  texto: string;
+  alEditar: (() => void) | undefined;
+}) {
+  return (
+    <>
+      <p className={estilos.texto}>{texto || "Sin observaciones registradas."}</p>
+      {alEditar && (
+        <Boton variante="secundario" alHacerClic={alEditar}>
+          Editar antecedentes
+        </Boton>
+      )}
+    </>
+  );
+}
+function Contenido({ alumnoId, resumen, edicionIndependiente }: Required<Props>) {
   const edita = usePermiso("personas.editar-salud");
+  const [editando, setEditando] = useState(false);
   const salud = useSalud(alumnoId, true);
   const { guardar, escrito, mutar } = useGuardarSinPerder(alumnoId);
   const error = mensajeDe(salud.error) ?? mensajeDe(guardar.error);
+  const mostrarResumen = resumen && !editando;
+  const alEditar =
+    edita && edicionIndependiente
+      ? () => {
+          setEditando(true);
+        }
+      : undefined;
   return (
     <>
-      {salud.data !== undefined && (
-        <FormularioDeSalud
-          key={salud.data.version}
-          salud={salud.data}
-          edita={edita}
-          enviando={guardar.isPending}
-          alGuardar={mutar}
-        />
-      )}
+      {salud.data !== undefined &&
+        (mostrarResumen ? (
+          <ResumenDeSalud texto={salud.data.patologias} alEditar={alEditar} />
+        ) : (
+          <FormularioDeSalud
+            key={salud.data.version}
+            salud={salud.data}
+            edita={edita}
+            enviando={guardar.isPending}
+            alGuardar={mutar}
+          />
+        ))}
       {error !== undefined && <Aviso tono="error">{error}</Aviso>}
       {escrito !== null && <LoQueHabiasEscrito texto={escrito} />}
       {guardar.isSuccess && <Aviso tono="ok">Guardamos los antecedentes.</Aviso>}
@@ -108,16 +143,20 @@ function Contenido({ alumnoId }: { alumnoId: string }) {
   );
 }
 
-export function SaludDelAlumno({ alumnoId }: { alumnoId: string }) {
+export function SaludDelAlumno({ alumnoId, resumen = false, edicionIndependiente = false }: Props) {
   const titulo = useId();
   const ve = usePermiso("personas.ver-salud");
   if (!ve) return null;
   return (
-    <section className={estilos.salud} aria-labelledby={titulo}>
+    <section className={resumen ? estilos.resumen : estilos.salud} aria-labelledby={titulo}>
       <h3 id={titulo} className={estilos.titulo}>
-        Salud
+        {resumen ? "Observaciones y patologías" : "Salud"}
       </h3>
-      <Contenido alumnoId={alumnoId} />
+      <Contenido
+        alumnoId={alumnoId}
+        resumen={resumen}
+        edicionIndependiente={edicionIndependiente}
+      />
     </section>
   );
 }

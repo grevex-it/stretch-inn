@@ -61,3 +61,26 @@
   white-space: pre-wrap;
   user-select: text;
 }
+
+.resumen {
+  display: grid;
+  justify-items: start;
+  gap: var(--si-espacio-2);
+  padding: var(--si-espacio-4);
+  border: 1px solid #e6cfa7;
+  border-radius: var(--si-radio-md);
+  background: #fbf4e6;
+  color: var(--si-alerta-texto);
+}
+
+.resumen .titulo {
+  color: inherit;
+  font-size: var(--si-letra-chica);
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.resumen .texto {
+  color: inherit;
+  overflow-wrap: anywhere;
+}

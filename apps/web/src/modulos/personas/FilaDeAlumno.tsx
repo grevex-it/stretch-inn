@@ -1,5 +1,5 @@
-// Un alumno de la lista, con sus acciones. Con personas.editar, «Editar»; sin él, «Ver» y la ficha
-// en solo lectura. Dar de baja y reactivar van con personas.dar-de-baja: la baja pide
+// Un alumno de la lista, con acceso a su ficha. Dar de baja y reactivar van con
+// personas.dar-de-baja: la baja pide
 // confirmación; reactivar, no.
 import type { Alumno } from "@app/contratos";
 import { useState } from "react";
@@ -10,10 +10,9 @@ import estilos from "./FilaDeAlumno.module.css";
 
 interface Props {
   alumno: Alumno;
-  edita: boolean;
   /** Con personas.dar-de-baja: «Dar de baja» o «Reactivar». */
   daDeBaja: boolean;
-  /** Abre la ficha: para editarla o, sin personas.editar, para verla. */
+  /** Abre la ficha del alumno. */
   alAbrir: (alumno: Alumno) => void;
 }
 
@@ -60,7 +59,7 @@ function BotonDeBaja(props: {
   );
 }
 
-function Acciones({ alumno, edita, daDeBaja, alAbrir }: Props) {
+function Acciones({ alumno, daDeBaja, alAbrir }: Props) {
   const [confirmando, setConfirmando] = useState(false);
   const baja = useDarDeBaja();
   const reactivar = useReactivar();
@@ -80,7 +79,7 @@ function Acciones({ alumno, edita, daDeBaja, alAbrir }: Props) {
           alAbrir(alumno);
         }}
       >
-        {edita ? "Editar" : "Ver"}
+        Ver
       </Boton>
       {daDeBaja && (
         <BotonDeBaja

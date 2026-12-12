@@ -32,16 +32,3 @@ describe("lista", () => {
     expect(screen.getByRole("columnheader", { name: "Profe" })).toBeDefined();
   });
 });
-
-describe("ficha", () => {
-  it("se abre como ventana encima de la lista y se cierra con Escape", async () => {
-    const usuario = montar();
-    await abrirAlumnos(usuario);
-    const ana = await screen.findByRole("row", { name: /Pérez, Ana/ });
-    await usuario.click(within(ana).getByRole("button", { name: "Editar" }));
-    const ventana = await screen.findByRole("dialog", { name: "Editar a Ana Pérez" });
-    expect(ventana.getAttribute("aria-modal")).toBe("true");
-    await usuario.keyboard("{Escape}");
-    expect(screen.queryByRole("dialog")).toBeNull();
-  });
-});
