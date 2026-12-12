@@ -22,12 +22,13 @@ congelados al generarla. Cada fecha del horario fijo del alumno gasta una clase.
 - `@app/plataforma`
 - `@app/centros` (zona horaria, para el día de hoy en el centro)
 - `@app/personas` (si el alumno existe y está activo)
-- `@app/agenda` (las fechas del horario fijo del alumno, `fechasDeAlumno`)
+- `@app/agenda` (las fechas del horario fijo, `fechasDeAlumno` y `fechasDeAlumnos`)
 - `@app/contratos` (rutas HTTP)
 
 ## API pública
 
-- `crearAbonos(base, { ahora? })`: devuelve `Abonos`. Cada operación recibe el `ContextoCentro`
+- `crearAbonos(base, { ahora?, cola? })`: devuelve `Abonos`. Con `cola` publica
+  `AbonoRenovado`; sin ella (tests), no. Cada operación recibe el `ContextoCentro`
   de quien la pide y corre en su propia transacción:
   - `planes(quien, { pagina, porPagina })`: los planes del centro, por nombre, con los precios
     propios de las sedes que se ven.
@@ -47,6 +48,13 @@ congelados al generarla. Cada fecha del horario fijo del alumno gasta una clase.
     sede (`{ cuotaId, desde, clases, usadas, restantes, fin, pagada }`), aunque ya haya usado
     todas sus clases; null si no tiene. Cada fecha del horario fijo que ya terminó cuenta como
     usada. `fin` es null si no le alcanzan las fechas. Sin montos: lo ve también el profe.
+  - `renovarAbonosTerminados(quien, { sedeId, despues? })`: la renovación automática (0029).
+    Acepta al actor de sistema (`ContextoCentro<ActorCualquiera>`) y pide `abonos.asignar` en la
+    sede. A los alumnos cuya última cuota de la sede ya usó su última clase les genera la
+    siguiente, impaga, con el mismo plan y el precio de la sede, desde el día después de esa
+    clase. No renueva al alumno ni al plan de baja, ni el abono sin todas sus fechas (sin horario
+    fijo). De a 100 alumnos (por id, después de `despues`), con las lecturas en lote; devuelve
+    `{ renovadas, siguiente }` (null si no hay más). Correrla dos veces no renueva dos veces.
   - `cuotasImpagas(quien, { sedeId, pagina, porPagina })`: las impagas de la sede, la más vieja
     primero, con el nombre del alumno y `adeudado` (lo que suman todas, no solo la página).
 - Para otros módulos (`caja`, `asistencia`), con la `Transaccion` de `enContexto`:
@@ -74,7 +82,9 @@ congelados al generarla. Cada fecha del horario fijo del alumno gasta una clase.
 
 ## Eventos
 
-- Emite: _ninguno por ahora_.
+- Emite: `abonos.abono-renovado` (`AbonoRenovado`: centro, sede, alumno, cuota nueva y anterior,
+  monto, desde y clases), en la transacción de la renovación (outbox), con la cuota nueva como
+  clave de idempotencia. De acá sale el aviso de pago cuando exista `mensajeria` (0021).
 - Escucha: _ninguno_. El pago llega por `registrarPago`, en la transacción del cobro.
 
 ## Invariantes
@@ -117,7 +127,6 @@ _Ninguna por ahora._ Los precios por sede son datos, no configuración.
 - La sede de la cuota (la que define el precio) es la de las clases del alumno: un alumno tiene
   su horario fijo en una sola sede (0019).
 - **[SUPUESTO]** Permisos `abonos.ver`, `abonos.gestionar` y `abonos.asignar`.
-- Renovar los abonos que terminaron, y el aviso de pago cuando se usa la última clase, con una
-  tarea del worker (0020). Hace falta el actor de sistema y una consulta de `agenda` para muchos
-  alumnos a la vez; la renovación por calendario de 0019 se sacó.
+- El aviso de pago de la renovación (0029): espera a `mensajeria` (WAHA, 0021), que escucha
+  `abonos.abono-renovado`.
 - El profe ve si un alumno pagó, pero no tendría que ver el total adeudado (`adeudado`, 0019).
