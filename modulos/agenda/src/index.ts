@@ -20,5 +20,10 @@ export { dictadasPorDia } from "./infraestructura/dictadas-por-dia.ts";
 export { fechasEnPeriodo, type FechaEnPeriodo } from "./infraestructura/fechas-en-periodo.ts";
 export type { DictadasDelDia } from "./aplicacion/dictadas-tipos.ts";
 export { liberarLugares } from "./infraestructura/liberar-lugares.ts";
-export { fechasDeAlumno, type FechaDeAlumno } from "./infraestructura/fechas-de-alumno.ts";
+export {
+  fechasDeAlumno,
+  fechasDeAlumnos,
+  type FechaDeAlumno,
+  type PedidoDeFechas,
+} from "./infraestructura/fechas-de-alumno.ts";
 export { rutasDeAgenda } from "./http/rutas.ts";
