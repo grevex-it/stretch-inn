@@ -1,14 +1,14 @@
 # Panel web
 
 El panel del centro: React + TypeScript + Vite + TanStack Router y Query (ver
-`docs/decisiones/0004-stack.md`). Visual: `docs/decisiones/0018-identidad-visual.md` y
+`docs/decisiones/0004-stack.md`). Visual: `docs/decisiones/0028-identidad-visual-nueva.md` y
 `paquetes/ui/AGENTS.md`.
 
 ## Estructura
 
 - `src/base/`: sesión, cliente de la API, ruteo, estructura de pantalla y controles comunes. Es
   estructura (0006): no se cambia de paso desde una tarea de negocio.
-  - `fuente.ts`: carga Jost (pesos 300, 400 y 500) con `@fontsource/jost`, alojada con el
+  - `fuente.ts`: carga Inter (pesos 400, 500 y 600) con `@fontsource/inter`, alojada con el
     panel: sirve sin conexión y sin Google Fonts. `--si-fuente` la toma.
   - `api.ts`: el único lugar que hace `fetch`. `consultar(ruta, esquema)` valida la respuesta
     con el contrato; `enviar` para los cambios y `enviarYLeer` cuando hace falta la respuesta.
@@ -24,7 +24,11 @@ El panel del centro: React + TypeScript + Vite + TanStack Router y Query (ver
   - `sesion.ts`: `useSesion`, `usePermiso(permiso)` y las acciones de la sesión (entrar, salir,
     centro, sede, clave). El centro activo trae su `zonaHoraria`: toda fecha de la API viene en
     UTC y se muestra en esa zona, nunca en la del navegador.
-  - `estructura/Navegacion.tsx`: las secciones del menú. Cada una se muestra solo con su permiso.
+  - `estructura/Barra.tsx`: el menú lateral (0028): logo, centro y sede, secciones y salir. Por
+    debajo de 1024px queda una barra arriba y el resto se pliega detrás de «Menú», que se cierra
+    al elegir una sección.
+  - `estructura/Navegacion.tsx`: las secciones del menú, en dos grupos (Gestión y Finanzas); un
+    grupo sin secciones visibles no aparece. Cada una se muestra solo con su permiso.
     «Hoy» lista las clases del día de la sede activa, con un enlace directo a Asistencia si
     tiene permiso para verla.
   - `Puerta.tsx`: según la sesión muestra login, clave temporal, elegir centro o el panel. Si la

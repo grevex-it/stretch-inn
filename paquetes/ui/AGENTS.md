@@ -2,7 +2,7 @@
 
 Lo visual que comparten el panel (`apps/web`) y el portal (`apps/portal`): los tokens de la
 identidad visual, los logos y, más adelante, los componentes compartidos. Ver
-`docs/decisiones/0018-identidad-visual.md`.
+`docs/decisiones/0028-identidad-visual-nueva.md`.
 
 ## Alcance
 
@@ -23,8 +23,8 @@ identidad visual, los logos y, más adelante, los componentes compartidos. Ver
 
 - `tokens`: objeto con todos los tokens por nombre (`tokens["si-oliva-700"]`).
 - `variable(token)`: devuelve `var(--token)` para estilos armados desde TypeScript.
-- `@app/ui/tokens.css`: la hoja con las variables. `--si-fuente` nombra a Jost, pero no la carga:
-  cada app la carga alojada con ella, con `@fontsource/jost` (pesos 300, 400 y 500, 0018).
+- `@app/ui/tokens.css`: la hoja con las variables. `--si-fuente` nombra a Inter, pero no la
+  carga: cada app la carga alojada con ella, con `@fontsource/inter` (pesos 400, 500 y 600, 0028).
 
 ## Reglas de uso
 

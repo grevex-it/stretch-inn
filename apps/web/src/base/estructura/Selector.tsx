@@ -1,4 +1,4 @@
-// Selector con etiqueta para la barra del panel (centro y sede).
+// Selector con etiqueta para el menú lateral del panel (centro y sede).
 import { useId } from "react";
 import estilos from "./Selector.module.css";
 

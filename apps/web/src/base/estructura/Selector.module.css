@@ -5,27 +5,26 @@
 
 /* Pares de color controlados por el test de @app/ui. */
 .etiqueta {
-  font-size: 0.8rem;
-  font-weight: var(--si-peso-liviano);
-  color: var(--si-texto-sobre-oliva);
+  font-size: var(--si-letra-chica);
+  color: var(--si-texto-sobre-oliva-suave);
 }
 
 .lista {
-  field-sizing: content;
-  justify-self: start;
+  width: 100%;
   min-height: var(--si-alto-control-min);
-  padding: 0 6px;
+  padding: 0 var(--si-espacio-3);
   font: inherit;
-  font-size: 0.875rem;
+  font-size: var(--si-letra-chica);
+  font-weight: var(--si-peso-medio);
   color: var(--si-texto-sobre-oliva);
-  background: var(--si-oliva-900);
+  background: var(--si-oliva-600);
   color-scheme: dark;
-  border: 1px solid transparent;
+  border: 1px solid var(--si-oliva-500);
   border-radius: var(--si-radio-sm);
 }
 
 .lista:hover:not(:disabled) {
-  background: var(--si-oliva-800);
+  background: var(--si-oliva-500);
 }
 
 .lista:focus-visible {
@@ -42,8 +41,6 @@
   .lista {
     min-width: 0;
     max-width: 100%;
-    padding-inline: 4px;
-    font-size: 0.8125rem;
     text-overflow: ellipsis;
   }
 }

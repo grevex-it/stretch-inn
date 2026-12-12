@@ -6,6 +6,11 @@ _Última actualización: 02/12/2026._
 
 ## Para definir
 
+### Nombres de los tokens de color
+
+Con la identidad de 0028, `--si-oliva-…` y `--si-crema-…` ya no describen el color. Renombrarlos
+por rol (marca, fondo, superficie) es un cambio mecánico de estructura en todo el panel.
+
 ### Monitor externo
 
 Elegir el servicio que consulta `/salud` cada minuto y avisa al grupo de Telegram (0016). Opciones gratuitas: UptimeRobot, Better Stack.
