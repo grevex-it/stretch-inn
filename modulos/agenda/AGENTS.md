@@ -87,6 +87,10 @@ Para otros módulos (asistencia, abonos y reportes). Reciben la `Transaccion` de
   `empiezaEn`, `terminaEn`). No cuentan las canceladas ni las de clases en las que no estaba
   inscripto en ese momento. Arma a pedido las fechas que falten, como `semana`. Para abonos:
   cada una gasta una clase del abono (0020).
+- `fechasDeAlumnos(tx, { sedeId, pedidos })`: lo mismo para hasta 100 alumnos de la sede a la vez,
+  cada uno con su `desde` y su `cantidad` (`Map` por alumno). Cuesta lo mismo que un alumno: dos
+  consultas por tramo de semanas, no una por alumno (regla 8). La usa la renovación de abonos
+  (0029); `fechasDeAlumno` es esta con un solo pedido.
 - `dictadasPorDia(tx, { sedeId, desde, hasta, ahora })`: para los reportes (0025), no
   para pagar: las clases dictadas de la sede por día y por profe (`{ fecha, profeId, clases }`,
   `profeId` null si la clase no tiene), en orden de fecha: las que ya terminaron y no se cancelaron, con su
