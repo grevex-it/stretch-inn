@@ -29,6 +29,11 @@ por una regla.
 - `obtenerCentro(tx)`: el centro del contexto.
 - `listarSedes(tx)`: las sedes visibles para el contexto, por nombre.
 - `renombrarSede(tx, { sedeId, nombre, version })`.
+- `sedesParaTareas(base, { despues?, limite })`: la única lectura sin contexto. Los ids
+  (`centroId`, `sedeId`) de las sedes de todos los centros, por páginas ordenadas por centro y
+  sede (`limite` de 1 a 500), para que una tarea del sistema por calendario arme un trabajo por
+  sede (0026, 0029). La hace la función `security definer` `centros_sedes_para_tareas`, que no
+  devuelve nada más.
 
 ## Eventos
 

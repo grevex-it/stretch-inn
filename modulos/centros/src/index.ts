@@ -10,3 +10,4 @@ export {
   type NuevoCentro,
   type Sede,
 } from "./datos/centros.ts";
+export { sedesParaTareas, type SedeParaTarea } from "./datos/sedes-para-tareas.ts";

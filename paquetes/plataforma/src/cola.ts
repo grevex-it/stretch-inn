@@ -96,6 +96,33 @@ export async function publicar(
   });
 }
 
+/**
+ * Encola sin transacción: para una tarea planificadora que reparte trabajo antes de entrar a un
+ * contexto (0026). Con la misma clave, una sola vez mientras el trabajo exista.
+ */
+export async function encolar(
+  cola: Cola,
+  nombre: string,
+  datos: object,
+  { claveIdempotencia }: OpcionesPublicar = {},
+): Promise<void> {
+  await cola.boss.send(
+    nombre,
+    datos,
+    claveIdempotencia === undefined ? {} : { id: idDeClave(nombre, claveIdempotencia) },
+  );
+}
+
+/** Corre la tarea por calendario (cron), en la zona horaria dada. Reemplaza el horario anterior. */
+export async function programar(
+  cola: Cola,
+  nombre: string,
+  cron: string,
+  { zonaHoraria }: { zonaHoraria: string },
+): Promise<void> {
+  await cola.boss.schedule(nombre, cron, null, { tz: zonaHoraria });
+}
+
 /** Procesa una tarea. El manejador tiene que poder ejecutarse dos veces sin efecto doble. */
 export async function trabajar(
   cola: Cola,
