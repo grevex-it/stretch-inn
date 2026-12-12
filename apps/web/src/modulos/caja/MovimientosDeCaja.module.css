@@ -1,0 +1,74 @@
+/* En pantallas chicas la tabla se desliza de costado adentro del marco. */
+.marco {
+  overflow-x: auto;
+  background: var(--si-superficie);
+  border: 1px solid var(--si-borde);
+  border-radius: var(--si-radio-md);
+}
+
+/* Pares de color controlados por el test de @app/ui. */
+.tabla {
+  width: 100%;
+  color: var(--si-texto);
+  border-collapse: collapse;
+}
+
+.tabla th,
+.tabla td {
+  padding: var(--si-espacio-3) var(--si-espacio-4);
+  text-align: left;
+  vertical-align: middle;
+}
+
+.tabla thead th {
+  font-size: var(--si-letra-chica);
+  font-weight: var(--si-peso-medio);
+  color: var(--si-texto-suave);
+  white-space: nowrap;
+}
+
+.tabla tbody td {
+  border-top: 1px solid var(--si-borde);
+}
+
+.numero {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.importe {
+  font-weight: var(--si-peso-fuerte);
+}
+
+.anuladoFila .importe {
+  text-decoration: line-through;
+}
+
+.cobrado,
+.anulado {
+  display: inline-block;
+  padding: var(--si-espacio-1) var(--si-espacio-3);
+  font-size: var(--si-letra-chica);
+  font-weight: var(--si-peso-medio);
+  white-space: nowrap;
+  border-radius: var(--si-radio-pildora);
+}
+
+.cobrado {
+  color: var(--si-ok-texto);
+  background: var(--si-ok-fondo);
+}
+
+.anulado {
+  color: var(--si-neutro-texto);
+  background: var(--si-neutro-fondo);
+}
+
+.motivo {
+  color: var(--si-texto-medio);
+}
+
+.vacio {
+  margin: 0;
+  color: var(--si-texto-suave);
+}

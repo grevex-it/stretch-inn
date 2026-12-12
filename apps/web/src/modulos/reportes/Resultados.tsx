@@ -1,34 +1,24 @@
 import type { Reporte } from "@app/contratos";
 import { pesos } from "../../base/controles/ListaRemota.tsx";
-import estilos from "./Reportes.module.css";
 
-type Props = { datos: Reporte; nombres: { id: string; nombre: string }[] };
+export type Props = { datos: Reporte; nombres: { id: string; nombre: string }[] };
 const nombre = (nombres: Props["nombres"], id: string) =>
   nombres.find((s) => s.id === id)?.nombre ?? "Sede";
 
-export function Resultados({ datos, nombres }: Props) {
+/** Alumnos del centro: altas, bajas y activos al cierre del período. */
+export function AlumnosDelCentro({ alumnos }: { alumnos: NonNullable<Reporte["alumnos"]> }) {
   return (
-    <div className={estilos.resultados}>
-      <Finanzas datos={datos} nombres={nombres} />
-      <Actividad datos={datos} nombres={nombres} />
-      {datos.alumnos && (
-        <section>
-          <h2>Alumnos del centro</h2>
-          <p>
-            {datos.alumnos.altas} altas · {datos.alumnos.bajas} bajas · {datos.alumnos.activos}{" "}
-            activos al cierre
-          </p>
-          <p>Las reactivaciones no conservan la baja anterior.</p>
-        </section>
-      )}
-      {datos.caja.length + datos.gastos.length + datos.cuotas.length + datos.asistencia.length ===
-        0 &&
-        !datos.alumnos && <p>No tenés permisos para consultar datos en las sedes elegidas.</p>}
-    </div>
+    <section>
+      <h2>Alumnos del centro</h2>
+      <p>
+        {alumnos.altas} altas · {alumnos.bajas} bajas · {alumnos.activos} activos al cierre
+      </p>
+      <p>Las reactivaciones no conservan la baja anterior.</p>
+    </section>
   );
 }
 
-function Finanzas({ datos, nombres }: Props) {
+export function Finanzas({ datos, nombres }: Props) {
   const cobrado = datos.caja.reduce((s, f) => s + f.cobrado, 0);
   const gastado = datos.gastos.reduce((s, f) => s + f.gastado, 0);
   return (
@@ -66,29 +56,31 @@ function Finanzas({ datos, nombres }: Props) {
   );
 }
 
-function Saldo({ datos }: { datos: Reporte }) {
-  const cajaIds = datos.caja
-    .map((s) => s.sedeId)
-    .sort()
-    .join(",");
-  const gastoIds = datos.gastos
-    .map((s) => s.sedeId)
-    .sort()
-    .join(",");
-  if (cajaIds === "" || cajaIds !== gastoIds) return null;
+export function saldoDe(datos: Reporte): number | null {
+  const ids = (filas: { sedeId: string }[]) =>
+    filas
+      .map((s) => s.sedeId)
+      .sort()
+      .join(",");
+  if (ids(datos.caja) === "" || ids(datos.caja) !== ids(datos.gastos)) return null;
   const cobrado = datos.caja.reduce((s, f) => s + f.cobrado, 0);
-  const gastado = datos.gastos.reduce((s, f) => s + f.gastado, 0);
+  return cobrado - datos.gastos.reduce((s, f) => s + f.gastado, 0);
+}
+
+function Saldo({ datos }: { datos: Reporte }) {
+  const saldo = saldoDe(datos);
+  if (saldo === null) return null;
   return (
     <section>
       <h2>Saldo del período</h2>
       <p>
-        <strong>{pesos.format(cobrado - gastado)}</strong> · cobros menos gastos de las mismas sedes
+        <strong>{pesos.format(saldo)}</strong> · cobros menos gastos de las mismas sedes
       </p>
     </section>
   );
 }
 
-function Actividad({ datos, nombres }: Props) {
+export function Cuotas({ datos, nombres }: Props) {
   return (
     <>
       {datos.cuotas.length > 0 && (
@@ -104,6 +96,13 @@ function Actividad({ datos, nombres }: Props) {
           ))}
         </section>
       )}
+    </>
+  );
+}
+
+export function Asistencia({ datos, nombres }: Props) {
+  return (
+    <>
       {datos.asistencia.length > 0 && (
         <section>
           <h2>Asistencia</h2>

@@ -1,32 +1,34 @@
 ﻿.inicio {
   display: grid;
-  gap: var(--si-espacio-8);
-  width: min(100%, 960px);
-  margin-inline: auto;
+  gap: var(--si-espacio-6);
+  container: hoy / inline-size;
 }
 
 .cabecera,
 .agenda {
   display: grid;
-  gap: var(--si-espacio-2);
+  gap: var(--si-espacio-3);
+}
+
+.cabecera {
+  gap: var(--si-espacio-1);
 }
 
 .cabecera h1,
-.agenda h2,
-.clase h3 {
+.agenda h2 {
   margin: 0;
-  font-weight: var(--si-peso-medio);
+  font-weight: var(--si-peso-fuerte);
 }
 
 .cabecera h1 {
   font-size: var(--si-letra-titulo);
 }
 
-.agenda h2,
-.clase h3 {
+.agenda h2 {
   font-size: var(--si-letra-media);
 }
 
+/* Pares de color controlados por el test de @app/ui. */
 .inicio p {
   margin: 0;
   color: var(--si-texto-suave);
@@ -34,96 +36,4 @@
 
 .cabecera p::first-letter {
   text-transform: uppercase;
-}
-
-.lista {
-  padding: 0;
-  margin: 0;
-  list-style: none;
-  border-top: 1px solid var(--si-borde);
-}
-
-.turno {
-  display: grid;
-  grid-template-columns: 4.5em minmax(0, 1fr) auto minmax(10em, auto);
-  align-items: center;
-  gap: var(--si-espacio-4);
-  padding: var(--si-espacio-4);
-  border-bottom: 1px solid var(--si-borde);
-}
-
-.proximo {
-  background: var(--si-crema-200);
-  box-shadow: inset 3px 0 var(--si-oliva-700);
-}
-
-.hora {
-  align-self: start;
-  font-size: var(--si-letra-grande);
-  font-variant-numeric: tabular-nums;
-  font-weight: var(--si-peso-medio);
-}
-
-.clase {
-  overflow-wrap: anywhere;
-}
-
-.cantidad {
-  font-size: var(--si-letra-chica);
-  white-space: nowrap;
-}
-
-.accion {
-  display: inline-flex;
-  justify-content: center;
-  align-items: center;
-  min-height: var(--si-alto-control);
-  padding: var(--si-espacio-2) var(--si-espacio-4);
-  border: 1px solid var(--si-borde-control);
-  border-radius: var(--si-radio-md);
-  background: var(--si-superficie);
-  color: var(--si-texto);
-  font-weight: var(--si-peso-medio);
-  text-decoration: none;
-  text-align: center;
-}
-
-.accion:hover {
-  background: var(--si-crema-50);
-}
-
-.principal,
-.principal:hover {
-  border-color: var(--si-oliva-700);
-  color: var(--si-crema-50);
-  background: var(--si-oliva-700);
-}
-
-.principal:hover {
-  background: var(--si-oliva-900);
-}
-
-.accion:focus-visible {
-  outline: 2px solid var(--si-foco);
-  outline-offset: 2px;
-}
-
-.paginas {
-  display: flex;
-  justify-content: flex-end;
-  flex-wrap: wrap;
-  gap: var(--si-espacio-2);
-}
-
-@media (max-width: 600px) {
-  .turno {
-    grid-template-columns: auto minmax(0, 1fr);
-    gap: var(--si-espacio-2) var(--si-espacio-3);
-  }
-
-  .cantidad,
-  .accion {
-    grid-column: 2;
-    justify-self: start;
-  }
 }

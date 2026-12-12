@@ -1,24 +1,24 @@
-import { AnularPago } from "./AnularPago.tsx";
-import { CobrarCuota } from "./CobrarCuota.tsx";
+// Caja del día (0028): el total en una tarjeta, los movimientos en una tabla y flechas para pasar
+// de día. Cobrar una cuota queda arriba, en su desplegable.
 import { diaDeCaja } from "@app/contratos";
 import { useState } from "react";
+import { Boton } from "../../base/controles/Boton.tsx";
 import { Campo } from "../../base/controles/Campo.tsx";
-import { fechaLocal, ListaRemota, pesos, Resultados } from "../../base/controles/ListaRemota.tsx";
+import { fechaLocal, ListaRemota, pesos } from "../../base/controles/ListaRemota.tsx";
 import { usePermiso, useSesion } from "../../base/sesion.ts";
 import estilos from "./Caja.module.css";
-
-const medios = {
-  efectivo: "Efectivo",
-  transferencia: "Transferencia",
-};
+import { CobrarCuota } from "./CobrarCuota.tsx";
+import { MovimientosDeCaja } from "./MovimientosDeCaja.tsx";
 
 export function Caja() {
   const permitido = usePermiso("caja.ver");
   const { data } = useSesion();
   const centro = data?.centroActivo;
   return (
-    <section className={estilos.caja}>
-      <h1 className={estilos.titulo}>Caja</h1>
+    <section className={estilos.caja} aria-labelledby="titulo-caja">
+      <h1 id="titulo-caja" className={estilos.titulo}>
+        Caja del día
+      </h1>
       {permitido && centro ? (
         centro.sedeActiva === "todas" ? (
           <p>Elegí una sede en la barra para consultar su caja.</p>
@@ -36,15 +36,44 @@ export function Caja() {
   );
 }
 
+/** Suma días a una fecha AAAA-MM-DD, sin pasar por la zona del navegador. */
+function moverDia(dia: string, dias: number): string {
+  return new Date(Date.parse(`${dia}T00:00:00Z`) + dias * 86_400_000).toISOString().slice(0, 10);
+}
+
+function ElegirDia({ dia, alCambiar }: { dia: string; alCambiar: (dia: string) => void }) {
+  return (
+    <div className={estilos.dia}>
+      <Boton
+        variante="secundario"
+        etiqueta="Día anterior"
+        alHacerClic={() => {
+          alCambiar(moverDia(dia, -1));
+        }}
+      >
+        ‹
+      </Boton>
+      <Campo etiqueta="Día de caja" tipo="date" valor={dia} alCambiar={alCambiar} />
+      <Boton
+        variante="secundario"
+        etiqueta="Día siguiente"
+        alHacerClic={() => {
+          alCambiar(moverDia(dia, 1));
+        }}
+      >
+        ›
+      </Boton>
+    </div>
+  );
+}
+
 function Pagos({ sede, zona }: { sede: string; zona: string }) {
   const [dia, cambiarDia] = useState(() => fechaLocal(zona));
   const ruta = `/caja/pagos?sede=${sede}&dia=${dia}`;
   return (
     <>
       <CobrarCuota sede={sede} />
-      <div className={estilos.dia}>
-        <Campo etiqueta="Día de caja" tipo="date" valor={dia} alCambiar={cambiarDia} />
-      </div>
+      <ElegirDia dia={dia} alCambiar={cambiarDia} />
       {dia && (
         <ListaRemota
           key={ruta}
@@ -52,39 +81,16 @@ function Pagos({ sede, zona }: { sede: string; zona: string }) {
           esquema={diaDeCaja}
           mostrar={(datos, alIrA) => (
             <>
-              <h2 className={estilos.total}>Total cobrado: {pesos.format(datos.cobrado)}</h2>
-              <Resultados
-                datos={datos}
-                alIrA={alIrA}
-                fila={(pago) => (
-                  <li key={pago.id} className={estilos.pago}>
-                    <p className={estilos.dato}>
-                      <strong className={estilos.monto}>{pesos.format(pago.monto)}</strong> ·{" "}
-                      {medios[pago.medio]} · {horaLocal(pago.registradoEn, zona)}
-                    </p>
-                    {pago.anuladoEn ? (
-                      <p className={estilos.dato}>
-                        <span className={estilos.anulado}>Anulado</span> {pago.motivoAnulacion}
-                      </p>
-                    ) : (
-                      <AnularPago id={pago.id} />
-                    )}
-                  </li>
-                )}
-              />
+              <section className={estilos.total} aria-labelledby="total-cobrado">
+                <h2 id="total-cobrado">Total cobrado</h2>
+                <p className={estilos.monto}>{pesos.format(datos.cobrado)}</p>
+                <p className={estilos.detalle}>Sin contar los anulados.</p>
+              </section>
+              <MovimientosDeCaja datos={datos} alIrA={alIrA} zona={zona} />
             </>
           )}
         />
       )}
     </>
   );
-}
-
-function horaLocal(instante: string, zona: string) {
-  const hora = new Intl.DateTimeFormat("es-AR", {
-    timeZone: zona,
-    hour: "2-digit",
-    minute: "2-digit",
-  });
-  return hora.format(new Date(instante));
 }

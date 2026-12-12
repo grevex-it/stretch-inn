@@ -1,0 +1,26 @@
+.resumen {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--si-espacio-2);
+}
+
+/* Pares de color controlados por el test de @app/ui. */
+.dato {
+  padding: var(--si-espacio-1) var(--si-espacio-3);
+  font-size: var(--si-letra-chica);
+  font-weight: var(--si-peso-fuerte);
+  font-variant-numeric: tabular-nums;
+  color: var(--si-neutro-texto);
+  background: var(--si-neutro-fondo);
+  border-radius: var(--si-radio-pildora);
+}
+
+.presentes {
+  color: var(--si-ok-texto);
+  background: var(--si-ok-fondo);
+}
+
+.ausentes {
+  color: var(--si-ausencia-texto);
+  background: var(--si-ausencia-fondo);
+}

@@ -1,36 +1,128 @@
-﻿.pagina {
+.pagina {
   display: grid;
   gap: var(--si-espacio-4);
   color: var(--si-texto);
 }
+
 .pagina h1 {
   margin: 0;
   font-size: var(--si-letra-titulo);
-  font-weight: var(--si-peso-medio);
+  font-weight: var(--si-peso-fuerte);
 }
+
 .filtros {
   display: flex;
-  gap: var(--si-espacio-4);
   flex-wrap: wrap;
+  gap: var(--si-espacio-4);
   align-items: end;
 }
+
+.ayuda {
+  flex-basis: 100%;
+  margin: 0;
+}
+
 .filtros label {
   display: grid;
   gap: var(--si-espacio-2);
 }
+
 .filtros select {
   min-height: 48px;
   font: inherit;
 }
+
 .resultados {
   display: grid;
   gap: var(--si-espacio-4);
 }
-.resultados section {
-  border-top: 1px solid var(--si-texto-medio);
-  padding-top: var(--si-espacio-2);
+
+/* Las pestañas se deslizan de costado si no entran. */
+.pestanas {
+  display: flex;
+  gap: var(--si-espacio-1);
+  overflow-x: auto;
+  border-bottom: 1px solid var(--si-borde);
 }
-.resultados h2 {
-  font-size: var(--si-letra-grande);
+
+/* Pares de color controlados por el test de @app/ui. */
+.pestana {
+  min-height: var(--si-alto-control-min);
+  padding: var(--si-espacio-2) var(--si-espacio-4);
+  font: inherit;
   font-weight: var(--si-peso-medio);
+  color: var(--si-texto-suave);
+  white-space: nowrap;
+  cursor: pointer;
+  background: none;
+  border: 0;
+  border-bottom: 3px solid transparent;
+}
+
+.pestana:hover {
+  color: var(--si-texto);
+}
+
+.pestana[aria-selected="true"] {
+  font-weight: var(--si-peso-fuerte);
+  color: var(--si-texto);
+  border-bottom-color: var(--si-oliva-700);
+}
+
+.pestana:focus-visible {
+  outline: 2px solid var(--si-foco);
+  outline-offset: -2px;
+}
+
+.panel {
+  display: grid;
+  gap: var(--si-espacio-4);
+}
+
+.panel section {
+  display: grid;
+  gap: var(--si-espacio-2);
+  padding: var(--si-espacio-4) var(--si-espacio-5);
+  background: var(--si-superficie);
+  border: 1px solid var(--si-borde);
+  border-radius: var(--si-radio-md);
+}
+
+.panel h2 {
+  margin: 0;
+  font-size: var(--si-letra-grande);
+  font-weight: var(--si-peso-fuerte);
+}
+
+.panel p {
+  margin: 0;
+}
+
+.numeros {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+  gap: var(--si-espacio-3);
+  margin: 0;
+}
+
+.numero {
+  display: grid;
+  gap: var(--si-espacio-1);
+  padding: var(--si-espacio-4) var(--si-espacio-5);
+  background: var(--si-superficie);
+  border: 1px solid var(--si-borde);
+  border-radius: var(--si-radio-md);
+}
+
+.numero dt {
+  font-size: var(--si-letra-chica);
+  font-weight: var(--si-peso-medio);
+  color: var(--si-texto-suave);
+}
+
+.numero dd {
+  margin: 0;
+  font-size: var(--si-letra-titulo);
+  font-weight: var(--si-peso-fuerte);
+  font-variant-numeric: tabular-nums;
 }

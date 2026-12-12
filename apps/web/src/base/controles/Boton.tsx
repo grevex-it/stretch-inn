@@ -12,6 +12,8 @@ interface Props {
   ocupado?: boolean;
   "aria-expanded"?: boolean;
   "aria-pressed"?: boolean;
+  /** El nombre que se anuncia cuando el botón muestra solo un símbolo. */
+  etiqueta?: string;
   alHacerClic?: () => void;
 }
 
@@ -23,6 +25,7 @@ export function Boton({
   ocupado = false,
   "aria-expanded": expandido,
   "aria-pressed": presionado,
+  etiqueta,
   alHacerClic,
 }: Props) {
   return (
@@ -33,6 +36,7 @@ export function Boton({
       aria-busy={ocupado || undefined}
       aria-expanded={expandido}
       aria-pressed={presionado}
+      aria-label={etiqueta}
       onClick={alHacerClic}
     >
       {children}

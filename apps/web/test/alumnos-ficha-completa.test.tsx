@@ -213,7 +213,7 @@ describe("solo lectura", () => {
     expect(screen.getByText("01/03/2024")).toBeDefined();
     expect(screen.getByText("Marta (madre)")).toBeDefined();
     expect(screen.getByRole("link", { name: "11 4444-5555" })).toBeDefined();
-    expect(screen.getByText("Lore")).toBeDefined();
+    expect(within(screen.getByRole("dialog")).getByText("Lore")).toBeDefined();
     expect(screen.queryByRole("button", { name: "Editar" })).toBeNull();
     expect(servidor.pedidos.some((p) => p.clave.startsWith("GET /api/alumnos/profes"))).toBe(false);
   });

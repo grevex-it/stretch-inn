@@ -35,6 +35,7 @@ it("muestra resultados por sede y evita un saldo con alcances distintos", async 
   });
   const usuario = montarPanel();
   await usuario.click(await screen.findByRole("link", { name: "Reportes" }));
+  await usuario.click(await screen.findByRole("tab", { name: "Finanzas" }));
   expect(await screen.findByText(/Norte:.*500/)).toBeDefined();
   expect(screen.getByText(/Sur:.*100/)).toBeDefined();
   expect(screen.queryByText("Saldo del período")).toBeNull();
