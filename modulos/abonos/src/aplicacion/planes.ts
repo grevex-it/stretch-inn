@@ -6,6 +6,7 @@ import {
   ok,
   puede,
   sedesVisibles,
+  type ActorCualquiera,
   type ContextoCentro,
   type Permiso,
   type Resultado,
@@ -27,7 +28,7 @@ export const PLAN_INEXISTENTE = falla("plan-inexistente", "Ese plan no existe.")
 const enAlgunaSede = (quien: ContextoCentro, permiso: Permiso) =>
   sedesVisibles(quien).some((sede) => puede(quien, permiso, sede));
 
-export const enSede = (quien: ContextoCentro, permiso: Permiso, sedeId: string) =>
+export const enSede = (quien: ContextoCentro<ActorCualquiera>, permiso: Permiso, sedeId: string) =>
   puede(quien, permiso, id<"Sede">(sedeId));
 
 /** Los planes del centro, por nombre, con los precios propios de las sedes que se ven. */

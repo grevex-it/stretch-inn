@@ -1,6 +1,7 @@
 // Lo que los abonos necesitan de afuera (ver docs/decisiones/0003): la base, personas y centros.
-import type { ContextoCentro, Dinero, Resultado } from "@app/nucleo";
+import type { ActorCualquiera, ContextoCentro, Dinero, Resultado } from "@app/nucleo";
 import type { EstadoDelAbono } from "../dominio/estado.ts";
+import type { AbonoRenovado } from "../dominio/eventos.ts";
 import type { DatosDePlan, ErrorDePlan } from "../dominio/plan.ts";
 
 export interface Pagina {
@@ -113,6 +114,21 @@ export interface RepositorioAbonos {
   ): Promise<PaginaDe<Cuota> & { adeudado: Dinero }>;
   /** Hasta 100 alumnos del centro (personas), por id. */
   alumnos(ids: readonly string[]): Promise<Map<string, NonNullable<CuotaImpaga["alumno"]>>>;
+  /** Los planes del centro con esos ids. */
+  planesPorId(ids: readonly string[]): Promise<Map<string, Omit<Plan, "preciosDeSede">>>;
+  /** La cuota vigente más nueva de cada alumno en la sede, por alumno, después de `despues`. */
+  ultimasCuotasDeSede(pedido: {
+    sedeId: string;
+    despues: string | undefined;
+    limite: number;
+  }): Promise<Cuota[]>;
+  /** Las fechas del horario fijo de hasta 100 alumnos de la sede, de una vez (agenda). */
+  fechasDeAlumnos(pedido: {
+    sedeId: string;
+    pedidos: readonly { alumnoId: string; desde: string; cantidad: number }[];
+  }): Promise<Map<string, FechaDeClase[]>>;
+  /** Encola el evento en esta transacción (outbox): si no confirma, el evento tampoco queda. */
+  publicarAbonoRenovado(evento: AbonoRenovado): Promise<void>;
 }
 
 export type ErrorDeAbonos =
@@ -174,6 +190,19 @@ export interface Abonos {
     quien: ContextoCentro,
     pedido: { alumnoId: string; sedeId: string },
   ): Promise<Resultado<AbonoDelAlumno | null, ErrorDeAbonos>>;
+  /**
+   * Renueva los abonos de la sede que terminaron (0029), de a 100 alumnos después de `despues`.
+   * Acepta al actor de sistema. `siguiente` es desde dónde seguir, o null si no hay más.
+   */
+  renovarAbonosTerminados(
+    quien: ContextoCentro<ActorCualquiera>,
+    pedido: { sedeId: string; despues?: string },
+  ): Promise<
+    Resultado<
+      { renovadas: { alumnoId: string; cuotaId: string }[]; siguiente: string | null },
+      ErrorDeAbonos
+    >
+  >;
   /** Las impagas de la sede, la más vieja primero. */
   cuotasImpagas(
     quien: ContextoCentro,
