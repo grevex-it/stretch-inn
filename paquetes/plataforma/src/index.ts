@@ -21,6 +21,8 @@ export {
   COLA_FALLIDOS,
   crearCola,
   declararTarea,
+  encolar,
+  programar,
   publicar,
   trabajar,
   type Cola,

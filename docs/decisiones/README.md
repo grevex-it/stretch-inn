@@ -30,5 +30,6 @@ Una decisión por archivo, con su contexto y su porqué. Una decisión aceptada 
 | [0025](0025-pago-a-profes-fuera-del-sistema.md)    | El pago a los profes no lo calcula el sistema               |
 | [0026](0026-actor-de-sistema.md)                   | Actor de sistema para las tareas del worker                 |
 | [0028](0028-identidad-visual-nueva.md)             | Identidad visual nueva                                      |
+| [0029](0029-renovacion-automatica-del-abono.md)    | Renovación automática del abono                             |
 
 Temas abiertos: [`../pendientes.md`](../pendientes.md).

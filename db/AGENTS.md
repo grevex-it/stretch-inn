@@ -100,6 +100,10 @@ las suyas con datos de dos centros y sedes distintas (ver `modulos/centros/test/
 - La cola (pg-boss, esquema `pgboss`) la instala y actualiza `pnpm db:migrar` con el dueño;
   `app_usuario` la usa sin poder cambiar su estructura. Se usa con `publicar` / `trabajar` de
   `@app/plataforma`, que guardan el evento en la misma transacción del cambio (outbox).
+  Una tarea planificadora, que reparte trabajo antes de entrar a un contexto, encola con
+  `encolar` (sin transacción) y se programa por calendario con `programar` (0029).
+- `centros_sedes_para_tareas` (`sedesParaTareas` de `@app/centros`): los ids de las sedes de
+  todos los centros, por páginas, para esas tareas. Otorgada a `app_usuario`, no a `app_sistema`.
 - El esquema `logs` queda fuera del test de aislamiento: son datos de la plataforma y su
   `centro_id` sirve para filtrar, no para aislar.
 - El contexto lo fija cada transacción con `set_config('app.centro_id', …, true)` y

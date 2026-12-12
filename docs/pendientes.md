@@ -90,9 +90,9 @@ Casi todo quedó respondido en 0019 y 0020. Falta:
 Lo que quedó abierto de la pila de asistencia, abonos, caja y worker. Lo que ya respondió Stretch
 Inn está en 0019; los supuestos menores de cada módulo, en su `AGENTS.md`.
 
-- **Centros y sedes que recorre el worker** (estructura): el actor de sistema ya está (0026).
-  Falta lo que la 0026 deja como propuesta: las sedes activas paginadas desde `centros` y la
-  tarea planificadora. Se hace en el PR del aviso de última clase, por WAHA (0020, 0021).
+- **Centros y sedes que recorre el worker** (estructura): el actor de sistema ya está (0026) y
+  las sedes por páginas también (`sedesParaTareas`, 0029). Falta la tarea planificadora de la
+  renovación (0029). El aviso de pago por WAHA espera a `mensajeria` (0021).
 - **Railway:** crear el servicio del worker (`pnpm --filter @app/worker start`) con la misma
   `DATABASE_URL` que la API.
 
