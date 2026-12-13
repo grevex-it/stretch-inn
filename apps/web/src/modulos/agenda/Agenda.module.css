@@ -11,11 +11,20 @@
   color: var(--si-texto);
 }
 
-/* «Camas de la sede» y «Nueva clase», uno debajo del otro con el mismo espacio que separa a
-   los desplegables en el resto del panel. */
-.desplegables {
-  display: grid;
+/* El título y, a la derecha, la acción principal: «+ Nueva clase». */
+.encabezado {
+  display: flex;
+  flex-wrap: wrap;
   gap: var(--si-espacio-3);
+  align-items: center;
+  justify-content: space-between;
+}
+
+/* Los ajustes de la sede (camas, profes), secundarios y en una fila. */
+.ajustes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--si-espacio-2);
 }
 
 /* Cada clase: el nombre, debajo el dato y, al final, las acciones. */
@@ -35,17 +44,12 @@
   color: var(--si-texto-medio);
 }
 
-/* «Editar clase» y «Ver inscriptos» en la misma fila. El desplegable abierto ocupa todo el
-   ancho, para que su formulario no quede apretado al lado del botón. */
+/* «Editar clase» y «Ver inscriptos» en la misma fila. */
 .acciones {
   display: flex;
   flex-wrap: wrap;
   gap: var(--si-espacio-3);
   align-items: start;
-}
-
-.acciones > details[open] {
-  flex-basis: 100%;
 }
 
 /* «Ver inscriptos» con el aspecto del botón secundario; marcado, el de la clase abierta. */

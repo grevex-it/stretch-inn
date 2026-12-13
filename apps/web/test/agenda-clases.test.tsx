@@ -48,8 +48,12 @@ it("muestra el dato de la clase debajo del nombre y las dos acciones juntas", as
     /^StretchingLunes · 18:30 · 60 min · Norte.*3 de 10 lugares ocupados · Activa.*Editar clase.*Ver inscriptos$/,
   );
 
-  const editar = screen.getByText("Editar clase").closest("details");
+  const editar = screen.getByRole("button", { name: "Editar clase" });
   const ver = screen.getByRole("button", { name: "Ver inscriptos" });
-  expect(editar?.parentElement).toBe(ver.parentElement);
-  expect(editar?.parentElement).not.toBe(clase);
+  expect(editar.parentElement).toBe(ver.parentElement);
+  expect(editar.parentElement).not.toBe(clase);
+
+  // Editar se abre en una hoja, como en las apps conocidas, no en un desplegable.
+  await usuario.click(editar);
+  expect(screen.getByRole("dialog", { name: "Editar clase" })).toBeDefined();
 });
