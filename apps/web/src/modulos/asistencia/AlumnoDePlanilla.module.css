@@ -1,0 +1,74 @@
+/* La fila del diseño (0028). Pares de color controlados por el test de @app/ui. */
+.datos {
+  display: flex;
+  gap: var(--si-espacio-3);
+  align-items: flex-start;
+  min-width: 0;
+}
+
+.texto {
+  display: grid;
+  gap: var(--si-espacio-1);
+  min-width: 0;
+}
+
+.avatar {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  font-size: 0.8125rem;
+  font-weight: var(--si-peso-fuerte);
+  color: var(--si-ok-texto);
+  background: var(--si-ok-fondo);
+  border-radius: 50%;
+}
+
+/* Presente y ausente juntos, como dos botones de una misma pastilla. */
+.marca {
+  display: inline-flex;
+  gap: var(--si-espacio-1);
+  padding: var(--si-espacio-1);
+  background: var(--si-crema-100);
+  border-radius: var(--si-radio-md);
+}
+
+.opcion {
+  display: inline-grid;
+  place-items: center;
+  width: var(--si-alto-control);
+  height: var(--si-alto-control-min);
+  padding: 0;
+  color: var(--si-texto-suave);
+  cursor: pointer;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 9px;
+}
+
+.opcion:hover:not(:disabled) {
+  background: var(--si-superficie);
+}
+
+.opcion:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+.opcion:focus-visible {
+  outline: 2px solid var(--si-foco);
+  outline-offset: 2px;
+}
+
+.presente[aria-pressed="true"] {
+  color: var(--si-ok-texto);
+  background: var(--si-ok-fondo);
+  border-color: var(--si-ok-texto);
+}
+
+.ausente[aria-pressed="true"] {
+  color: var(--si-ausencia-texto);
+  background: var(--si-ausencia-fondo);
+  border-color: var(--si-ausencia-texto);
+}

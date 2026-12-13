@@ -24,3 +24,26 @@
   color: var(--si-ausencia-texto);
   background: var(--si-ausencia-fondo);
 }
+
+/* La barra del diseño: ocupa la fila entera; cada parte crece según cuántos hay. */
+.barra {
+  display: flex;
+  flex: 1 1 100%;
+  gap: 2px;
+  height: 8px;
+  overflow: hidden;
+  background: var(--si-crema-100);
+  border-radius: var(--si-radio-pildora);
+}
+
+.parteDePresentes {
+  background: var(--si-ok-texto);
+}
+
+.parteDeAusentes {
+  background: var(--si-ausencia-texto);
+}
+
+.parteSinMarcar {
+  background: var(--si-crema-200);
+}

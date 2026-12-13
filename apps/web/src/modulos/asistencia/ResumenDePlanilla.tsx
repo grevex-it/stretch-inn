@@ -1,5 +1,5 @@
 // Cuántos presentes, ausentes y sin marcar hay en la página de la planilla (0028), contando lo
-// marcado que todavía no se guardó.
+// marcado que todavía no se guardó, con la barra del diseño: verde los presentes, rojo los ausentes.
 import type { PlanillaDeAsistencia } from "@app/contratos";
 import type { Marcas } from "./lotes.ts";
 import estilos from "./ResumenDePlanilla.module.css";
@@ -27,6 +27,18 @@ export function ResumenDePlanilla({
   const sinMarcar = alumnos.length - presentes - ausentes;
   return (
     <div className={estilos.resumen} role="group" aria-label="Resumen de la planilla">
+      <div
+        className={estilos.barra}
+        role="progressbar"
+        aria-label="Marcados"
+        aria-valuemin={0}
+        aria-valuemax={alumnos.length}
+        aria-valuenow={presentes + ausentes}
+      >
+        <span className={estilos.parteDePresentes} style={{ flexGrow: presentes }} />
+        <span className={estilos.parteDeAusentes} style={{ flexGrow: ausentes }} />
+        <span className={estilos.parteSinMarcar} style={{ flexGrow: sinMarcar }} />
+      </div>
       <span className={`${estilos.dato} ${estilos.presentes}`}>
         {contar(presentes, "presente", "presentes")}
       </span>
