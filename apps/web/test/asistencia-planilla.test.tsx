@@ -91,9 +91,10 @@ it("después de avisar la ausencia se cierra, sin «Confirmar» a la vista", asy
 
   const ana = (await screen.findByText(/Avisó ausencia/)).closest("li");
   if (!ana) throw new Error("Falta la fila de Ana.");
-  // El desplegable quedó cerrado: «Confirmar» no está a la vista hasta abrirlo de nuevo.
-  const anular = within(ana).getByText("Anular aviso de ausencia").closest("details");
-  expect(anular?.open).toBe(false);
-  expect(anular?.contains(within(ana).getByRole("button", { name: "Confirmar" }))).toBe(true);
+  // La hoja se cerró: «Confirmar» no queda a la vista hasta volver a abrirla.
+  expect(screen.queryByRole("dialog")).toBeNull();
+  expect(screen.queryByRole("button", { name: "Confirmar" })).toBeNull();
+  await usuario.click(within(ana).getByRole("button", { name: "Anular aviso de ausencia" }));
+  expect(screen.getByRole("dialog", { name: "Anular aviso de ausencia" })).toBeDefined();
   expect(servidor.pedidos.filter((p) => p.clave === `POST ${PLANILLA}/avisos`)).toHaveLength(1);
 });

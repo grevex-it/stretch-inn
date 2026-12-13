@@ -4,7 +4,8 @@ import { useConsultaDelOrigen } from "../../base/origen.ts";
 import { reglasDeRecuperacion, type ReglasDeRecuperacion } from "@app/contratos";
 import { consultar } from "../../base/api.ts";
 import { Aviso, mensajeDe } from "../../base/controles/Aviso.tsx";
-import { FormularioDesplegable, FormularioRemoto } from "../../base/controles/FormularioRemoto.tsx";
+import { FormularioRemoto } from "../../base/controles/FormularioRemoto.tsx";
+import { AccionEnHoja } from "../../base/controles/Hoja.tsx";
 import { usePermiso } from "../../base/sesion.ts";
 import estilos from "./ReglasDeLaSede.module.css";
 
@@ -12,9 +13,12 @@ export function ReglasDeLaSede({ sede }: { sede: string }) {
   const configurar = usePermiso("asistencia.configurar");
   if (!configurar) return null;
   return (
-    <FormularioDesplegable titulo="Reglas de recuperación de la sede">
-      <Reglas sede={sede} />
-    </FormularioDesplegable>
+    // Un ajuste, no la acción de la pantalla: con su ancho, no a lo ancho de la grilla.
+    <div className={estilos.ajuste}>
+      <AccionEnHoja etiqueta="Reglas de recuperación de la sede">
+        <Reglas sede={sede} />
+      </AccionEnHoja>
+    </div>
   );
 }
 
