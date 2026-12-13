@@ -3,6 +3,14 @@
   gap: var(--si-espacio-4);
 }
 
+.encabezado {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--si-espacio-3);
+  align-items: center;
+  justify-content: space-between;
+}
+
 .titulo {
   margin: 0;
   font-size: var(--si-letra-titulo);

@@ -110,8 +110,8 @@ El panel del centro: React + TypeScript + Vite + TanStack Router y Query (ver
     un número por tema (`ResumenDeReportes.tsx`), una pestaña por tema que trae el reporte y Clases
     por profe. Cada sección solo con las sedes permitidas y alumnos solo del centro.
   - `caja/`: el día de caja de una sede (flechas para pasar de día, el total en una tarjeta y los
-    movimientos en una tabla, `MovimientosDeCaja.tsx`), cobrar una cuota (efectivo o transferencia)
-    y anular.
+    movimientos en una tabla, `MovimientosDeCaja.tsx`), cobrar una cuota (efectivo o transferencia;
+    «+ Cobrar cuota» es la acción principal, junto al título) y anular, las dos en hojas.
     Ofrece `AnularPago`.
   - `gastos/`: gastos de una sede entre dos días (mes actual por defecto), total del período
     sin anulados y lista paginada, agrupada por día (`GastosPorDia.tsx`). Carga con `gastos.cargar`, clave estable por contenido para
