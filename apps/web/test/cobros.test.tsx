@@ -72,7 +72,11 @@ it("muestra el inicio y las clases de la cuota, y cobra con efectivo o transfere
   });
   const usuario = montarPanel();
   await usuario.click(await screen.findByRole("link", { name: "Caja" }));
-  await usuario.click(await screen.findByText("Cobrar cuota"));
+  // Cobrar es la acción principal de Caja: arriba, y se completa en una hoja.
+  const cobrar = await screen.findByRole("button", { name: "Cobrar cuota" });
+  expect(cobrar.closest("section > div")?.querySelector("h1")?.textContent).toBe("Caja del día");
+  await usuario.click(cobrar);
+  expect(screen.getByRole("dialog", { name: "Cobrar cuota" })).toBeDefined();
   await usuario.type(screen.getByLabelText("Buscar alumno"), "Ana");
   await usuario.click(await screen.findByRole("button", { name: "Ana Pérez" }));
 

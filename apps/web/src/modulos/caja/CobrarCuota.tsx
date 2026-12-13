@@ -1,7 +1,8 @@
 import { BuscarAlumno } from "../../base/controles/BuscarAlumno.tsx";
 import { paginaDeCuotas, pedidoDeCobro, type Cuota } from "@app/contratos";
 import { useRef, useState } from "react";
-import { FormularioDesplegable, FormularioRemoto } from "../../base/controles/FormularioRemoto.tsx";
+import { FormularioRemoto } from "../../base/controles/FormularioRemoto.tsx";
+import { AccionEnHoja } from "../../base/controles/Hoja.tsx";
 import { ListaRemota, pesos, Resultados } from "../../base/controles/ListaRemota.tsx";
 import { usePermiso } from "../../base/sesion.ts";
 import { textoDelCiclo } from "../abonos/ciclo.ts";
@@ -13,10 +14,10 @@ export function CobrarCuota({ sede }: { sede: string }) {
   const [alumno, elegir] = useState<{ id: string; nombre: string }>();
   if (!permitido) return null;
   return (
-    <FormularioDesplegable titulo="Cobrar cuota">
+    <AccionEnHoja etiqueta="Cobrar cuota" principal>
       <BuscarAlumno alElegir={elegir} />
       {alumno && <Cuotas key={alumno.id} alumno={alumno} sede={sede} />}
-    </FormularioDesplegable>
+    </AccionEnHoja>
   );
 }
 

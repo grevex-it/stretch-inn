@@ -16,9 +16,14 @@ export function Caja() {
   const centro = data?.centroActivo;
   return (
     <section className={estilos.caja} aria-labelledby="titulo-caja">
-      <h1 id="titulo-caja" className={estilos.titulo}>
-        Caja del día
-      </h1>
+      <div className={estilos.encabezado}>
+        <h1 id="titulo-caja" className={estilos.titulo}>
+          Caja del día
+        </h1>
+        {permitido && centro && centro.sedeActiva !== "todas" && (
+          <CobrarCuota sede={centro.sedeActiva} />
+        )}
+      </div>
       {permitido && centro ? (
         centro.sedeActiva === "todas" ? (
           <p>Elegí una sede en la barra para consultar su caja.</p>
@@ -72,7 +77,6 @@ function Pagos({ sede, zona }: { sede: string; zona: string }) {
   const ruta = `/caja/pagos?sede=${sede}&dia=${dia}`;
   return (
     <>
-      <CobrarCuota sede={sede} />
       <ElegirDia dia={dia} alCambiar={cambiarDia} />
       {dia && (
         <ListaRemota

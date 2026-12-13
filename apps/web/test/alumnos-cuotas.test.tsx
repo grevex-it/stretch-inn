@@ -119,7 +119,8 @@ describe("anular un cobro desde la ficha", () => {
     // Solo la cuota pagada se puede anular.
     expect(within(impaga as HTMLElement).queryByText("Anular pago")).toBeNull();
 
-    await usuario.click(within(pagada as HTMLElement).getByText("Anular pago"));
+    await usuario.click(within(pagada as HTMLElement).getByRole("button", { name: "Anular pago" }));
+    expect(screen.getByRole("dialog", { name: "Anular pago" })).toBeDefined();
     await usuario.type(screen.getByLabelText("Motivo de la anulación"), "Cobro repetido");
     // Anulado el pago, la API devuelve la cuota impaga y sin pago.
     servidor.responder(CUOTAS, pagina([cuota(PAGADA, "2026-11-02", null, null)]));
