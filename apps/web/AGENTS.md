@@ -47,7 +47,7 @@ El panel del centro: React + TypeScript + Vite + TanStack Router y Query (ver
     `ListaRemota` y `FormularioRemoto` para listas y formularios contra la API, y
     `BuscarAlumno` para elegir un alumno (un `Campo` de búsqueda y cada resultado como una fila
     que se toca entera). `AccionDeAlumno` busca un alumno y confirma una acción con él (inscribir,
-    reservar una recuperación): al confirmar bien vuelve a empezar, sin búsqueda ni alumno
+    reservar una recuperación), en una hoja que queda abierta para seguir con otro: al confirmar bien vuelve a empezar, sin búsqueda ni alumno
     elegido, y avisa «Listo: <nombre>.»; si la API lo rechaza, queda como estaba, con el motivo.
     `ListaRemota` muestra `Esqueleto` mientras carga: filas grises con la forma de lo que viene
     y «Cargando…» solo para el lector de pantalla.
