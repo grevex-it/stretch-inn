@@ -24,9 +24,13 @@ El panel del centro: React + TypeScript + Vite + TanStack Router y Query (ver
   - `sesion.ts`: `useSesion`, `usePermiso(permiso)` y las acciones de la sesión (entrar, salir,
     centro, sede, clave). El centro activo trae su `zonaHoraria`: toda fecha de la API viene en
     UTC y se muestra en esa zona, nunca en la del navegador.
-  - `estructura/Barra.tsx`: el menú lateral (0028): logo, centro y sede, secciones y salir. Por
-    debajo de 1024px queda una barra arriba y el resto se pliega detrás de «Menú», que se cierra
-    al elegir una sección.
+  - `estructura/Barra.tsx`: el menú lateral (0028): logo, centro y sede, secciones y salir. En
+    una pantalla ancha pero baja (hasta 820px de alto) se compacta para entrar sin desplazarse.
+    Por debajo de 1024px (`pantalla.ts`, `useEsAngosta`) arriba queda solo la marca, y el resto
+    se abre como una hoja desde abajo con «Más», sobre un fondo que la cierra al tocarlo.
+  - `estructura/Pestanas.tsx`: pestañas abajo en pantalla angosta, como en las apps del
+    teléfono: Hoy, Alumnos, Asistencia y Caja (cada una con su permiso) y «Más». Elegir una
+    sección cierra la hoja.
   - `estructura/Navegacion.tsx`: las secciones del menú, en dos grupos (Gestión y Finanzas); un
     grupo sin secciones visibles no aparece. Cada una se muestra solo con su permiso.
     «Hoy» (`Inicio.tsx`) muestra el resumen del día (`ResumenDelDia.tsx`: clases y lugares
@@ -43,11 +47,17 @@ El panel del centro: React + TypeScript + Vite + TanStack Router y Query (ver
     `ListaRemota` y `FormularioRemoto` para listas y formularios contra la API, y
     `BuscarAlumno` para elegir un alumno (un `Campo` de búsqueda y cada resultado como una fila
     que se toca entera). `AccionDeAlumno` busca un alumno y confirma una acción con él (inscribir,
-    reservar una recuperación): al confirmar bien vuelve a empezar, sin búsqueda ni alumno
+    reservar una recuperación), en una hoja que queda abierta para seguir con otro: al confirmar bien vuelve a empezar, sin búsqueda ni alumno
     elegido, y avisa «Listo: <nombre>.»; si la API lo rechaza, queda como estaba, con el motivo.
+    `ListaRemota` muestra `Esqueleto` mientras carga: filas grises con la forma de lo que viene
+    y «Cargando…» solo para el lector de pantalla.
     `FormularioRemoto` acepta `alGuardar`, que corre después de guardar bien y de volver a
-    consultar los datos. `FormularioDesplegable` es el único desplegable del
-    panel: título de 48px con el aspecto del botón secundario y el contenido en una tarjeta crema que
+    consultar los datos.
+    `AccionEnHoja` (`Hoja.tsx`) es un botón que abre su contenido en una hoja: desde abajo en el
+    celular y como ventana desde 768px. Con `principal` es el botón lleno con «+» (crear). El
+    contenido se monta al abrir y recibe `cerrar`; se cierra también con «Cerrar», Escape o
+    tocando el fondo, y el foco vuelve al botón. Reemplaza de a poco a `FormularioDesplegable`,
+    el desplegable que queda: título de 48px con el aspecto del botón secundario y el contenido en una tarjeta crema que
     ocupa el ancho disponible.
 - `src/modulos/<modulo>/`: pantallas de cada módulo. Una carpeta por módulo, como en el backend.
   - `identidad/`: pantalla Equipo (lista, alta, clave temporal, bloqueo). La clave temporal se
@@ -134,6 +144,36 @@ index.ts`), como en el backend (regla 4). Ahí se exporta solo lo pensado para o
   controla su test.
 - Textos de la interfaz en español con voseo («Guardá», «Elegí la sede»). Los mensajes de error
   de la API ya vienen para el usuario: se muestran tal cual.
+
+## Reglas de diseño (UI/UX)
+
+El panel se tiene que sentir como las apps que el equipo ya usa todos los días (WhatsApp, Mercado
+Pago, Instagram, Google Calendar): lo conocido no hay que aprenderlo (ley de Jakob). Antes de
+inventar un patrón, buscá el de la app conocida equivalente.
+
+- **Navegación:** en celular, pestañas abajo con lo más usado y «Más» para el resto; en la compu,
+  menú lateral fijo. Volver, arriba a la izquierda.
+- **Una acción principal por pantalla:** un solo botón lleno (oliva); el resto, secundarios. Crear
+  va en un botón «+» y se completa en una hoja desde abajo (celular) o en una ventana (compu); no
+  en desplegables apilados.
+- **Buscar filtra mientras se escribe**, sin botón «Buscar».
+- **Respuesta inmediata:** lo que se marca se ve marcado al instante (optimista) y solo si falla
+  se avisa. Para lo reversible, aviso abajo con «Deshacer» en vez de pedir confirmación; lo
+  destructivo y sin vuelta, lejos de lo frecuente y con confirmación.
+- **Cinco estados diseñados en cada lista o pantalla:** cargando (esqueleto), vacío (qué hacer,
+  con su botón), error (qué pasó y cómo seguir), parcial y lleno.
+- **Escalas fijas:** espacios de 4 en 4 y la escala tipográfica de `@app/ui`; nada de valores
+  sueltos. Más espacio entre grupos que dentro de un grupo.
+- **Tocar con el dedo:** blancos de 44×44px como mínimo (48px los controles) y 8px entre ellos.
+  Con mouse, en el menú lateral, alcanzan 36px.
+- **Lenguaje del centro y verbos concretos:** «Cobrar $35.000», «Debe», «Recupera el jueves»; no
+  «Aceptar» ni «estado: pendiente». Montos y fechas siempre con el mismo formato.
+- **Accesibilidad AA:** contraste de 4,5:1 en texto; el color nunca es la única señal; todo se
+  usa con teclado, con el foco visible; cada campo con su etiqueta.
+- **Responsive de verdad:** cambia la distribución, no solo el tamaño (una tabla pasa a tarjetas
+  en el celular). Sin desborde horizontal de 390px a 2560px ni con zoom. Se verifica en 390×844,
+  768×1024, 1280×720, 1366×768, 1440×900, 1920×1080 y 2560×1440.
+- **Movimiento corto y con sentido** (150 a 300ms), y ninguno con `prefers-reduced-motion`.
 
 ## Desarrollo
 

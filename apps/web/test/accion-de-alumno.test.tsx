@@ -46,7 +46,9 @@ async function abrirInscriptos(alInscribir: Respuesta = { estado: 201, cuerpo: {
 }
 
 async function elegirAna(usuario: Awaited<ReturnType<typeof abrirInscriptos>>["usuario"]) {
-  await usuario.click(await screen.findByText("Inscribir alumno"));
+  await usuario.click(await screen.findByRole("button", { name: "Inscribir alumno" }));
+  // Se completa en una hoja, que queda abierta para seguir con otro alumno.
+  expect(screen.getByRole("dialog", { name: "Inscribir alumno" })).toBeDefined();
   await usuario.type(screen.getByRole("searchbox", { name: "Buscar alumno" }), "Ana");
   await usuario.click(await screen.findByRole("button", { name: "Ana Pérez" }));
 }

@@ -26,6 +26,7 @@ const trazos = {
   reportes: ["M3 3v18h18", "M8 17v-5M13 17V8M18 17v-8"],
   menu: ["M4 6h16M4 12h16M4 18h16"],
   cerrar: ["M18 6 6 18", "m6 6 12 12"],
+  mas: ["M12 5v14M5 12h14"],
 } as const;
 
 export type NombreDeIcono = keyof typeof trazos;

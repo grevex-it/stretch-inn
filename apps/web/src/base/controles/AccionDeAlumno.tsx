@@ -1,17 +1,19 @@
-// Buscar un alumno y confirmar una acción con él (inscribirlo, reservarle una recuperación). Al
+// Buscar un alumno y confirmar una acción con él (inscribirlo, reservarle una recuperación), en una
+// hoja. Al
 // confirmar bien vuelve a empezar, sin búsqueda ni alumno elegido, para no dejar «Confirmar» listo
 // para repetir, y avisa con quién se hizo. Si la API lo rechaza, queda como estaba, con el motivo.
 import { useState } from "react";
 import { Aviso } from "./Aviso.tsx";
 import { BuscarAlumno } from "./BuscarAlumno.tsx";
-import { FormularioDesplegable, FormularioRemoto } from "./FormularioRemoto.tsx";
+import { FormularioRemoto } from "./FormularioRemoto.tsx";
+import { AccionEnHoja } from "./Hoja.tsx";
 import estilos from "./AccionDeAlumno.module.css";
 
 export function AccionDeAlumno({ ruta, etiqueta }: { ruta: string; etiqueta: string }) {
   const [vuelta, empezarDeNuevo] = useState(0);
   const [listo, anotar] = useState<string>();
   return (
-    <FormularioDesplegable titulo={etiqueta}>
+    <AccionEnHoja etiqueta={etiqueta}>
       <Eleccion
         key={vuelta}
         ruta={ruta}
@@ -28,7 +30,7 @@ export function AccionDeAlumno({ ruta, etiqueta }: { ruta: string; etiqueta: str
           <Aviso tono="ok">{`Listo: ${listo}.`}</Aviso>
         </div>
       )}
-    </FormularioDesplegable>
+    </AccionEnHoja>
   );
 }
 

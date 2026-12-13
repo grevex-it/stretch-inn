@@ -1,0 +1,107 @@
+.disparador {
+  display: inline-flex;
+  gap: var(--si-espacio-2);
+  align-items: center;
+  justify-content: center;
+}
+
+/* Celular: hoja desde abajo, a todo el ancho. */
+.hoja {
+  position: fixed;
+  inset: auto 0 0;
+  width: 100%;
+  max-width: none;
+  max-height: 90dvh;
+  margin: 0;
+  padding: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  color: var(--si-texto);
+  background: var(--si-crema-50);
+  border: 1px solid var(--si-borde);
+  border-bottom: 0;
+  border-radius: var(--si-radio-lg) var(--si-radio-lg) 0 0;
+  box-shadow: 0 -12px 48px rgb(24 32 21 / 24%);
+}
+
+.hoja::backdrop {
+  background: rgb(20 28 19 / 40%);
+}
+
+:global(body):has(.hoja[open]) {
+  overflow: hidden;
+}
+
+.encabezado {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: flex;
+  gap: var(--si-espacio-3);
+  align-items: center;
+  padding: var(--si-espacio-3) var(--si-espacio-3) var(--si-espacio-3) var(--si-espacio-5);
+  background: var(--si-superficie);
+  border-bottom: 1px solid var(--si-borde);
+}
+
+.titulo {
+  flex: 1;
+  margin: 0;
+  font-size: var(--si-letra-grande);
+  font-weight: var(--si-peso-medio);
+}
+
+.cerrar {
+  display: inline-grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  color: var(--si-texto-suave);
+  cursor: pointer;
+  background: transparent;
+  border: 0;
+  border-radius: var(--si-radio-sm);
+}
+
+.cerrar:hover {
+  color: var(--si-texto);
+  background: var(--si-crema-200);
+}
+
+.cerrar:focus-visible {
+  outline: 2px solid var(--si-foco);
+  outline-offset: 2px;
+}
+
+.contenido {
+  display: grid;
+  gap: var(--si-espacio-4);
+  padding: var(--si-espacio-5) var(--si-espacio-5)
+    calc(var(--si-espacio-5) + env(safe-area-inset-bottom));
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .hoja[open] {
+    animation: subir 200ms ease-out;
+  }
+}
+
+@keyframes subir {
+  from {
+    transform: translateY(24px);
+    opacity: 0;
+  }
+}
+
+/* Compu y tablet: ventana centrada. */
+@media (min-width: 768px) {
+  .hoja {
+    inset: 0;
+    width: min(600px, calc(100% - 48px));
+    max-height: min(85dvh, 840px);
+    margin: auto;
+    border-bottom: 1px solid var(--si-borde);
+    border-radius: var(--si-radio-lg);
+    box-shadow: 0 24px 80px rgb(24 32 21 / 32%);
+  }
+}

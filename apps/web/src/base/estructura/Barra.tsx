@@ -1,13 +1,11 @@
 // Menú lateral (0028): marca, centro y sede con los que se trabaja, secciones y salir (0017). Con
 // un solo centro o una sola sede no hay nada que elegir: se muestra el nombre. En pantallas
-// angostas queda una barra arriba y el resto se pliega detrás de «Menú».
+// angostas queda arriba solo la marca, y el resto se abre como una hoja desde «Más» (Pestanas).
 import type { EstadoDeSesion } from "@app/contratos";
 import logo from "@app/ui/assets/logo-crema.png";
-import { useId } from "react";
 import { useTransicion } from "../recarga-sesion.ts";
 import { useElegirCentro, useElegirSede, useSalir } from "../sesion.ts";
 import estilos from "./Barra.module.css";
-import { Icono } from "./Iconos.tsx";
 import { Navegacion } from "./Navegacion.tsx";
 import { Selector } from "./Selector.tsx";
 
@@ -16,8 +14,10 @@ type CentroActivo = NonNullable<EstadoDeSesion["centroActivo"]>;
 interface Props {
   centros: EstadoDeSesion["centros"];
   centro: CentroActivo;
+  /** En pantalla angosta el panel se ve solo abierto; en ancha, siempre. */
+  angosta: boolean;
   abierto: boolean;
-  alAlternar: () => void;
+  idPanel: string;
   alElegir: () => void;
 }
 
@@ -100,31 +100,22 @@ function Salir({ centro }: Pick<Props, "centro">) {
   );
 }
 
-export function Barra({ centros, centro, abierto, alAlternar, alElegir }: Props) {
-  const idPanel = useId();
+export function Barra({ centros, centro, angosta, abierto, idPanel, alElegir }: Props) {
   return (
     <header className={estilos.barra}>
       <div className={estilos.cabecera}>
         <img className={estilos.logo} src={logo} alt="Stretch Inn" />
-        <button
-          type="button"
-          className={estilos.menu}
-          aria-expanded={abierto}
-          aria-controls={idPanel}
-          onClick={alAlternar}
-        >
-          <Icono nombre={abierto ? "cerrar" : "menu"} />
-          Menú
-        </button>
       </div>
-      <div id={idPanel} className={estilos.panel} data-abierto={abierto}>
-        <div className={estilos.lugar}>
-          <SelectorDeCentro centros={centros} centro={centro} />
-          <SelectorDeSede centros={centros} centro={centro} />
+      {(!angosta || abierto) && (
+        <div id={idPanel} className={estilos.panel}>
+          <div className={estilos.lugar}>
+            <SelectorDeCentro centros={centros} centro={centro} />
+            <SelectorDeSede centros={centros} centro={centro} />
+          </div>
+          <Navegacion alElegir={alElegir} />
+          <Salir centro={centro} />
         </div>
-        <Navegacion alElegir={alElegir} />
-        <Salir centro={centro} />
-      </div>
+      )}
     </header>
   );
 }
