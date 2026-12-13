@@ -21,6 +21,7 @@ Elegir el servicio que consulta `/salud` cada minuto y avisa al grupo de Telegra
 - Rol `app_usuario` sin superusuario ni `BYPASSRLS` (ver 0002).
 - Backups automáticos de Railway más un `pg_dump` diario a un almacenamiento externo.
 - Infraestructura definida en el repo: verificar el formato vigente de configuración como código de Railway antes de armarlo.
+- Alta de un centro en producción: `pnpm alta-centro` necesita llegar a la base con `DATABASE_URL_MIGRACIONES`, que en Railway es privada. Se corre dentro del servicio `api` (`railway ssh`), que ya tiene esa variable. El alta desde soporte (0008) lo reemplaza.
 
 ### Dominio propio
 
