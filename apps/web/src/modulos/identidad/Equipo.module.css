@@ -1,19 +1,19 @@
 .equipo {
   display: grid;
-  gap: 16px;
+  gap: var(--si-espacio-4);
 }
 
 .encabezado {
   display: flex;
   flex-wrap: wrap;
-  gap: 12px;
+  gap: var(--si-espacio-3);
   align-items: center;
   justify-content: space-between;
 }
 
 .titulo {
   margin: 0;
-  font-size: 1.5rem;
+  font-size: var(--si-letra-titulo);
   font-weight: var(--si-peso-medio);
   color: var(--si-texto);
 }
@@ -21,6 +21,25 @@
 .enlaces {
   display: flex;
   flex-wrap: wrap;
-  gap: 12px;
+  gap: var(--si-espacio-3);
   align-items: center;
+}
+
+/* «Roles» con el aspecto del botón secundario: se ve que se puede tocar. */
+.roles {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--si-alto-control);
+  padding: 0 var(--si-espacio-4);
+  font-weight: var(--si-peso-medio);
+  color: var(--si-texto);
+  text-decoration: none;
+  background: var(--si-superficie);
+  border: 1px solid var(--si-borde-control);
+  border-radius: var(--si-radio-md);
+}
+
+.roles:focus-visible {
+  outline: 2px solid var(--si-foco);
+  outline-offset: 2px;
 }

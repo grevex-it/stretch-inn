@@ -31,6 +31,8 @@ function conEquipo(extra: Record<string, Respuesta> = {}) {
 
 async function completarAlta(usuario: UserEvent) {
   await usuario.click(await screen.findByRole("button", { name: "Sumar persona" }));
+  // El alta se completa en una hoja, como en las apps conocidas.
+  expect(screen.getByRole("dialog", { name: "Sumar persona" })).toBeDefined();
   await usuario.type(screen.getByLabelText("Nombre"), "Caro");
   await usuario.type(screen.getByLabelText("Email"), "caro@ejemplo.com");
   await usuario.selectOptions(await screen.findByLabelText("Rol"), "Recepción");
@@ -51,6 +53,8 @@ describe("sumar persona", () => {
     await completarAlta(usuario);
 
     const clave = await screen.findByRole("region", { name: "Clave temporal de Caro" });
+    // La hoja se cerró: la clave queda en la pantalla, a la vista.
+    expect(screen.queryByRole("dialog")).toBeNull();
     expect(within(clave).getByText("abcd-efgh-jkmn")).toBeDefined();
     expect(within(clave).getByText(/no la vamos a volver a mostrar/)).toBeDefined();
     expect(servidor.pedidos.find((p) => p.clave === "POST /api/equipo")?.cuerpo).toEqual({

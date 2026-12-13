@@ -128,14 +128,18 @@ export function FilaDeIntegrante(props: Props) {
       <th scope="row" className={estilos.nombre}>
         {integrante.nombre}
       </th>
-      <td>{integrante.email}</td>
-      <td>{roles(integrante, nombresDeSedes)}</td>
-      <td>
+      <td className={estilos.dato} data-etiqueta="Email">
+        {integrante.email}
+      </td>
+      <td className={estilos.dato} data-etiqueta="Roles">
+        {roles(integrante, nombresDeSedes)}
+      </td>
+      <td className={estilos.estado}>
         <span className={integrante.activo ? estilos.activo : estilos.bloqueado}>
           {integrante.activo ? "Activo" : "Bloqueado"}
         </span>
       </td>
-      <td>
+      <td className={estilos.celdaAcciones}>
         <div className={estilos.acciones}>
           <Boton
             variante="secundario"
