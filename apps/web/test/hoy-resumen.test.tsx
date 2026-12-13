@@ -40,6 +40,7 @@ function turno(
     terminaEn: `${DIA}T${hasta}:00.000Z`,
     cancelada,
     profeId: null,
+    profe: null,
   };
 }
 

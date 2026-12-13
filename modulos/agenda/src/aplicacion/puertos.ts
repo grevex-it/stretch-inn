@@ -45,6 +45,9 @@ export interface FechaDeClase {
   profeId: string | null;
 }
 
+/** La fecha con el nombre de quien la da (null sin profe), para mostrarla. */
+export type FechaConProfe = FechaDeClase & { profe: string | null };
+
 /** Corre dentro de enContexto: RLS limita al centro y a las sedes visibles. */
 export interface RepositorioAgenda extends RepositorioDeProfes, RepositorioDeCamas {
   zonaHoraria(): Promise<string>;
@@ -149,7 +152,7 @@ export interface Agenda {
   semana(
     quien: ContextoCentro,
     filtro: Pagina & { sedeId: string; desde: string },
-  ): Promise<Resultado<PaginaDe<FechaDeClase>, ErrorDeAgenda>>;
+  ): Promise<Resultado<PaginaDe<FechaConProfe>, ErrorDeAgenda>>;
   fijarCancelada(
     quien: ContextoCentro,
     cambio: { id: string; cancelada: boolean },

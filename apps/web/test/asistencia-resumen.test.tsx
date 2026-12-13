@@ -35,6 +35,7 @@ it("cuenta presentes, ausentes y sin marcar, y suma lo que se marca", async () =
         terminaEn: `${DIA}T23:30:00.000Z`,
         cancelada: false,
         profeId: null,
+        profe: null,
       },
     ]),
     [`GET ${PLANILLA}?pagina=1`]: planilla([

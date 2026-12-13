@@ -39,7 +39,8 @@ cancelación de una fecha. Las inscripciones fijas de alumnos en cada clase, con
     profe queda como estaba.
   - `fijarActiva(quien, { id, activa })`: baja y reactivación.
   - `semana(quien, { sedeId, desde, pagina, porPagina })`: las fechas de los 7 días desde
-    `desde`, armadas a pedido.
+    `desde`, armadas a pedido, cada una con `profe`: el nombre de quien la da (una sola consulta
+    de nombres por página).
   - `fijarCancelada(quien, { id, cancelada })`.
   - `inscribir(quien, { claseId, alumnoId })` y `darDeBajaInscripcion(quien, { id })`.
   - `inscriptos(quien, { claseId, pagina, porPagina })`: los vigentes por orden de inscripción,

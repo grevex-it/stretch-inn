@@ -86,6 +86,8 @@ export const ocurrencia = z.object({
   cancelada: z.boolean(),
   /** Quién la da: el reemplazo de la fecha, o el profe de la clase. */
   profeId: z.uuid().nullable(),
+  /** Su nombre, o null sin profe. */
+  profe: z.string().nullable(),
 });
 
 export const paginaDeOcurrencias = paginaDe(ocurrencia);

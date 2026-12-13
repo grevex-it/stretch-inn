@@ -87,6 +87,7 @@ it("guarda el fijo y el reemplazo con permiso de Agenda, sin permisos de Persona
             terminaEn: "2026-11-02T21:00:00.000Z",
             cancelada: false,
             profeId: null,
+            profe: null,
           },
         ],
       },
