@@ -11,14 +11,19 @@
 }
 
 .filtros {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--si-espacio-4);
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--si-espacio-3);
   align-items: end;
 }
 
+/* En el celular la sede ocupa la fila; «Desde» y «Hasta» van lado a lado debajo. */
+.ayuda,
+.filtros > label {
+  grid-column: 1 / -1;
+}
+
 .ayuda {
-  flex-basis: 100%;
   margin: 0;
 }
 
@@ -27,9 +32,35 @@
   gap: var(--si-espacio-2);
 }
 
+.filtros :is(select, input) {
+  width: 100%;
+  min-width: 0;
+}
+
+/* Mismo aspecto que los campos del panel (controles/Campo). */
 .filtros select {
-  min-height: 48px;
+  min-height: var(--si-alto-control);
+  padding-inline: var(--si-espacio-3);
   font: inherit;
+  color: var(--si-texto);
+  background: var(--si-superficie);
+  border: 1px solid var(--si-borde-control);
+  border-radius: var(--si-radio-sm);
+}
+
+.filtros select:focus-visible {
+  outline: 2px solid var(--si-foco);
+  outline-offset: 2px;
+}
+
+@media (min-width: 768px) {
+  .filtros {
+    grid-template-columns: repeat(3, minmax(0, 200px));
+  }
+
+  .filtros > label {
+    grid-column: auto;
+  }
 }
 
 .resultados {
