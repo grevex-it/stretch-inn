@@ -69,3 +69,52 @@
   flex-basis: 100%;
   margin: 0;
 }
+
+/* Celular: cada alumno es una tarjeta (como un contacto), no una fila que se desliza de costado. */
+@media (max-width: 767px) {
+  .fila {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: var(--si-espacio-2) var(--si-espacio-3);
+    padding: var(--si-espacio-4);
+    margin-bottom: var(--si-espacio-3);
+    background: var(--si-superficie);
+    border: 1px solid var(--si-borde);
+    border-radius: var(--si-radio-md);
+  }
+
+  .fila > * {
+    padding: 0;
+    border-top: 0;
+  }
+
+  .nombre {
+    display: flex;
+    align-items: center;
+    white-space: normal;
+  }
+
+  .estado {
+    grid-row: 1;
+    grid-column: 2;
+    align-self: center;
+  }
+
+  [data-etiqueta] {
+    display: flex;
+    grid-column: 1 / -1;
+    gap: var(--si-espacio-2);
+    font-size: var(--si-letra-chica);
+  }
+
+  [data-etiqueta]::before {
+    min-width: 56px;
+    color: var(--si-texto-suave);
+    content: attr(data-etiqueta);
+  }
+
+  .celdaAcciones {
+    grid-column: 1 / -1;
+    padding-top: var(--si-espacio-2);
+  }
+}

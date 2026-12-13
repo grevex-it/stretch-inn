@@ -112,21 +112,23 @@ export function FilaDeAlumno(props: Props) {
         </span>
         {alumno.apellido}, {alumno.nombre}
       </th>
-      <td>
+      <td data-etiqueta="Celular">
         {alumno.telefono ?? (
           <span className={estilos.falta} title="Falta el celular">
             Falta
           </span>
         )}
       </td>
-      <td className={estilos.numero}>{alumno.documento ?? "—"}</td>
-      <td>{alumno.profeNombre ?? "—"}</td>
-      <td>
+      <td className={estilos.numero} data-etiqueta="DNI">
+        {alumno.documento ?? "—"}
+      </td>
+      <td data-etiqueta="Profe">{alumno.profeNombre ?? "—"}</td>
+      <td className={estilos.estado}>
         <span className={alumno.activo ? estilos.activo : estilos.baja}>
           {alumno.activo ? "Activo" : "De baja"}
         </span>
       </td>
-      <td>
+      <td className={estilos.celdaAcciones}>
         <Acciones {...props} />
       </td>
     </tr>

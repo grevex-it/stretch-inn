@@ -122,11 +122,22 @@ describe("lista", () => {
     await abrirAlumnos(usuario);
     expect(await screen.findByText("Todavía no hay alumnos cargados.")).toBeDefined();
     expect(screen.queryByRole("table")).toBeNull();
+    expect(screen.queryByText(/para cargar el primero/)).toBeNull();
+  });
+
+  it("sin alumnos y con permiso para sumar, dice cómo empezar", async () => {
+    servidorFalso({
+      "GET /api/sesion": enCentro(UNA_SEDE, { permisos: EDITA }),
+      "GET /api/alumnos?pagina=1": pagina([]),
+    });
+    const usuario = montarPanel();
+    await abrirAlumnos(usuario);
+    expect(await screen.findByText("Tocá «Sumar alumno» para cargar el primero.")).toBeDefined();
   });
 });
 
 describe("buscador, bajas y páginas", () => {
-  it("busca al enviar y vuelve a la página 1", async () => {
+  it("busca mientras se escribe, sin botón y sin un pedido por letra", async () => {
     const servidor = servidorFalso({
       "GET /api/sesion": enCentro(UNA_SEDE, { permisos: VE }),
       "GET /api/alumnos?pagina=1": LISTA,
@@ -134,11 +145,13 @@ describe("buscador, bajas y páginas", () => {
     });
     const usuario = montarPanel();
     await abrirAlumnos(usuario);
-    await usuario.type(screen.getByLabelText("Buscar"), "pérez ana{Enter}");
+    expect(screen.queryByRole("button", { name: "Buscar" })).toBeNull();
+    await usuario.type(screen.getByLabelText("Buscar"), "pérez ana");
     await vi.waitFor(() => {
       expect(screen.queryByRole("row", { name: /Zapata, Bea/ })).toBeNull();
     });
     expect(servidor.pedidos.some((p) => p.clave.includes("buscar=p%C3%A9rez%20ana"))).toBe(true);
+    expect(servidor.pedidos.some((p) => p.clave.endsWith("buscar=p"))).toBe(false);
   });
 
   it("si la búsqueda no encuentra a nadie, lo dice", async () => {
@@ -149,7 +162,7 @@ describe("buscador, bajas y páginas", () => {
     });
     const usuario = montarPanel();
     await abrirAlumnos(usuario);
-    await usuario.type(screen.getByLabelText("Buscar"), "xyz{Enter}");
+    await usuario.type(screen.getByLabelText("Buscar"), "xyz");
     expect(await screen.findByText("No encontramos alumnos con «xyz».")).toBeDefined();
   });
 
