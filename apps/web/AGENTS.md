@@ -97,7 +97,8 @@ El panel del centro: React + TypeScript + Vite + TanStack Router y Query (ver
     Avisar o anular la ausencia y anular una recuperación también: al confirmar, la hoja se cierra. La planilla
     (`Planilla.tsx`) se abre desde Hoy o dentro de su fila en Asistencia, con el foco en su título.
     Arriba de la lista, `ResumenDePlanilla.tsx` cuenta presentes, ausentes y sin marcar de la página,
-    con lo marcado sin guardar. «Marcar todos presentes» completa los estados vacíos, por página si hay varias. Las ausencias
+    con lo marcado sin guardar, y lo muestra en una barra (0028). Cada alumno (`AlumnoDePlanilla.tsx`)
+    lleva sus iniciales y presente y ausente a la vista, como dos botones; el elegido queda apretado. «Marcar todos presentes» completa los estados vacíos, por página si hay varias. Las ausencias
     se pueden marcar por alumno y un solo «Guardar planilla» manda lo que cambió. Lo sin guardar
     se señala, se puede quitar y vive por fecha (`lotes.ts`): no se pierde al ver otra fecha, al
     paginar ni si falla una
