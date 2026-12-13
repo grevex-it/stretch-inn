@@ -119,12 +119,15 @@ El panel del centro: React + TypeScript + Vite + TanStack Router y Query (ver
     movimientos en una tabla, `MovimientosDeCaja.tsx`), cobrar una cuota (efectivo o transferencia;
     «+ Cobrar cuota» es la acción principal, junto al título) y anular, las dos en hojas.
     Ofrece `AnularPago`.
-  - `gastos/`: gastos de una sede entre dos días (mes actual por defecto), total del período
-    sin anulados y lista paginada, agrupada por día (`GastosPorDia.tsx`). Carga con `gastos.cargar` («+ Nuevo gasto», junto al título, en una hoja que queda abierta para
-    cargar otro), clave estable por contenido para
-    reintentos y formulario nuevo después de guardar. Anulación con motivo (`gastos.anular`),
-    conservando el historial. El menú y la consulta requieren `gastos.ver`; en «Todas mis sedes»
-    pide elegir una sede. El consolidado queda para reportes.
+  - `gastos/`: como el diseño (0028). A la izquierda, cargar un gasto siempre a la vista
+    (`NuevoGasto.tsx`, con `gastos.cargar`): ¿Cuánto?, ¿En qué?, la categoría en botones, el
+    medio (efectivo de entrada) y la fecha (hoy); queda vacío para cargar otro, con clave estable
+    por contenido para reintentos. A la derecha, «Últimos gastos» de un período (mes actual por
+    defecto; «Filtrar» abre Desde y Hasta): el total del período sin anulados y la lista paginada,
+    agrupada por día con su total (`GastosPorDia.tsx`). Cada gasto muestra el ícono de su
+    categoría y de su medio (`iconos.tsx`); «Más acciones» ofrece anular con motivo
+    (`gastos.anular`), conservando el historial. El menú y la consulta requieren `gastos.ver`; en
+    «Todas mis sedes» pide elegir una sede. El consolidado queda para reportes.
 
 ## Reglas
 
