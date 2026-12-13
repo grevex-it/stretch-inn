@@ -16,9 +16,11 @@
   width: 100%;
 }
 
-/* A la altura del campo: debajo de la etiqueta. */
-.bajas {
-  margin-top: calc(1.5em + var(--si-espacio-2));
+/* Al lado del campo (desde 768px), a la altura del campo y no de la etiqueta. */
+@media (min-width: 768px) {
+  .bajas {
+    margin-top: calc(1.5em + var(--si-espacio-2));
+  }
 }
 
 .bajas {

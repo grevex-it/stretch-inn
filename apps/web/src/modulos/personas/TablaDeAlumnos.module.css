@@ -41,17 +41,23 @@
   color: var(--si-texto);
 }
 
-/* Celular: tarjetas en vez de tabla. Los encabezados quedan para el lector de pantalla. */
-@media (max-width: 767px) {
+/* Celular y tablet: tarjetas en vez de tabla. Los encabezados quedan para el lector de pantalla. */
+@media (max-width: 1023px) {
   .marco {
     overflow: visible;
     background: none;
     border: 0;
   }
 
-  .tabla,
-  .tabla tbody {
+  .tabla {
     display: block;
+  }
+
+  /* Tarjetas de al menos 300px: una columna en el celular, dos o más en tablet. */
+  .tabla tbody {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr));
+    gap: var(--si-espacio-3);
   }
 
   .tabla thead {

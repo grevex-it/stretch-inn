@@ -70,14 +70,13 @@
   margin: 0;
 }
 
-/* Celular: cada alumno es una tarjeta (como un contacto), no una fila que se desliza de costado. */
-@media (max-width: 767px) {
+/* Celular y tablet: cada alumno es una tarjeta (como un contacto), no una fila que se desliza de costado. */
+@media (max-width: 1023px) {
   .fila {
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto;
     gap: var(--si-espacio-2) var(--si-espacio-3);
     padding: var(--si-espacio-4);
-    margin-bottom: var(--si-espacio-3);
     background: var(--si-superficie);
     border: 1px solid var(--si-borde);
     border-radius: var(--si-radio-md);
