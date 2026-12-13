@@ -33,6 +33,7 @@ describe("el día de caja", () => {
       porPagina: 50,
       total: 1,
       cobrado: 30_000,
+      porMedio: { efectivo: 30_000, transferencia: 0 },
       elementos: [
         {
           id: UUID,
@@ -44,6 +45,7 @@ describe("el día de caja", () => {
           registradoEn: "2026-11-09T15:00:00.000Z",
           anuladoEn: null,
           motivoAnulacion: null,
+          alumno: "Ana Pérez",
         },
       ],
     };
