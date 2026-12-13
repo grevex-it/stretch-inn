@@ -14,9 +14,18 @@ export function Gastos() {
   const centro = data?.centroActivo;
   return (
     <section className={estilos.gastos} aria-labelledby="titulo-gastos">
-      <h1 id="titulo-gastos" className={estilos.titulo}>
-        Gastos
-      </h1>
+      <div className={estilos.encabezado}>
+        <h1 id="titulo-gastos" className={estilos.titulo}>
+          Gastos
+        </h1>
+        {permitido && centro && centro.sedeActiva !== "todas" && (
+          <NuevoGasto
+            key={centro.id + centro.sedeActiva}
+            sede={centro.sedeActiva}
+            zona={centro.zonaHoraria}
+          />
+        )}
+      </div>
       {!permitido || !centro ? (
         <p>No tenés acceso a Gastos.</p>
       ) : centro.sedeActiva === "todas" ? (
@@ -45,7 +54,6 @@ function GastosDeSede({ sede, zona }: { sede: string; zona: string }) {
   const ruta = `/gastos?sede=${sede}&desde=${desde}&hasta=${hasta}`;
   return (
     <>
-      <NuevoGasto sede={sede} zona={zona} />
       <div className={estilos.filtros}>
         <Campo
           etiqueta="Desde"

@@ -1,7 +1,8 @@
 import { CATEGORIAS_DE_GASTO, pedidoDeGasto } from "@app/contratos";
 import { useRef, useState } from "react";
 import { Aviso } from "../../base/controles/Aviso.tsx";
-import { FormularioDesplegable, FormularioRemoto } from "../../base/controles/FormularioRemoto.tsx";
+import { FormularioRemoto } from "../../base/controles/FormularioRemoto.tsx";
+import { AccionEnHoja } from "../../base/controles/Hoja.tsx";
 import { fechaLocal } from "../../base/controles/ListaRemota.tsx";
 import { usePermiso } from "../../base/sesion.ts";
 import { categorias } from "./textos.ts";
@@ -11,7 +12,7 @@ export function NuevoGasto({ sede, zona }: { sede: string; zona: string }) {
   const [guardados, guardar] = useState(0);
   if (!permitido) return null;
   return (
-    <FormularioDesplegable titulo="Nuevo gasto">
+    <AccionEnHoja etiqueta="Nuevo gasto" principal>
       {guardados > 0 && <Aviso tono="ok">Gasto guardado.</Aviso>}
       <Carga
         key={guardados}
@@ -21,7 +22,7 @@ export function NuevoGasto({ sede, zona }: { sede: string; zona: string }) {
           guardar((cantidad) => cantidad + 1);
         }}
       />
-    </FormularioDesplegable>
+    </AccionEnHoja>
   );
 }
 

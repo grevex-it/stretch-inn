@@ -43,7 +43,12 @@ it("consulta el mes, carga y reintenta sin duplicar; después permite un gasto n
   await usuario.click(await screen.findByRole("link", { name: "Gastos" }));
   expect(await screen.findByText("Elementos de limpieza")).toBeDefined();
   expect(screen.getByRole("heading", { name: /Total gastado/ }).textContent).toContain("25.000");
-  await usuario.click(screen.getByText("Nuevo gasto"));
+  // Cargar es la acción principal: junto al título, y se completa en una hoja que queda abierta
+  // para cargar otro.
+  const nuevo = screen.getByRole("button", { name: "Nuevo gasto" });
+  expect(nuevo.closest("section > div")?.querySelector("h1")?.textContent).toBe("Gastos");
+  await usuario.click(nuevo);
+  expect(screen.getByRole("dialog", { name: "Nuevo gasto" })).toBeDefined();
   await usuario.type(screen.getByLabelText("Monto en pesos"), "25000");
   await usuario.selectOptions(screen.getByLabelText("Categoría"), "insumos");
   await usuario.selectOptions(screen.getByLabelText("Medio de pago"), "efectivo");
@@ -82,7 +87,8 @@ it("anula con motivo y actualiza el total conservando el historial", async () =>
   });
   const usuario = montarPanel();
   await usuario.click(await screen.findByRole("link", { name: "Gastos" }));
-  await usuario.click(await screen.findByText("Anular gasto"));
+  await usuario.click(await screen.findByRole("button", { name: "Anular gasto" }));
+  expect(screen.getByRole("dialog", { name: "Anular gasto" })).toBeDefined();
   await usuario.type(screen.getByLabelText("Motivo de la anulación"), "Duplicado");
   await usuario.click(screen.getByRole("button", { name: "Confirmar anulación" }));
   expect(await screen.findByText("Anulado · Duplicado")).toBeDefined();
