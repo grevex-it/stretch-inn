@@ -1,7 +1,8 @@
 import { pedidoDeCuota, type Plan } from "@app/contratos";
 import { useState } from "react";
 import { BuscarAlumno } from "../../base/controles/BuscarAlumno.tsx";
-import { FormularioDesplegable, FormularioRemoto } from "../../base/controles/FormularioRemoto.tsx";
+import { FormularioRemoto } from "../../base/controles/FormularioRemoto.tsx";
+import { AccionEnHoja } from "../../base/controles/Hoja.tsx";
 import { pesos } from "../../base/controles/ListaRemota.tsx";
 import { usePermiso, useSesion } from "../../base/sesion.ts";
 
@@ -19,7 +20,7 @@ function CuotaDePlan({ plan, sede }: { plan: Plan; sede: string }) {
   const [alumno, elegir] = useState<{ id: string; nombre: string }>();
   const precio = plan.preciosDeSede.find((item) => item.sedeId === sede)?.precio ?? plan.precio;
   return (
-    <FormularioDesplegable titulo="Generar cuota">
+    <AccionEnHoja etiqueta="Generar cuota">
       <BuscarAlumno alElegir={elegir} />
       {alumno && (
         <FormularioRemoto
@@ -45,6 +46,6 @@ function CuotaDePlan({ plan, sede }: { plan: Plan; sede: string }) {
           </label>
         </FormularioRemoto>
       )}
-    </FormularioDesplegable>
+    </AccionEnHoja>
   );
 }
