@@ -114,7 +114,8 @@ El panel del centro: React + TypeScript + Vite + TanStack Router y Query (ver
     y anular.
     Ofrece `AnularPago`.
   - `gastos/`: gastos de una sede entre dos días (mes actual por defecto), total del período
-    sin anulados y lista paginada, agrupada por día (`GastosPorDia.tsx`). Carga con `gastos.cargar`, clave estable por contenido para
+    sin anulados y lista paginada, agrupada por día (`GastosPorDia.tsx`). Carga con `gastos.cargar` («+ Nuevo gasto», junto al título, en una hoja que queda abierta para
+    cargar otro), clave estable por contenido para
     reintentos y formulario nuevo después de guardar. Anulación con motivo (`gastos.anular`),
     conservando el historial. El menú y la consulta requieren `gastos.ver`; en «Todas mis sedes»
     pide elegir una sede. El consolidado queda para reportes.

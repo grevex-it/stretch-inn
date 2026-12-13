@@ -1,5 +1,6 @@
 import { pedidoDeAnulacion, type Gasto } from "@app/contratos";
-import { FormularioDesplegable, FormularioRemoto } from "../../base/controles/FormularioRemoto.tsx";
+import { FormularioRemoto } from "../../base/controles/FormularioRemoto.tsx";
+import { AccionEnHoja } from "../../base/controles/Hoja.tsx";
 import { pesos } from "../../base/controles/ListaRemota.tsx";
 import { usePermiso } from "../../base/sesion.ts";
 import { categorias, medios } from "./textos.ts";
@@ -33,7 +34,7 @@ export function FilaDeGasto({ gasto }: { gasto: Gasto }) {
 
 function AnularGasto({ gasto }: { gasto: Gasto }) {
   return (
-    <FormularioDesplegable titulo="Anular gasto">
+    <AccionEnHoja etiqueta="Anular gasto">
       <p>
         Vas a anular un gasto de {pesos.format(gasto.monto)}. Quedará en el historial y dejará de
         sumar al total.
@@ -49,6 +50,6 @@ function AnularGasto({ gasto }: { gasto: Gasto }) {
           <input name="motivo" required maxLength={500} />
         </label>
       </FormularioRemoto>
-    </FormularioDesplegable>
+    </AccionEnHoja>
   );
 }
