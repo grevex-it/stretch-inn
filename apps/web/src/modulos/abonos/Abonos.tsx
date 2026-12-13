@@ -1,6 +1,6 @@
 import { GenerarCuota } from "./GenerarCuota.tsx";
 import type { EstadoDeSesion, Plan } from "@app/contratos";
-import { FormularioDesplegable } from "../../base/controles/FormularioRemoto.tsx";
+import { AccionEnHoja } from "../../base/controles/Hoja.tsx";
 import { EditarPlan } from "./EditarPlan.tsx";
 import { paginaDePlanes } from "@app/contratos";
 import { ListaRemota, pesos, Resultados } from "../../base/controles/ListaRemota.tsx";
@@ -14,31 +14,37 @@ export function Abonos() {
   const centro = data?.centroActivo;
   return (
     <section className={estilos.abonos}>
-      <h1 className={estilos.titulo}>Abonos</h1>
-      {gestionar && (
-        <FormularioDesplegable titulo="Nuevo plan">
-          <EditarPlan />
-        </FormularioDesplegable>
-      )}
+      <div className={estilos.encabezado}>
+        <h1 className={estilos.titulo}>Abonos</h1>
+        {gestionar && (
+          <AccionEnHoja etiqueta="Nuevo plan" principal>
+            <EditarPlan />
+          </AccionEnHoja>
+        )}
+      </div>
       {permitido ? (
         <ListaRemota
           key={centro?.id}
           ruta="/abonos/planes"
           esquema={paginaDePlanes}
-          mostrar={(datos, alIrA) => (
-            <Resultados
-              datos={datos}
-              alIrA={alIrA}
-              fila={(plan) => (
-                <FichaDePlan
-                  key={plan.id}
-                  plan={plan}
-                  gestionar={gestionar}
-                  sedes={centro?.sedes ?? []}
-                />
-              )}
-            />
-          )}
+          mostrar={(datos, alIrA) =>
+            datos.total === 0 ? (
+              <SinPlanes gestionar={gestionar} />
+            ) : (
+              <Resultados
+                datos={datos}
+                alIrA={alIrA}
+                fila={(plan) => (
+                  <FichaDePlan
+                    key={plan.id}
+                    plan={plan}
+                    gestionar={gestionar}
+                    sedes={centro?.sedes ?? []}
+                  />
+                )}
+              />
+            )
+          }
         />
       ) : (
         <p>No tenés acceso a Abonos.</p>
@@ -75,8 +81,18 @@ function FichaDePlan({ plan, gestionar, sedes }: { plan: Plan; gestionar: boolea
 
 function Edicion({ plan }: { plan: Plan }) {
   return (
-    <FormularioDesplegable titulo="Editar plan">
+    <AccionEnHoja etiqueta="Editar plan">
       <EditarPlan plan={plan} />
-    </FormularioDesplegable>
+    </AccionEnHoja>
+  );
+}
+
+/** Sin planes: qué hacer, en vez de «No hay resultados.». */
+function SinPlanes({ gestionar }: { gestionar: boolean }) {
+  return (
+    <div className={estilos.vacio}>
+      <p className={estilos.vacioTitulo}>Todavía no hay planes.</p>
+      {gestionar && <p>Tocá «Nuevo plan» para crear el primero.</p>}
+    </div>
   );
 }

@@ -104,6 +104,7 @@ El panel del centro: React + TypeScript + Vite + TanStack Router y Query (ver
     queda para reintentar. Con 403 o 404 no se muestra nada de lo cacheado. Las claves de la
     planilla son por visita a la pantalla: un guardado que responde tarde no escribe en otra.
   - `abonos/`: planes (con las clases del paquete), precio por sede y generar la cuota (0020).
+    «+ Nuevo plan» es la acción principal; editar y generar la cuota se abren en hojas.
     `ciclo.ts` muestra la cuota con su inicio y sus clases («Desde el 30/11/2026 · 4 clases»).
     Ofrece `CuotasDelAlumno`: la lista paginada de cuotas de un alumno, con una acción por cuota
     pagada que decide quien la usa.
