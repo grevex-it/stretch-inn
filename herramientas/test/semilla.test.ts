@@ -53,7 +53,8 @@ describe("sembrar", () => {
     await cliente.connect();
     try {
       const roles = await cliente.query<{ nombre: string; plantilla: string | null }>(
-        "select nombre, plantilla from roles order by nombre",
+        `select r.nombre, r.plantilla from roles r join centros c on c.id = r.centro_id
+         where c.nombre = 'Centro de prueba' order by r.nombre`,
       );
       expect(roles.rows).toEqual([
         { nombre: "Contaduría", plantilla: "contadora" },
@@ -63,7 +64,8 @@ describe("sembrar", () => {
         { nombre: "Recepción", plantilla: "recepcion" },
       ]);
       const delAdmin = await cliente.query<{ plantilla: string | null }>(
-        "select distinct r.plantilla from asignaciones a join roles r on r.id = a.rol_id",
+        `select distinct r.plantilla from asignaciones a join roles r on r.id = a.rol_id
+         join centros c on c.id = a.centro_id where c.nombre = 'Centro de prueba'`,
       );
       expect(delAdmin.rows).toEqual([{ plantilla: "dueno" }]);
     } finally {
