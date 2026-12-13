@@ -1,12 +1,16 @@
+// Pantalla Gastos, como en el diseño (0028): a la izquierda cargar un gasto (siempre a la vista)
+// y a la derecha los últimos, agrupados por día, con el total del período y «Filtrar» para
+// elegirlo (el mes actual de entrada). En el celular, uno debajo del otro.
 import { paginaDeGastos } from "@app/contratos";
 import { useState } from "react";
 import { Campo } from "../../base/controles/Campo.tsx";
 import { fechaLocal, ListaRemota, pesos } from "../../base/controles/ListaRemota.tsx";
 import { Paginacion } from "../../base/controles/Paginacion.tsx";
 import { usePermiso, useSesion } from "../../base/sesion.ts";
-import { NuevoGasto } from "./NuevoGasto.tsx";
-import { GastosPorDia } from "./GastosPorDia.tsx";
 import estilos from "./Gastos.module.css";
+import { GastosPorDia } from "./GastosPorDia.tsx";
+import { Trazo } from "./iconos.tsx";
+import { NuevoGasto } from "./NuevoGasto.tsx";
 
 export function Gastos() {
   const permitido = usePermiso("gastos.ver");
@@ -14,28 +18,18 @@ export function Gastos() {
   const centro = data?.centroActivo;
   return (
     <section className={estilos.gastos} aria-labelledby="titulo-gastos">
-      <div className={estilos.encabezado}>
-        <h1 id="titulo-gastos" className={estilos.titulo}>
-          Gastos
-        </h1>
-        {permitido && centro && centro.sedeActiva !== "todas" && (
-          <NuevoGasto
-            key={centro.id + centro.sedeActiva}
-            sede={centro.sedeActiva}
-            zona={centro.zonaHoraria}
-          />
-        )}
-      </div>
+      <h1 id="titulo-gastos" className={estilos.titulo}>
+        Gastos
+      </h1>
       {!permitido || !centro ? (
         <p>No tenés acceso a Gastos.</p>
       ) : centro.sedeActiva === "todas" ? (
         <p>Elegí una sede en la barra para consultar sus gastos.</p>
       ) : (
-        <GastosDeSede
-          key={centro.id + centro.sedeActiva}
-          sede={centro.sedeActiva}
-          zona={centro.zonaHoraria}
-        />
+        <div className={estilos.columnas} key={centro.id + centro.sedeActiva}>
+          <NuevoGasto sede={centro.sedeActiva} zona={centro.zonaHoraria} />
+          <GastosDeSede sede={centro.sedeActiva} zona={centro.zonaHoraria} />
+        </div>
       )}
     </section>
   );
@@ -47,41 +41,71 @@ function mesActual(zona: string) {
   return { desde: hoy.slice(0, 8) + "01", hasta: fin.toISOString().slice(0, 10) };
 }
 
+function Periodo(props: {
+  periodo: { desde: string; hasta: string };
+  alCambiar: (periodo: { desde: string; hasta: string }) => void;
+}) {
+  const { periodo, alCambiar } = props;
+  return (
+    <div className={estilos.filtros}>
+      <Campo
+        etiqueta="Desde"
+        tipo="date"
+        valor={periodo.desde}
+        alCambiar={(valor) => {
+          alCambiar({ ...periodo, desde: valor });
+        }}
+      />
+      <Campo
+        etiqueta="Hasta"
+        tipo="date"
+        valor={periodo.hasta}
+        alCambiar={(valor) => {
+          alCambiar({ ...periodo, hasta: valor });
+        }}
+      />
+    </div>
+  );
+}
+
 function GastosDeSede({ sede, zona }: { sede: string; zona: string }) {
   const [periodo, cambiar] = useState(() => mesActual(zona));
+  const [filtrando, setFiltrando] = useState(false);
   const { desde, hasta } = periodo;
   const valido = desde !== "" && hasta !== "" && desde <= hasta;
   const ruta = `/gastos?sede=${sede}&desde=${desde}&hasta=${hasta}`;
   return (
-    <>
-      <div className={estilos.filtros}>
-        <Campo
-          etiqueta="Desde"
-          tipo="date"
-          valor={desde}
-          alCambiar={(valor) => {
-            cambiar({ ...periodo, desde: valor });
+    <section className={estilos.ultimos} aria-labelledby="titulo-ultimos">
+      <div className={estilos.cabecera}>
+        <h2 id="titulo-ultimos" className={estilos.subtitulo}>
+          Últimos gastos
+        </h2>
+        <button
+          type="button"
+          className={estilos.filtrar}
+          aria-label="Filtrar"
+          title="Filtrar"
+          aria-expanded={filtrando}
+          onClick={() => {
+            setFiltrando(!filtrando);
           }}
-        />
-        <Campo
-          etiqueta="Hasta"
-          tipo="date"
-          valor={hasta}
-          alCambiar={(valor) => {
-            cambiar({ ...periodo, hasta: valor });
-          }}
-        />
+        >
+          <Trazo d="M4 6h16M7 12h10M10 18h4" tamano={20} />
+        </button>
       </div>
+      {filtrando && <Periodo periodo={periodo} alCambiar={cambiar} />}
       {!valido ? (
-        <p>Elegí un período válido: Desde no puede ser posterior a Hasta.</p>
+        <p className={estilos.mensaje}>
+          Elegí un período válido: Desde no puede ser posterior a Hasta.
+        </p>
       ) : (
-        <ListaDeGastos key={ruta} ruta={ruta} />
+        <ListaDeGastos key={ruta} ruta={ruta} hoy={fechaLocal(zona)} />
       )}
-    </>
+    </section>
   );
 }
 
-function ListaDeGastos({ ruta }: { ruta: string }) {
+function ListaDeGastos({ ruta, hoy }: { ruta: string; hoy: string }) {
   return (
     <ListaRemota
       key={ruta}
@@ -89,17 +113,15 @@ function ListaDeGastos({ ruta }: { ruta: string }) {
       esquema={paginaDeGastos}
       mostrar={(datos, alIrA) => (
         <>
-          <div className={estilos.tarjeta}>
-            <h2 className={estilos.total}>
-              Total gastado: <span className={estilos.monto}>{pesos.format(datos.gastado)}</span>
-            </h2>
-            <p className={estilos.dato}>Total del período completo, sin gastos anulados.</p>
-          </div>
+          <p className={estilos.gastado}>
+            Gastado en el período{" "}
+            <strong className={estilos.montoTotal}>{pesos.format(datos.gastado)}</strong>
+          </p>
           {datos.total === 0 ? (
-            <p>No hay gastos en este período.</p>
+            <p className={estilos.mensaje}>No hay gastos en este período.</p>
           ) : (
             <>
-              <GastosPorDia gastos={datos.elementos} />
+              <GastosPorDia gastos={datos.elementos} hoy={hoy} />
               <Paginacion pagina={datos} alIrA={alIrA} />
             </>
           )}

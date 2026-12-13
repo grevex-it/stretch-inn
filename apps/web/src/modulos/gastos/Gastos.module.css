@@ -1,21 +1,87 @@
+/* Gastos como el diseño (0028). Pares de color controlados por el test de @app/ui. */
 .gastos {
   display: grid;
   gap: var(--si-espacio-4);
 }
 
-.encabezado {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--si-espacio-3);
-  align-items: center;
-  justify-content: space-between;
-}
-
 .titulo {
   margin: 0;
   font-size: var(--si-letra-titulo);
-  font-weight: var(--si-peso-fuerte);
+  font-weight: 700;
   color: var(--si-texto);
+}
+
+/* Compu: el formulario de 420px a la izquierda y la lista al lado. Abajo de 1024px, apilados. */
+.columnas {
+  display: grid;
+  gap: var(--si-espacio-4);
+  align-items: start;
+}
+
+@media (min-width: 1024px) {
+  .columnas {
+    grid-template-columns: minmax(340px, 420px) minmax(0, 1fr);
+  }
+
+  .columnas > :only-child {
+    grid-column: 1 / -1;
+  }
+}
+
+.ultimos {
+  display: grid;
+  min-width: 0;
+  overflow: hidden;
+  background: var(--si-superficie);
+  border: 1px solid var(--si-borde);
+  border-radius: var(--si-radio-lg);
+}
+
+.cabecera {
+  display: flex;
+  gap: var(--si-espacio-3);
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px var(--si-espacio-3) 10px var(--si-espacio-5);
+  border-bottom: 1px solid var(--si-borde);
+}
+
+.subtitulo {
+  margin: 0;
+  font-size: var(--si-letra-media);
+  font-weight: 700;
+  color: var(--si-texto);
+}
+
+.filtrar,
+.mas {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: var(--si-alto-control-min);
+  height: var(--si-alto-control-min);
+  padding: 0;
+  color: var(--si-texto-medio);
+  cursor: pointer;
+  background: var(--si-superficie);
+  border: 1px solid var(--si-borde-control);
+  border-radius: 10px;
+}
+
+.mas {
+  border-color: transparent;
+}
+
+.filtrar[aria-expanded="true"],
+.mas[aria-expanded="true"] {
+  color: var(--si-ok-texto);
+  background: var(--si-ok-fondo);
+}
+
+.filtrar:focus-visible,
+.mas:focus-visible {
+  outline: 2px solid var(--si-foco);
+  outline-offset: 2px;
 }
 
 /* «Desde» y «Hasta» lado a lado, también en el celular. */
@@ -23,6 +89,8 @@
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 180px));
   gap: var(--si-espacio-3);
+  padding: var(--si-espacio-3) var(--si-espacio-5);
+  border-bottom: 1px solid var(--si-borde);
 }
 
 .filtros input {
@@ -30,47 +98,52 @@
   min-width: 0;
 }
 
-/* Pares de color controlados por el test de @app/ui. */
-.tarjeta {
-  display: grid;
-  gap: var(--si-espacio-1);
-  justify-self: start;
-  padding: var(--si-espacio-4) var(--si-espacio-5);
-  background: var(--si-superficie);
-  border: 1px solid var(--si-borde);
-  border-radius: var(--si-radio-md);
-}
-
-.total {
+.gastado {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--si-espacio-2);
+  align-items: baseline;
+  justify-content: space-between;
   margin: 0;
-  font-size: var(--si-letra-media);
-  font-weight: var(--si-peso-medio);
-  color: var(--si-texto-medio);
+  padding: var(--si-espacio-3) var(--si-espacio-5);
+  font-size: var(--si-letra-chica);
+  color: var(--si-texto-suave);
 }
 
-.monto {
-  font-size: var(--si-letra-titulo);
-  font-weight: var(--si-peso-fuerte);
+.montoTotal {
+  font-size: var(--si-letra-media);
+  font-weight: 700;
   font-variant-numeric: tabular-nums;
   color: var(--si-texto);
 }
 
-.dias {
-  display: grid;
-  gap: var(--si-espacio-5);
+.mensaje {
+  margin: 0;
+  padding: var(--si-espacio-4) var(--si-espacio-5);
+  color: var(--si-texto-medio);
 }
 
-.dia {
+.dias {
   display: grid;
-  gap: var(--si-espacio-2);
 }
 
 .fecha {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 32px;
   margin: 0;
-  font-size: var(--si-letra-chica);
+  padding: 0 var(--si-espacio-5);
+  font-size: 0.8125rem;
   font-weight: var(--si-peso-fuerte);
-  font-variant-numeric: tabular-nums;
   color: var(--si-texto-suave);
+  background: var(--si-crema-50);
+  border-top: 1px solid var(--si-borde);
+  border-bottom: 1px solid var(--si-borde);
+}
+
+.totalDelDia {
+  font-variant-numeric: tabular-nums;
 }
 
 .lista {
@@ -78,36 +151,112 @@
   margin: 0;
   padding: 0;
   list-style: none;
-  background: var(--si-superficie);
-  border: 1px solid var(--si-borde);
-  border-radius: var(--si-radio-md);
 }
 
 .gasto {
-  display: grid;
-  gap: var(--si-espacio-2);
-  padding: var(--si-espacio-3) var(--si-espacio-4);
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  min-height: 56px;
+  padding: var(--si-espacio-1) var(--si-espacio-3) var(--si-espacio-1) var(--si-espacio-5);
+  color: var(--si-texto);
 }
 
 .gasto + .gasto {
   border-top: 1px solid var(--si-borde);
 }
 
-.encabezado {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  gap: var(--si-espacio-2);
-  color: var(--si-texto);
+.categoria {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  color: var(--si-ok-texto);
+  background: var(--si-ok-fondo);
+  border-radius: 10px;
 }
 
-.encabezado strong {
-  font-weight: var(--si-peso-fuerte);
-  font-variant-numeric: tabular-nums;
+.textos {
+  display: grid;
+  flex: 1;
+  gap: 2px;
+  min-width: 0;
 }
 
-.dato {
-  margin: 0;
+.detalle {
+  overflow: hidden;
+  font-size: 0.9375rem;
+  font-weight: var(--si-peso-medio);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.textos > .subtitulo {
+  font-size: 0.8125rem;
+  font-weight: 400;
+  color: var(--si-texto-suave);
+}
+
+.efectivo,
+.transferencia {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  color: var(--si-ok-texto);
+}
+
+.transferencia {
   color: var(--si-texto-medio);
-  overflow-wrap: anywhere;
+}
+
+.monto {
+  flex: 0 0 110px;
+  font-size: 1rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+.anulado .detalle,
+.anulado .monto {
+  color: var(--si-texto-suave);
+}
+
+.lugar {
+  flex: none;
+  width: var(--si-alto-control-min);
+}
+
+.acciones {
+  position: relative;
+  flex: none;
+}
+
+/* El menú de «Más acciones»: flota debajo del botón, alineado a la derecha. */
+.menu {
+  position: absolute;
+  top: calc(100% + var(--si-espacio-1));
+  right: 0;
+  z-index: 2;
+  display: block;
+  padding: var(--si-espacio-2);
+  white-space: nowrap;
+  background: var(--si-superficie);
+  border: 1px solid var(--si-borde);
+  border-radius: var(--si-radio-md);
+  box-shadow: var(--si-sombra-flotante);
+}
+
+@media (max-width: 560px) {
+  .gasto {
+    gap: var(--si-espacio-2);
+    padding-left: var(--si-espacio-3);
+  }
+
+  .monto {
+    flex-basis: auto;
+  }
 }

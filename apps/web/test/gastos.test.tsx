@@ -1,4 +1,4 @@
-import { screen } from "@testing-library/react";
+import { screen, within } from "@testing-library/react";
 import { afterEach, expect, it, vi } from "vitest";
 import { enCentro, montarPanel, NORTE, SUR } from "./render.tsx";
 import { servidorFalso } from "./servidor-falso.ts";
@@ -42,25 +42,23 @@ it("consulta el mes, carga y reintenta sin duplicar; después permite un gasto n
   const usuario = montarPanel();
   await usuario.click(await screen.findByRole("link", { name: "Gastos" }));
   expect(await screen.findByText("Elementos de limpieza")).toBeDefined();
-  expect(screen.getByRole("heading", { name: /Total gastado/ }).textContent).toContain("25.000");
-  // Cargar es la acción principal: junto al título, y se completa en una hoja que queda abierta
-  // para cargar otro.
-  const nuevo = screen.getByRole("button", { name: "Nuevo gasto" });
-  expect(nuevo.closest("section > div")?.querySelector("h1")?.textContent).toBe("Gastos");
-  await usuario.click(nuevo);
-  expect(screen.getByRole("dialog", { name: "Nuevo gasto" })).toBeDefined();
-  await usuario.type(screen.getByLabelText("Monto en pesos"), "25000");
-  await usuario.selectOptions(screen.getByLabelText("Categoría"), "insumos");
-  await usuario.selectOptions(screen.getByLabelText("Medio de pago"), "efectivo");
-  await usuario.click(screen.getByRole("button", { name: "Guardar gasto" }));
+  expect(screen.getByText(/Gastado en el período/).textContent).toContain("25.000");
+  // Como en el diseño (0028): el formulario está siempre a la vista, al lado de la lista, y queda
+  // listo para cargar otro. Efectivo viene elegido.
+  const nuevo = screen.getByRole("form", { name: "Nuevo gasto" });
+  expect(within(nuevo).getByRole("radio", { name: "Efectivo" })).toHaveProperty("checked", true);
+  await usuario.type(within(nuevo).getByLabelText("¿Cuánto?"), "25000");
+  await usuario.type(within(nuevo).getByLabelText("¿En qué?"), "Lavandina");
+  await usuario.click(within(nuevo).getByRole("radio", { name: "Insumos" }));
+  await usuario.click(screen.getByRole("button", { name: "Registrar" }));
   expect(await screen.findByText("Volvé a intentar.")).toBeDefined();
   servidor.responder("POST /api/gastos", { estado: 201, cuerpo: { id: ID, repetido: false } });
-  await usuario.click(screen.getByRole("button", { name: "Guardar gasto" }));
+  await usuario.click(screen.getByRole("button", { name: "Registrar" }));
   expect(await screen.findByText("Gasto guardado.")).toBeDefined();
-  await usuario.type(screen.getByLabelText("Monto en pesos"), "25000");
-  await usuario.selectOptions(screen.getByLabelText("Categoría"), "insumos");
-  await usuario.selectOptions(screen.getByLabelText("Medio de pago"), "efectivo");
-  await usuario.click(screen.getByRole("button", { name: "Guardar gasto" }));
+  await usuario.type(screen.getByLabelText("¿Cuánto?"), "25000");
+  await usuario.click(screen.getByRole("radio", { name: "Insumos" }));
+  await usuario.click(screen.getByRole("radio", { name: "Transferencia" }));
+  await usuario.click(screen.getByRole("button", { name: "Registrar" }));
   await vi.waitFor(() => {
     expect(servidor.pedidos.filter((p) => p.clave === "POST /api/gastos")).toHaveLength(3);
   });
@@ -87,14 +85,15 @@ it("anula con motivo y actualiza el total conservando el historial", async () =>
   });
   const usuario = montarPanel();
   await usuario.click(await screen.findByRole("link", { name: "Gastos" }));
-  await usuario.click(await screen.findByRole("button", { name: "Anular gasto" }));
+  await usuario.click(
+    await screen.findByRole("button", { name: "Más acciones para Elementos de limpieza" }),
+  );
+  await usuario.click(screen.getByRole("button", { name: "Anular gasto" }));
   expect(screen.getByRole("dialog", { name: "Anular gasto" })).toBeDefined();
   await usuario.type(screen.getByLabelText("Motivo de la anulación"), "Duplicado");
   await usuario.click(screen.getByRole("button", { name: "Confirmar anulación" }));
   expect(await screen.findByText("Anulado · Duplicado")).toBeDefined();
-  expect(screen.getByRole("heading", { name: /Total gastado/ }).textContent).not.toContain(
-    "25.000",
-  );
+  expect(screen.getByText(/Gastado en el período/).textContent).not.toContain("25.000");
   expect(servidor.pedidos.find((p) => p.clave.includes("/anulacion"))?.cuerpo).toEqual({
     motivo: "Duplicado",
   });
@@ -105,8 +104,8 @@ it("respeta la consulta sin permisos para cargar ni anular", async () => {
   const usuario = montarPanel();
   await usuario.click(await screen.findByRole("link", { name: "Gastos" }));
   await screen.findByText("Elementos de limpieza");
-  expect(screen.queryByText("Nuevo gasto")).toBeNull();
-  expect(screen.queryByText("Anular gasto")).toBeNull();
+  expect(screen.queryByRole("form", { name: "Nuevo gasto" })).toBeNull();
+  expect(screen.queryByRole("button", { name: /Más acciones/ })).toBeNull();
 });
 
 it("pide una sede y no consulta gastos al elegir todas", async () => {
@@ -143,7 +142,8 @@ it("pagina sin cambiar el total y reinicia la página al filtrar otro período",
   await usuario.click(await screen.findByRole("link", { name: "Gastos" }));
   await usuario.click(await screen.findByRole("button", { name: "Siguiente" }));
   expect(await screen.findByText("Página 2 de 2")).toBeDefined();
-  expect(screen.getByRole("heading", { name: /Total gastado/ }).textContent).toContain("90.000");
+  expect(screen.getByText(/Gastado en el período/).textContent).toContain("90.000");
+  await usuario.click(screen.getByRole("button", { name: "Filtrar" }));
   await usuario.clear(screen.getByLabelText("Desde"));
   await usuario.type(screen.getByLabelText("Desde"), otroDesde);
   expect(await screen.findByText("No hay gastos en este período.")).toBeDefined();
