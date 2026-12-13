@@ -1,5 +1,6 @@
 import { AccionDeAlumno } from "../../base/controles/AccionDeAlumno.tsx";
-import { FormularioDesplegable, FormularioRemoto } from "../../base/controles/FormularioRemoto.tsx";
+import { FormularioRemoto } from "../../base/controles/FormularioRemoto.tsx";
+import { AccionEnHoja } from "../../base/controles/Hoja.tsx";
 import { usePermiso } from "../../base/sesion.ts";
 
 export function ReservarRecuperacion({ fecha }: { fecha: string }) {
@@ -26,17 +27,20 @@ export function AvisoDeAusencia({
   const permitido = usePermiso("asistencia.avisar");
   if (!permitido) return null;
   const etiqueta = avisoId ? "Anular aviso de ausencia" : "Avisar ausencia";
-  // Con cada aviso (o anulación) el desplegable se vuelve a armar cerrado: no queda «Confirmar»
-  // listo para deshacer lo que se acaba de hacer. La fila ya dice si avisó.
+  // Al confirmar se cierra la hoja (y con cada aviso o anulación se vuelve a armar): no queda
+  // «Confirmar» listo para deshacer lo que se acaba de hacer. La fila ya dice si avisó.
   return (
-    <FormularioDesplegable key={avisoId ?? "sin-aviso"} titulo={etiqueta}>
-      <FormularioRemoto
-        ruta={avisoId ? `/asistencia/avisos/${avisoId}` : `/asistencia/fechas/${fecha}/avisos`}
-        metodo={avisoId ? "DELETE" : "POST"}
-        etiqueta="Confirmar"
-        cuerpo={() => (avisoId ? undefined : { alumnoId })}
-      />
-    </FormularioDesplegable>
+    <AccionEnHoja key={avisoId ?? "sin-aviso"} etiqueta={etiqueta}>
+      {(cerrar) => (
+        <FormularioRemoto
+          ruta={avisoId ? `/asistencia/avisos/${avisoId}` : `/asistencia/fechas/${fecha}/avisos`}
+          metodo={avisoId ? "DELETE" : "POST"}
+          etiqueta="Confirmar"
+          cuerpo={() => (avisoId ? undefined : { alumnoId })}
+          alGuardar={cerrar}
+        />
+      )}
+    </AccionEnHoja>
   );
 }
 
@@ -44,7 +48,7 @@ export function AnularRecuperacion({ id, alAnular }: { id: string; alAnular: () 
   const permitido = usePermiso("asistencia.recuperar");
   if (!permitido) return null;
   return (
-    <FormularioDesplegable titulo="Anular recuperación">
+    <AccionEnHoja etiqueta="Anular recuperación">
       <FormularioRemoto
         ruta={`/asistencia/recuperaciones/${id}`}
         metodo="DELETE"
@@ -52,6 +56,6 @@ export function AnularRecuperacion({ id, alAnular }: { id: string; alAnular: () 
         cuerpo={() => undefined}
         alGuardar={alAnular}
       />
-    </FormularioDesplegable>
+    </AccionEnHoja>
   );
 }
