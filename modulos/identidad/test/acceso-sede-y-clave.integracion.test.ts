@@ -120,6 +120,22 @@ describe("zona horaria", () => {
   });
 });
 
+describe("quién entró", () => {
+  it("devuelve el nombre del usuario en el centro activo, para el pie del menú", async () => {
+    const { email } = await enDosSedes();
+    const acceso = crearAcceso(base);
+    const { sesion } = await entrarYResolver(acceso, email);
+    await expect(acceso.nombre(sesion)).resolves.toBe("Ana");
+  });
+
+  it("sin centro elegido no hay nombre", async () => {
+    const { email } = await cuenta();
+    const acceso = crearAcceso(base);
+    const { sesion } = await entrarYResolver(acceso, email);
+    await expect(acceso.nombre(sesion)).resolves.toBeNull();
+  });
+});
+
 describe("cambiar la clave", () => {
   it("exige la clave actual y una nueva de 10 caracteres o más", async () => {
     const { email } = await cuenta();

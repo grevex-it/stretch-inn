@@ -27,7 +27,7 @@
 
 @media (min-width: 1024px) {
   .estructura {
-    grid-template-columns: 248px minmax(0, 1fr);
+    grid-template-columns: 216px minmax(0, 1fr);
   }
 
   .contenido {

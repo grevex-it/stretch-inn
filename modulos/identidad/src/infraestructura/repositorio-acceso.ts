@@ -16,7 +16,7 @@ import { sesiones, usuarios } from "./esquema.ts";
 type Cuentas = Pick<RepositorioAcceso, "cuentaPorEmail" | "cuentaPorId" | "cambiarClave">;
 type Sesiones = Omit<
   RepositorioAcceso,
-  keyof Cuentas | "centrosDe" | "nombresDeSedes" | "permisosDe" | "recordarSede"
+  keyof Cuentas | "centrosDe" | "nombresDeSedes" | "permisosDe" | "recordarSede" | "nombreDeUsuario"
 >;
 
 type FilaDeSesion = {
@@ -69,6 +69,12 @@ export function repositorioAcceso(base: Base): RepositorioAcceso {
       await enContexto(base, contexto, (tx) =>
         tx.update(usuarios).set({ ultimaSedeId: sedeId }).where(eq(usuarios.id, usuarioId)),
       );
+    },
+    async nombreDeUsuario(contexto, usuarioId) {
+      const [fila] = await enContexto(base, contexto, (tx) =>
+        tx.select({ nombre: usuarios.nombre }).from(usuarios).where(eq(usuarios.id, usuarioId)),
+      );
+      return fila?.nombre ?? null;
     },
   };
 }

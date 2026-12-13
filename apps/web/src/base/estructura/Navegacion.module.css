@@ -52,6 +52,23 @@
   outline-offset: 2px;
 }
 
+/* Compu: las medidas del diseño (0028). Con mouse alcanzan 36px por enlace. */
+@media (min-width: 1024px) {
+  .navegacion {
+    gap: var(--si-espacio-3);
+  }
+
+  .grupo {
+    gap: 2px;
+  }
+
+  .enlace {
+    gap: 10px;
+    min-height: 36px;
+    font-size: var(--si-letra-chica);
+  }
+}
+
 /* Pantalla ancha pero baja: con mouse alcanzan 36px por enlace y todo entra sin desplazarse. */
 @media (min-width: 1024px) and (max-height: 820px) {
   .navegacion {
