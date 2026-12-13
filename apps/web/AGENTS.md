@@ -75,7 +75,7 @@ El panel del centro: React + TypeScript + Vite + TanStack Router y Query (ver
     permisos en otras sedes, ofrece pasar a «Todas mis sedes».
   - `personas/`: pantalla Alumnos (lista con buscador, alta, edición, baja y reactivación). Con
     `personas.editar` la ficha se abre con «Editar»; con solo `personas.ver`, con «Ver» y en solo
-    lectura, pero con todos los datos. La ficha se abre en un `<dialog>` modal; la lista muestra iniciales, celular (o «Falta»), DNI y profe.
+    lectura, pero con todos los datos. La ficha se abre en un `<dialog>` modal. La lista sigue el diseño (0028): arriba el buscador con lupa, «Filtrar» (abre «Mostrar bajas») y el «+»; cada fila se toca entera para abrir la ficha y muestra la inicial del apellido al empezar cada letra, iniciales, celular (o «Falta»), DNI y profe.
     La ficha (`DatosDelAlumno.tsx`) sigue la planilla (0022):
     número de socio (vacío en el alta, lo pone la API), fecha de inicio, profe
     (`ElegirProfe.tsx`: los integrantes activos del equipo, todas las páginas, solo para editar)
@@ -84,7 +84,7 @@ El panel del centro: React + TypeScript + Vite + TanStack Router y Query (ver
     con `personas.ver-salud` y se guardan aparte, con su versión, con `personas.editar-salud`; si la API responde 409, muestra lo de ahora y, aparte, «Lo que habías escrito»).
     En las dos se ven las cuotas del alumno (`abonos.ver`) y, en cada cuota pagada, anular su
     pago (`caja.anular`), sin `caja.ver`: ni totales ni caja del día (0019). «Dar de baja» y
-    «Reactivar» aparecen con `personas.dar-de-baja`, con o sin `personas.editar`.
+    «Reactivar» van al pie de la ficha (`BajaDelAlumno.tsx`) con `personas.dar-de-baja`, con o sin `personas.editar`.
   - `agenda/`: clases de cada sede, alta («+ Nueva clase», la acción principal) y edición en
     hojas, e inscriptos. Los ajustes de la sede (camas y profes) van en una fila de botones. Las camas de la sede
     (`CamasDeLaSede.tsx`, con `agenda.gestionar`): obligatorias desde el panel, son el cupo por

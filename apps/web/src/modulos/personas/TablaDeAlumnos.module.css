@@ -4,7 +4,7 @@
   overflow-x: auto;
   background: var(--si-superficie);
   border: 1px solid var(--si-borde);
-  border-radius: var(--si-radio-md);
+  border-radius: var(--si-radio-lg);
 }
 
 .tabla {
@@ -13,9 +13,14 @@
   border-collapse: collapse;
 }
 
+/* Encabezados del diseño: chicos, en mayúsculas y con aire entre letras. */
 .tabla thead th {
-  padding: var(--si-espacio-3);
-  font-weight: var(--si-peso-medio);
+  height: 40px;
+  padding: 0 var(--si-espacio-2);
+  font-size: 0.75rem;
+  font-weight: var(--si-peso-fuerte);
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
   color: var(--si-texto-suave);
   text-align: left;
   white-space: nowrap;

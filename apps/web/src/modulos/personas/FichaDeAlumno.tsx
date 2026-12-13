@@ -8,6 +8,7 @@ import { Boton } from "../../base/controles/Boton.tsx";
 import { Formulario } from "../../base/controles/Formulario.tsx";
 import { CuotasDelAlumno } from "../abonos/index.ts";
 import { AnularPago } from "../caja/index.ts";
+import { BajaDelAlumno } from "./BajaDelAlumno.tsx";
 import { useCrearAlumno, useEditarAlumno } from "./consultas.ts";
 import { DatosDelAlumno, type CampoDe } from "./DatosDelAlumno.tsx";
 import estilos from "./FichaDeAlumno.module.css";
@@ -20,6 +21,8 @@ interface Props {
   alumno: Alumno | undefined;
   /** Sin personas.editar: se ve la ficha, sin guardar. */
   soloLectura?: boolean;
+  /** Con personas.dar-de-baja: «Dar de baja» o «Reactivar», al pie de la ficha. */
+  daDeBaja?: boolean;
   /** Después del alta llega el id del alumno nuevo, para dejar su ficha abierta. */
   alGuardar: (nombreCompleto: string, idNuevo?: string) => void;
   alCancelar: () => void;
@@ -156,10 +159,15 @@ function Extras({
   alumno,
   resumen,
   soloLectura,
+  daDeBaja,
+  alCerrar,
 }: {
   alumno: Alumno;
   resumen: boolean;
   soloLectura: boolean;
+  /** Con personas.dar-de-baja: al pie del resumen; al terminar la baja o la reactivación, cierra. */
+  daDeBaja: boolean;
+  alCerrar: () => void;
 }) {
   return (
     <>
@@ -172,6 +180,7 @@ function Extras({
         </section>
       )}
       <CuotasDelAlumno alumnoId={alumno.id} accion={(cuota) => <AnularPago id={cuota.pagoId} />} />
+      {resumen && daDeBaja && <BajaDelAlumno alumno={alumno} alTerminar={alCerrar} />}
     </>
   );
 }
@@ -193,7 +202,48 @@ function useDialogo() {
   return ref;
 }
 
-export function FichaDeAlumno({ alumno, soloLectura = false, alGuardar, alCancelar }: Props) {
+/** Escape cierra la ficha por el mismo camino que «Cerrar». */
+function cerrarConEscape(alCerrar: () => void) {
+  return (evento: { preventDefault: () => void }) => {
+    evento.preventDefault();
+    alCerrar();
+  };
+}
+
+/** Arriba: la identidad del alumno (o el título del formulario), «Editar» y cerrar. */
+function Encabezado(props: {
+  /** El alumno en el resumen; en el formulario, undefined. */
+  alumno: Alumno | undefined;
+  titulo: string;
+  textoDeTitulo: string;
+  puedeEditar: boolean;
+  alEditar: () => void;
+  alCerrar: () => void;
+}) {
+  return (
+    <header className={estilos.encabezado}>
+      {props.alumno ? (
+        <Identidad alumno={props.alumno} titulo={props.titulo} />
+      ) : (
+        <h2 id={props.titulo} className={estilos.titulo}>
+          {props.textoDeTitulo}
+        </h2>
+      )}
+      {props.puedeEditar && <EditarFicha alEditar={props.alEditar} />}
+      <button type="button" className={estilos.cerrar} aria-label="Cerrar" onClick={props.alCerrar}>
+        <span aria-hidden="true">×</span>
+      </button>
+    </header>
+  );
+}
+
+export function FichaDeAlumno({
+  alumno,
+  soloLectura = false,
+  daDeBaja = false,
+  alGuardar,
+  alCancelar,
+}: Props) {
   const titulo = useId();
   const dialogo = useDialogo();
   const [editando, setEditando] = useState(alumno === undefined);
@@ -207,36 +257,30 @@ export function FichaDeAlumno({ alumno, soloLectura = false, alGuardar, alCancel
       ref={dialogo}
       className={estilos.ficha}
       aria-labelledby={titulo}
-      onCancel={(evento) => {
-        evento.preventDefault();
-        alCancelar();
-      }}
+      onCancel={cerrarConEscape(alCancelar)}
     >
-      <header className={estilos.encabezado}>
-        {resumen ? (
-          <Identidad alumno={alumno} titulo={titulo} />
-        ) : (
-          <h2 id={titulo} className={estilos.titulo}>
-            {tituloDe(alumno)}
-          </h2>
-        )}
-        {resumen && !soloLectura && (
-          <EditarFicha
-            alEditar={() => {
-              setEditando(true);
-            }}
-          />
-        )}
-        <button type="button" className={estilos.cerrar} aria-label="Cerrar" onClick={alCancelar}>
-          <span aria-hidden="true">×</span>
-        </button>
-      </header>
+      <Encabezado
+        alumno={resumen ? alumno : undefined}
+        titulo={titulo}
+        textoDeTitulo={tituloDe(alumno)}
+        puedeEditar={resumen && !soloLectura}
+        alEditar={() => {
+          setEditando(true);
+        }}
+        alCerrar={alCancelar}
+      />
       <div className={estilos.contenido}>
         {!resumen && (
           <FormularioDeFicha alumno={alumno} alGuardar={alGuardar} alCancelar={cancelarEdicion} />
         )}
         {alumno !== undefined && (
-          <Extras alumno={alumno} resumen={resumen} soloLectura={soloLectura} />
+          <Extras
+            alumno={alumno}
+            resumen={resumen}
+            soloLectura={soloLectura}
+            daDeBaja={daDeBaja}
+            alCerrar={alCancelar}
+          />
         )}
       </div>
     </dialog>

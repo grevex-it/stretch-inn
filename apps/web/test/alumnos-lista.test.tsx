@@ -8,7 +8,6 @@ import {
   BEA,
   DA_DE_BAJA,
   EDITA,
-  GESTIONA,
   LISTA,
   pagina,
   UNA_SEDE,
@@ -38,7 +37,7 @@ describe("navegación", () => {
 });
 
 describe("lista", () => {
-  it("muestra apellido y nombre, teléfono, documento y estado", async () => {
+  it("muestra apellido y nombre, teléfono y documento", async () => {
     servidorFalso({
       "GET /api/sesion": enCentro(UNA_SEDE, { permisos: VE }),
       "GET /api/alumnos?pagina=1": LISTA,
@@ -48,10 +47,9 @@ describe("lista", () => {
     const ana = await screen.findByRole("row", { name: /Pérez, Ana/ });
     expect(within(ana).getByText("11 5555-1234")).toBeDefined();
     expect(within(ana).getByText("30123456")).toBeDefined();
-    expect(within(ana).getByText("Activo")).toBeDefined();
   });
 
-  it("quien solo ve no tiene botones para cambiar nada: solo «Ver»", async () => {
+  it("quien solo ve no tiene botones para cambiar nada: la fila solo abre la ficha", async () => {
     servidorFalso({
       "GET /api/sesion": enCentro(UNA_SEDE, { permisos: VE }),
       "GET /api/alumnos?pagina=1": LISTA,
@@ -61,55 +59,8 @@ describe("lista", () => {
     const ana = await screen.findByRole("row", { name: /Pérez, Ana/ });
     const botones = within(ana)
       .queryAllByRole("button")
-      .map((boton) => boton.textContent);
-    expect(botones).toEqual(["Ver"]);
-    expect(screen.queryByRole("button", { name: "Sumar alumno" })).toBeNull();
-  });
-
-  it("quien edita y da de baja tiene «Sumar alumno», «Editar» y «Dar de baja»", async () => {
-    servidorFalso({
-      "GET /api/sesion": enCentro(UNA_SEDE, { permisos: GESTIONA }),
-      "GET /api/alumnos?pagina=1": LISTA,
-    });
-    const usuario = montarPanel();
-    await abrirAlumnos(usuario);
-    const ana = await screen.findByRole("row", { name: /Pérez, Ana/ });
-    expect(
-      within(ana)
-        .getAllByRole("button")
-        .map((b) => b.textContent),
-    ).toEqual(["Ver", "Dar de baja"]);
-    expect(screen.getByRole("button", { name: "Sumar alumno" })).toBeDefined();
-  });
-
-  it("quien edita sin personas.dar-de-baja tiene «Editar», sin «Dar de baja»", async () => {
-    servidorFalso({
-      "GET /api/sesion": enCentro(UNA_SEDE, { permisos: EDITA }),
-      "GET /api/alumnos?pagina=1": LISTA,
-    });
-    const usuario = montarPanel();
-    await abrirAlumnos(usuario);
-    const ana = await screen.findByRole("row", { name: /Pérez, Ana/ });
-    expect(
-      within(ana)
-        .getAllByRole("button")
-        .map((b) => b.textContent),
-    ).toEqual(["Ver"]);
-  });
-
-  it("quien da de baja sin editar tiene «Ver» y «Dar de baja»", async () => {
-    servidorFalso({
-      "GET /api/sesion": enCentro(UNA_SEDE, { permisos: DA_DE_BAJA }),
-      "GET /api/alumnos?pagina=1": LISTA,
-    });
-    const usuario = montarPanel();
-    await abrirAlumnos(usuario);
-    const ana = await screen.findByRole("row", { name: /Pérez, Ana/ });
-    expect(
-      within(ana)
-        .getAllByRole("button")
-        .map((b) => b.textContent),
-    ).toEqual(["Ver", "Dar de baja"]);
+      .map((boton) => boton.getAttribute("aria-label"));
+    expect(botones).toEqual(["Abrir la ficha de Ana Pérez"]);
     expect(screen.queryByRole("button", { name: "Sumar alumno" })).toBeNull();
   });
 
@@ -174,12 +125,14 @@ describe("buscador, bajas y páginas", () => {
     });
     const usuario = montarPanel();
     await abrirAlumnos(usuario);
+    await usuario.click(screen.getByRole("button", { name: "Filtrar" }));
     await usuario.click(screen.getByRole("checkbox", { name: "Mostrar bajas" }));
     const ana = await screen.findByRole("row", { name: /De baja/ });
-    expect(within(ana).getByRole("button", { name: "Reactivar" })).toBeDefined();
+    await usuario.click(within(ana).getByRole("button", { name: /^Abrir la ficha/ }));
+    expect(screen.getByRole("button", { name: "Reactivar" })).toBeDefined();
   });
 
-  it("sin personas.dar-de-baja, una baja no se reactiva desde la lista", async () => {
+  it("sin personas.dar-de-baja, una baja no se reactiva desde su ficha", async () => {
     servidorFalso({
       "GET /api/sesion": enCentro(UNA_SEDE, { permisos: EDITA }),
       "GET /api/alumnos?pagina=1": LISTA,
@@ -187,9 +140,11 @@ describe("buscador, bajas y páginas", () => {
     });
     const usuario = montarPanel();
     await abrirAlumnos(usuario);
+    await usuario.click(screen.getByRole("button", { name: "Filtrar" }));
     await usuario.click(screen.getByRole("checkbox", { name: "Mostrar bajas" }));
     const ana = await screen.findByRole("row", { name: /De baja/ });
-    expect(within(ana).queryByRole("button", { name: "Reactivar" })).toBeNull();
+    await usuario.click(within(ana).getByRole("button", { name: /^Abrir la ficha/ }));
+    expect(screen.queryByRole("button", { name: "Reactivar" })).toBeNull();
   });
 
   it("pagina de a 50: «Siguiente» pide la página 2", async () => {

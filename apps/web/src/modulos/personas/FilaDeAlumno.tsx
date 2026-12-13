@@ -1,135 +1,99 @@
-// Un alumno de la lista, con acceso a su ficha. Dar de baja y reactivar van con
-// personas.dar-de-baja: la baja pide
-// confirmación; reactivar, no.
+// Un alumno de la lista, como en el diseño (0028): la fila entera se toca y abre su ficha, como
+// un contacto en el teléfono. La letra marca dónde empieza cada inicial del apellido.
 import type { Alumno } from "@app/contratos";
-import { useState } from "react";
-import { Aviso, mensajeDe } from "../../base/controles/Aviso.tsx";
-import { Boton } from "../../base/controles/Boton.tsx";
-import { useDarDeBaja, useReactivar } from "./consultas.ts";
 import estilos from "./FilaDeAlumno.module.css";
+import { iniciales } from "./ResumenDeAlumno.tsx";
 
 interface Props {
   alumno: Alumno;
-  /** Con personas.dar-de-baja: «Dar de baja» o «Reactivar». */
-  daDeBaja: boolean;
+  /** La inicial, solo en el primer alumno con esa inicial; si no, vacío. */
+  letra: string;
   /** Abre la ficha del alumno. */
   alAbrir: (alumno: Alumno) => void;
 }
 
-function ConfirmarBaja(props: { alumno: Alumno; alResponder: (si: boolean) => void }) {
+function Trazo({ d, tamano = 16 }: { d: string; tamano?: number }) {
   return (
-    <div className={estilos.acciones}>
-      <p className={estilos.pregunta}>
-        ¿Dar de baja a {props.alumno.nombre} {props.alumno.apellido}? Deja de aparecer en la lista;
-        podés reactivarlo cuando quieras.
-      </p>
-      <Boton
-        alHacerClic={() => {
-          props.alResponder(true);
-        }}
-      >
-        Sí, dar de baja
-      </Boton>
-      <Boton
-        variante="secundario"
-        alHacerClic={() => {
-          props.alResponder(false);
-        }}
-      >
-        Cancelar
-      </Boton>
-    </div>
+    <svg
+      aria-hidden="true"
+      width={tamano}
+      height={tamano}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
+      <path d={d} />
+    </svg>
   );
 }
 
-function BotonDeBaja(props: {
-  alumno: Alumno;
-  ocupado: boolean;
-  alPedir: () => void;
-  alReactivar: () => void;
-}) {
-  return props.alumno.activo ? (
-    <Boton variante="secundario" deshabilitado={props.ocupado} alHacerClic={props.alPedir}>
-      Dar de baja
-    </Boton>
-  ) : (
-    <Boton variante="secundario" deshabilitado={props.ocupado} alHacerClic={props.alReactivar}>
-      Reactivar
-    </Boton>
-  );
-}
-
-function Acciones({ alumno, daDeBaja, alAbrir }: Props) {
-  const [confirmando, setConfirmando] = useState(false);
-  const baja = useDarDeBaja();
-  const reactivar = useReactivar();
-  const error = mensajeDe(baja.error ?? reactivar.error);
-  if (confirmando) {
-    const alResponder = (si: boolean) => {
-      setConfirmando(false);
-      if (si) baja.mutate(alumno.id);
-    };
-    return <ConfirmarBaja alumno={alumno} alResponder={alResponder} />;
+function Celular({ numero }: { numero: string | null }) {
+  if (numero === null) {
+    return (
+      <span className={estilos.falta} title="Falta el celular">
+        <Trazo d="M12 8v4m0 4h.01M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0Z" tamano={14} />
+        Falta
+      </span>
+    );
   }
   return (
-    <div className={estilos.acciones}>
-      <Boton
-        variante="secundario"
-        alHacerClic={() => {
-          alAbrir(alumno);
-        }}
-      >
-        Ver
-      </Boton>
-      {daDeBaja && (
-        <BotonDeBaja
-          alumno={alumno}
-          ocupado={baja.isPending || reactivar.isPending}
-          alPedir={() => {
-            setConfirmando(true);
-          }}
-          alReactivar={() => {
-            reactivar.mutate(alumno.id);
-          }}
-        />
-      )}
-      {error !== undefined && <Aviso tono="error">{error}</Aviso>}
-    </div>
+    <span className={estilos.celular}>
+      <Trazo d="M8 2h8a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2Zm3 16h2" />
+      {numero}
+    </span>
   );
 }
 
-function iniciales(alumno: Alumno): string {
-  return `${alumno.nombre.charAt(0)}${alumno.apellido.charAt(0)}`.toUpperCase();
+function Profe({ nombre }: { nombre: string | null }) {
+  if (nombre === null) return <span className={estilos.vacio}>—</span>;
+  return (
+    <span className={estilos.profe}>
+      <span className={estilos.punto} aria-hidden="true">
+        {iniciales(nombre)}
+      </span>
+      {nombre}
+    </span>
+  );
 }
 
-export function FilaDeAlumno(props: Props) {
-  const { alumno } = props;
+export function FilaDeAlumno({ alumno, letra, alAbrir }: Props) {
+  const nombre = `${alumno.nombre} ${alumno.apellido}`;
   return (
-    <tr className={estilos.fila}>
+    <tr className={letra === "" ? estilos.fila : `${estilos.fila} ${estilos.primera}`}>
+      <td className={estilos.letra} aria-hidden="true">
+        {letra}
+      </td>
       <th scope="row" className={estilos.nombre}>
         <span className={estilos.iniciales} aria-hidden="true">
-          {iniciales(alumno)}
+          {iniciales(alumno.nombre, alumno.apellido)}
         </span>
-        {alumno.apellido}, {alumno.nombre}
+        <span className={estilos.texto}>
+          {alumno.apellido}, {alumno.nombre}
+        </span>
+        {!alumno.activo && <span className={estilos.baja}>De baja</span>}
+        <button
+          type="button"
+          className={estilos.abrir}
+          aria-label={`Abrir la ficha de ${nombre}`}
+          onClick={() => {
+            alAbrir(alumno);
+          }}
+        />
       </th>
       <td data-etiqueta="Celular">
-        {alumno.telefono ?? (
-          <span className={estilos.falta} title="Falta el celular">
-            Falta
-          </span>
-        )}
+        <Celular numero={alumno.telefono} />
       </td>
       <td className={estilos.numero} data-etiqueta="DNI">
-        {alumno.documento ?? "—"}
+        {alumno.documento ?? <span className={estilos.vacio}>—</span>}
       </td>
-      <td data-etiqueta="Profe">{alumno.profeNombre ?? "—"}</td>
-      <td className={estilos.estado}>
-        <span className={alumno.activo ? estilos.activo : estilos.baja}>
-          {alumno.activo ? "Activo" : "De baja"}
-        </span>
+      <td data-etiqueta="Profe">
+        <Profe nombre={alumno.profeNombre} />
       </td>
-      <td className={estilos.celdaAcciones}>
-        <Acciones {...props} />
+      <td className={estilos.flecha} aria-hidden="true">
+        <Trazo d="m9 18 6-6-6-6" tamano={18} />
       </td>
     </tr>
   );

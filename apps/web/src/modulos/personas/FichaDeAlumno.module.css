@@ -201,6 +201,21 @@
   gap: var(--si-espacio-3);
 }
 
+/* Dar de baja, al pie y separado de lo frecuente (es lo menos usado). */
+.zonaBaja {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--si-espacio-3);
+  align-items: center;
+  padding-top: var(--si-espacio-4);
+  border-top: 1px solid var(--si-borde);
+}
+
+.pregunta {
+  flex-basis: 100%;
+  margin: 0;
+}
+
 @media (max-width: 560px) {
   .columnas {
     grid-template-columns: minmax(0, 1fr);
