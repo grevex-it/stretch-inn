@@ -60,7 +60,8 @@ El panel del centro: React + TypeScript + Vite + TanStack Router y Query (ver
     el desplegable que queda: título de 48px con el aspecto del botón secundario y el contenido en una tarjeta crema que
     ocupa el ancho disponible.
 - `src/modulos/<modulo>/`: pantallas de cada módulo. Una carpeta por módulo, como en el backend.
-  - `identidad/`: pantalla Equipo (lista, alta, clave temporal, bloqueo). La clave temporal se
+  - `identidad/`: pantalla Equipo (lista, alta, clave temporal, bloqueo). El alta («+ Sumar
+    persona») se completa en una hoja; en celular y tablet cada persona es una tarjeta. La clave temporal se
     muestra una sola vez y no se guarda en ninguna consulta. En la fila propia solo está
     «Permisos»: clave temporal y bloqueo no se aplican a uno mismo. Pantalla Roles (`/equipo/roles`,
     enlace desde Equipo con `roles.gestionar`): las plantillas se ven y se duplican; los roles

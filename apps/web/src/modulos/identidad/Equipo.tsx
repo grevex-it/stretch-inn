@@ -4,7 +4,7 @@ import type { AltaHecha } from "@app/contratos";
 import { Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { Aviso, mensajeDe } from "../../base/controles/Aviso.tsx";
-import { Boton } from "../../base/controles/Boton.tsx";
+import { AccionEnHoja } from "../../base/controles/Hoja.tsx";
 import { usePermiso, useSesion } from "../../base/sesion.ts";
 import { ClaveTemporal } from "./ClaveTemporal.tsx";
 import { useEquipo } from "./consultas.ts";
@@ -62,7 +62,12 @@ function Integrantes(props: Omit<Parameters<typeof Lista>[0], "alVerPermisos">) 
   );
 }
 
-function Encabezado({ conBoton, alSumar }: { conBoton: boolean; alSumar: () => void }) {
+/** El título, «Roles» y la acción principal: «+ Sumar persona», que se completa en una hoja. */
+function Encabezado(props: {
+  gestiona: boolean;
+  sedes: { id: string; nombre: string }[];
+  alTerminar: (nombre: string, alta: AltaHecha) => void;
+}) {
   const gestionaRoles = usePermiso("roles.gestionar");
   return (
     <div className={estilos.encabezado}>
@@ -70,46 +75,46 @@ function Encabezado({ conBoton, alSumar }: { conBoton: boolean; alSumar: () => v
         Equipo
       </h1>
       <div className={estilos.enlaces}>
-        {gestionaRoles && <Link to="/equipo/roles">Roles</Link>}
-        {conBoton && <Boton alHacerClic={alSumar}>Sumar persona</Boton>}
+        {gestionaRoles && (
+          <Link to="/equipo/roles" className={estilos.roles}>
+            Roles
+          </Link>
+        )}
+        {props.gestiona && (
+          <AccionEnHoja etiqueta="Sumar persona" principal>
+            {(cerrar) => (
+              <FormularioDeAlta
+                sedes={props.sedes}
+                alTerminar={(nombre, alta) => {
+                  cerrar();
+                  props.alTerminar(nombre, alta);
+                }}
+                alCancelar={cerrar}
+              />
+            )}
+          </AccionEnHoja>
+        )}
       </div>
     </div>
   );
 }
 
 export function Equipo() {
-  const [sumando, setSumando] = useState(false);
   const [resultado, setResultado] = useState<Resultado>(null);
   const gestiona = usePermiso("usuarios.gestionar");
   const sedes = useSesion().data?.centroActivo?.sedes ?? [];
   const alTerminarAlta = (nombre: string, alta: AltaHecha) => {
-    setSumando(false);
     setResultado({ nombre, clave: alta.claveTemporal });
   };
   return (
     <section className={estilos.equipo} aria-labelledby="titulo-equipo">
-      <Encabezado
-        conBoton={gestiona && !sumando}
-        alSumar={() => {
-          setResultado(null);
-          setSumando(true);
-        }}
-      />
+      <Encabezado gestiona={gestiona} sedes={sedes} alTerminar={alTerminarAlta} />
       <AvisoDeResultado
         resultado={resultado}
         alCerrar={() => {
           setResultado(null);
         }}
       />
-      {sumando && (
-        <FormularioDeAlta
-          sedes={sedes}
-          alTerminar={alTerminarAlta}
-          alCancelar={() => {
-            setSumando(false);
-          }}
-        />
-      )}
       <Integrantes
         gestiona={gestiona}
         nombresDeSedes={new Map(sedes.map((sede) => [sede.id, sede.nombre]))}
