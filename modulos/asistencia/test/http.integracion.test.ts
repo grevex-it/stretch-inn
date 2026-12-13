@@ -3,6 +3,7 @@
 import {
   ausenciasAvisadas,
   avisoHecho,
+  diaDeAsistencia,
   planillaDeAsistencia,
   recuperacionHecha,
   reglasDeRecuperacion,
@@ -72,7 +73,29 @@ describe("rutas de la asistencia", () => {
       "PUT /asistencia/sedes/:id/reglas": "asistencia.configurar",
       "POST /asistencia/fechas/:id/recuperaciones": "asistencia.recuperar",
       "DELETE /asistencia/recuperaciones/:id": "asistencia.recuperar",
+      "GET /asistencia/dia": "asistencia.ver",
     });
+  });
+
+  it("GET del día responde con el contrato; un día mal formado, 400", async () => {
+    const { ctx, norte, ana, fecha } = await claseConFecha(base);
+    const { servidor } = await app(ctx, new Date(fecha.empiezaEn.getTime() - 3 * 60 * 60_000));
+    await servidor.inject({
+      method: "POST",
+      url: `/asistencia/fechas/${fecha.id}/avisos`,
+      payload: { alumnoId: ana },
+    });
+    const dia = await servidor.inject({
+      method: "GET",
+      url: `/asistencia/dia?sede=${norte}&fecha=${fecha.fecha}`,
+    });
+    expect(dia.statusCode).toBe(200);
+    expect(diaDeAsistencia.parse(dia.json()).faltan.total).toBe(1);
+    const mal = await servidor.inject({
+      method: "GET",
+      url: `/asistencia/dia?sede=${norte}&fecha=hoy`,
+    });
+    expect(mal.statusCode).toBe(400);
   });
 
   it("POST recupera (201 con el id), DELETE lo anula (204) y repetir da 409", async () => {

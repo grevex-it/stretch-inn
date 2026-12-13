@@ -159,6 +159,20 @@ export type ConsultaAbonoVigente = (consulta: {
   en: Date;
 }) => Promise<{ inicio: Date; fin: Date } | undefined>;
 
+/** Un alumno que falta o recupera en un día, con su nombre y la fecha de clase (para Hoy). */
+export interface AlumnoDelDia {
+  alumnoId: string;
+  nombre: string;
+  apellido: string;
+  fechaId: string;
+}
+
+/** Los primeros 50 de cada lista, por hora de la clase, y cuántos son en total. */
+export interface DiaDeAsistencia {
+  faltan: { elementos: AlumnoDelDia[]; total: number };
+  recuperan: { elementos: AlumnoDelDia[]; total: number };
+}
+
 export type ErrorDeAsistencia =
   | ErrorDePlanilla
   | ErrorDeAviso
@@ -176,6 +190,7 @@ export type ErrorDeAsistencia =
   | "fuera-de-tiempo"
   | "sin-abono"
   | "sin-recuperaciones"
+  | "dia-invalido"
   | "reglas-invalidas";
 
 export interface Asistencia {
@@ -227,4 +242,9 @@ export interface Asistencia {
     quien: ContextoCentro,
     cambio: ReglasDeRecuperacion & { sedeId: string },
   ): Promise<Resultado<null, ErrorDeAsistencia>>;
+  /** Quién avisó que falta y quién recupera ese día en la sede (asistencia.ver), para Hoy. */
+  delDia(
+    quien: ContextoCentro,
+    filtro: { sedeId: string; fecha: string },
+  ): Promise<Resultado<DiaDeAsistencia, ErrorDeAsistencia>>;
 }

@@ -25,6 +25,7 @@ const ESTADOS: Record<ErrorDeAsistencia, number> = {
   "no-inscripto": 409,
   "ya-avisado": 409,
   "periodo-invalido": 400,
+  "dia-invalido": 400,
   "sin-fechas": 409,
 };
 

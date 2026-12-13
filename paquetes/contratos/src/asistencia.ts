@@ -95,6 +95,24 @@ export const planillaDeAsistencia = z.object({
   lugares: z.number().int(),
 });
 
+/** Query de GET /asistencia/dia: `?sede=uuid&fecha=AAAA-MM-DD` (para Hoy, 0028). */
+export const pedidoDelDiaDeAsistencia = z
+  .object({ sede: z.uuid("Esa sede no existe."), fecha: z.iso.date("Revisá el día.") })
+  .transform(({ sede, fecha }) => ({ sedeId: sede, fecha }));
+
+const alumnoDelDia = z.object({
+  alumnoId: z.uuid(),
+  nombre: z.string(),
+  apellido: z.string(),
+  /** La fecha de clase en la que falta o recupera. */
+  fechaId: z.uuid(),
+});
+const primerosDelDia = z.object({ elementos: z.array(alumnoDelDia), total: z.number().int() });
+
+/** Respuesta de GET /asistencia/dia: los primeros 50 de cada lista, por hora, y el total. */
+export const diaDeAsistencia = z.object({ faltan: primerosDelDia, recuperan: primerosDelDia });
+
+export type DiaDeAsistencia = z.infer<typeof diaDeAsistencia>;
 export type PedidoDeAsistencia = z.infer<typeof pedidoDeAsistencia>;
 export type PlanillaDeAsistencia = z.infer<typeof planillaDeAsistencia>;
 export type PedidoDeAviso = z.infer<typeof pedidoDeAviso>;
