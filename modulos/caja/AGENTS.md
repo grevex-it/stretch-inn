@@ -19,6 +19,7 @@ el día de caja de cada sede con lo cobrado.
 - `@app/plataforma`
 - `@app/abonos` (la cuota, y marcarla pagada o sin pagar, en la misma transacción)
 - `@app/centros` (zona horaria, para el día de caja)
+- `@app/personas` (el nombre de quien pagó, en el día de caja)
 - `@app/contratos` (rutas HTTP)
 
 ## API pública
@@ -29,7 +30,8 @@ el día de caja de cada sede con lo cobrado.
     marca pagada. Devuelve `{ id, monto, repetido }`: con la misma clave, el mismo pago.
   - `anular(quien, { id, motivo })`: la cuota vuelve a estar sin pagar.
   - `delDia(quien, { sedeId, dia, pagina, porPagina })`: los pagos de ese día (zona del centro)
-    en la sede, el más nuevo primero, y `cobrado` (sin los anulados).
+    en la sede, el más nuevo primero, cada uno con `alumno` (su nombre, de `obtenerAlumnos` de
+    personas: una consulta por página), `cobrado` y `porMedio` (sin los anulados).
 - `rutasDeCaja(caja)`: `POST /caja/cobros` (`caja.cobrar`; 201, o 200 si se repite),
   `POST /caja/pagos/:id/anulacion` (`caja.anular`) y `GET /caja/pagos?sede&dia&pagina`
   (`caja.ver`).

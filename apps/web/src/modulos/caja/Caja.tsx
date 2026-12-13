@@ -1,14 +1,15 @@
-// Caja del día (0028): el total en una tarjeta, los movimientos en una tabla y flechas para pasar
+// Caja del día (0028): el total y lo cobrado por medio en tarjetas, los movimientos en una tabla y flechas para pasar
 // de día. Cobrar una cuota queda arriba, en su desplegable.
 import { diaDeCaja } from "@app/contratos";
 import { useState } from "react";
 import { Boton } from "../../base/controles/Boton.tsx";
 import { Campo } from "../../base/controles/Campo.tsx";
-import { fechaLocal, ListaRemota, pesos } from "../../base/controles/ListaRemota.tsx";
+import { fechaLocal, ListaRemota } from "../../base/controles/ListaRemota.tsx";
 import { usePermiso, useSesion } from "../../base/sesion.ts";
 import estilos from "./Caja.module.css";
 import { CobrarCuota } from "./CobrarCuota.tsx";
 import { MovimientosDeCaja } from "./MovimientosDeCaja.tsx";
+import { TotalesDeCaja } from "./TotalesDeCaja.tsx";
 
 export function Caja() {
   const permitido = usePermiso("caja.ver");
@@ -85,11 +86,7 @@ function Pagos({ sede, zona }: { sede: string; zona: string }) {
           esquema={diaDeCaja}
           mostrar={(datos, alIrA) => (
             <>
-              <section className={estilos.total} aria-labelledby="total-cobrado">
-                <h2 id="total-cobrado">Total cobrado</h2>
-                <p className={estilos.monto}>{pesos.format(datos.cobrado)}</p>
-                <p className={estilos.detalle}>Sin contar los anulados.</p>
-              </section>
+              <TotalesDeCaja datos={datos} />
               <MovimientosDeCaja datos={datos} alIrA={alIrA} zona={zona} />
             </>
           )}

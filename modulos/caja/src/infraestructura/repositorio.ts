@@ -2,6 +2,7 @@
 // visibles. La cuota se lee y se marca por la API pública de abonos (regla 4).
 import { obtenerCuota, registrarPago, revertirPago } from "@app/abonos";
 import { obtenerCentro } from "@app/centros";
+import { obtenerAlumnos } from "@app/personas";
 import { pesos } from "@app/nucleo";
 import { conPuntoDeGuardado, publicar, type Cola, type Transaccion } from "@app/plataforma";
 import { EVENTO_PAGO_REGISTRADO } from "../dominio/eventos.ts";
@@ -105,15 +106,31 @@ async function delDia(
     .limit(porPagina)
     .offset((pagina - 1) * porPagina);
   const [totales] = await tx.select({ total: count() }).from(pagos).where(donde);
-  const [vigentes] = await tx
-    .select({ cobrado: sum(pagos.monto).mapWith(Number) })
+  const vigentes = await tx
+    .select({ medio: pagos.medio, cobrado: sum(pagos.monto).mapWith(Number) })
     .from(pagos)
-    .where(and(donde, isNull(pagos.anuladoEn)));
+    .where(and(donde, isNull(pagos.anuladoEn)))
+    .groupBy(pagos.medio);
+  const porMedio = { efectivo: pesos(0), transferencia: pesos(0) };
+  for (const { medio, cobrado } of vigentes) porMedio[medio] = pesos(cobrado);
   return {
     pagina,
     porPagina,
     total: totales?.total ?? 0,
-    elementos,
-    cobrado: pesos(vigentes?.cobrado ?? 0),
+    elementos: await conNombres(tx, elementos),
+    cobrado: pesos(porMedio.efectivo + porMedio.transferencia),
+    porMedio,
   };
+}
+
+/** Quién pagó cada pago de la página: una sola consulta a personas, por su API pública. */
+async function conNombres<T extends { alumnoId: string }>(
+  tx: Transaccion,
+  elementos: T[],
+): Promise<(T & { alumno: string })[]> {
+  const ids = [...new Set(elementos.map((pago) => pago.alumnoId))];
+  const nombres = new Map(
+    (await obtenerAlumnos(tx, ids)).map((a) => [a.id, `${a.nombre} ${a.apellido}`]),
+  );
+  return elementos.map((pago) => ({ ...pago, alumno: nombres.get(pago.alumnoId) ?? "" }));
 }

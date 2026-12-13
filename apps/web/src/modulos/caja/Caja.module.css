@@ -26,36 +26,3 @@
   align-items: flex-end;
   justify-self: start;
 }
-
-/* Pares de color controlados por el test de @app/ui. */
-.total {
-  display: grid;
-  gap: var(--si-espacio-1);
-  justify-self: start;
-  min-width: min(100%, 18rem);
-  padding: var(--si-espacio-4) var(--si-espacio-5);
-  background: var(--si-superficie);
-  border: 1px solid var(--si-borde);
-  border-radius: var(--si-radio-md);
-}
-
-.total h2 {
-  margin: 0;
-  font-size: var(--si-letra-chica);
-  font-weight: var(--si-peso-medio);
-  color: var(--si-texto-suave);
-}
-
-.monto {
-  margin: 0;
-  font-size: var(--si-letra-titulo);
-  font-weight: var(--si-peso-fuerte);
-  font-variant-numeric: tabular-nums;
-  color: var(--si-texto);
-}
-
-.detalle {
-  margin: 0;
-  font-size: var(--si-letra-chica);
-  color: var(--si-texto-suave);
-}
