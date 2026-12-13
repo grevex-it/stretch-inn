@@ -1,7 +1,14 @@
 // El cliente HTTP del importador (0022): entra a la API con un usuario real del centro y usa las
 // mismas rutas que el panel. Así la carga pasa por los permisos y las reglas de siempre, y nunca
 // se arma un contexto a mano (regla 1).
-import { alumnoCreado, paginaDeAlumnos, paginaDeEquipo } from "@app/contratos";
+import {
+  alumnoCreado,
+  ENCABEZADO_DE_CENTRO,
+  ENCABEZADO_DE_SESION,
+  paginaDeAlumnos,
+  paginaDeEquipo,
+  SIN_CENTRO,
+} from "@app/contratos";
 import type { z } from "zod";
 import { normalizarNombre, type ApiDeCarga } from "./cargar.ts";
 
@@ -30,8 +37,8 @@ async function leer<T>(respuesta: Response, esquema: z.ZodType<T>): Promise<T> {
   return esquema.parse(await respuesta.json());
 }
 
-/** Entra con email y clave y elige el centro: devuelve el pedido con la cookie de la sesión. */
-async function entrar(acceso: Acceso, buscar: typeof fetch): Promise<Pedir> {
+/** Entra con email y clave: la cookie de la sesión y los centros del usuario. */
+async function ingresar(acceso: Acceso, buscar: typeof fetch) {
   const ingreso = await buscar(`${acceso.url}/sesion`, {
     method: "POST",
     headers: { "content-type": "application/json", origin: acceso.origen },
@@ -40,12 +47,34 @@ async function entrar(acceso: Acceso, buscar: typeof fetch): Promise<Pedir> {
   if (!ingreso.ok) throw new Error(await mensajeDe(ingreso));
   const cookie = (ingreso.headers.get("set-cookie") ?? "").split(";")[0] ?? "";
   const { centros } = (await ingreso.json()) as { centros: { id: string }[] };
+  return { cookie, centros };
+}
+
+/** Como el panel (0017): qué sesión es y con qué centro entró (con uno solo, ya lo eligió). */
+async function leerSesion(acceso: Acceso, buscar: typeof fetch, cookie: string) {
+  const lectura = await buscar(`${acceso.url}/sesion`, {
+    headers: { cookie, origin: acceso.origen },
+  });
+  if (!lectura.ok) throw new Error(await mensajeDe(lectura));
+  const { sesionId, centroActivo } = (await lectura.json()) as {
+    sesionId: string;
+    centroActivo?: { id: string } | null;
+  };
+  return { sesionId, centro: centroActivo?.id ?? SIN_CENTRO };
+}
+
+/** Entra y elige el centro: devuelve el pedido con la cookie, la sesión y el centro. */
+async function entrar(acceso: Acceso, buscar: typeof fetch): Promise<Pedir> {
+  const { cookie, centros } = await ingresar(acceso, buscar);
+  const sesion = await leerSesion(acceso, buscar, cookie);
   const pedir: Pedir = (metodo, ruta, cuerpo) =>
     buscar(`${acceso.url}${ruta}`, {
       method: metodo,
       headers: {
         cookie,
         origin: acceso.origen,
+        [ENCABEZADO_DE_SESION]: sesion.sesionId,
+        [ENCABEZADO_DE_CENTRO]: sesion.centro,
         ...(cuerpo === undefined ? {} : { "content-type": "application/json" }),
       },
       ...(cuerpo === undefined ? {} : { body: JSON.stringify(cuerpo) }),
@@ -54,6 +83,7 @@ async function entrar(acceso: Acceso, buscar: typeof fetch): Promise<Pedir> {
   if (centroId === undefined) throw new Error("Elegí el centro: el usuario tiene más de uno.");
   const eleccion = await pedir("PUT", "/sesion/centro", { centroId });
   if (!eleccion.ok) throw new Error(await mensajeDe(eleccion));
+  sesion.centro = centroId;
   return pedir;
 }
 
