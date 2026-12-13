@@ -358,6 +358,9 @@ importers:
       '@app/nucleo':
         specifier: workspace:*
         version: link:../../paquetes/nucleo
+      '@app/personas':
+        specifier: workspace:*
+        version: link:../personas
       '@app/plataforma':
         specifier: workspace:*
         version: link:../../paquetes/plataforma
@@ -377,9 +380,6 @@ importers:
       '@app/identidad':
         specifier: workspace:*
         version: link:../identidad
-      '@app/personas':
-        specifier: workspace:*
-        version: link:../personas
       '@types/pg':
         specifier: ^8.23.1
         version: 8.23.1

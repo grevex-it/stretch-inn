@@ -49,10 +49,13 @@ export const pago = z.object({
   motivoAnulacion: z.string().nullable(),
 });
 
-/** Respuesta de GET /caja/pagos: los pagos del día (el más nuevo primero) y lo cobrado. */
-export const diaDeCaja = paginaDe(pago).extend({
+/** Respuesta de GET /caja/pagos: los pagos del día (el más nuevo primero), con quién pagó cada
+ * uno, y lo cobrado en total y por medio (0028). */
+export const diaDeCaja = paginaDe(pago.extend({ alumno: z.string() })).extend({
   /** La suma de los pagos del día sin los anulados. */
   cobrado: z.number().int(),
+  /** Lo mismo, separado por medio. */
+  porMedio: z.object({ efectivo: z.number().int(), transferencia: z.number().int() }),
 });
 
 export type PedidoDeCobro = z.infer<typeof pedidoDeCobro>;

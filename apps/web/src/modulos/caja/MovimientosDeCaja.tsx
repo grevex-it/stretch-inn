@@ -1,4 +1,4 @@
-// Los pagos del día en una tabla (0028): hora, medio, importe, estado y la acción de anular. Un
+// Los pagos del día en una tabla (0028): hora, quién pagó, medio, importe, estado y la acción de anular. Un
 // pago anulado muestra su motivo en lugar de la acción.
 import type { DiaDeCaja } from "@app/contratos";
 import { pesos } from "../../base/controles/ListaRemota.tsx";
@@ -32,6 +32,7 @@ export function MovimientosDeCaja({ datos, alIrA, zona }: Props) {
           <thead>
             <tr>
               <th scope="col">Hora</th>
+              <th scope="col">Alumno</th>
               <th scope="col">Medio</th>
               <th scope="col">Importe</th>
               <th scope="col">Estado</th>
@@ -42,6 +43,7 @@ export function MovimientosDeCaja({ datos, alIrA, zona }: Props) {
             {datos.elementos.map((pago) => (
               <tr key={pago.id} className={pago.anuladoEn ? estilos.anuladoFila : undefined}>
                 <td className={estilos.numero}>{horaLocal(pago.registradoEn, zona)}</td>
+                <td className={estilos.alumno}>{pago.alumno || "—"}</td>
                 <td>{MEDIOS[pago.medio]}</td>
                 <td className={`${estilos.numero} ${estilos.importe}`}>
                   {pesos.format(pago.monto)}

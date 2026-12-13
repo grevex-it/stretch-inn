@@ -12,7 +12,7 @@ import {
 } from "@app/nucleo";
 import { diaDeCaja, limpiarClave, limpiarMotivo, medioValido } from "../dominio/cobro.ts";
 import { ANULAR, COBRAR, VER } from "../dominio/permisos.ts";
-import type { ErrorDeCaja, Pago, Pagina, PaginaDe, Registro, RepositorioCaja } from "./puertos.ts";
+import type { DiaDeCaja, ErrorDeCaja, Pago, Pagina, Registro, RepositorioCaja } from "./puertos.ts";
 
 type Cobro = { id: string; monto: Dinero; repetido: boolean };
 
@@ -117,12 +117,13 @@ export async function anular(
   return ok(null);
 }
 
-/** Los pagos del día (en la zona del centro) de una sede, y lo cobrado sin los anulados. */
+/** Los pagos del día (en la zona del centro) de una sede, con quién pagó, y lo cobrado (total y
+ * por medio) sin los anulados. */
 export async function delDia(
   repo: RepositorioCaja,
   quien: ContextoCentro,
   { sedeId, dia, ...pagina }: Pagina & { sedeId: string; dia: string },
-): Promise<Resultado<PaginaDe<Pago> & { cobrado: Dinero }, ErrorDeCaja>> {
+): Promise<Resultado<DiaDeCaja, ErrorDeCaja>> {
   if (!enSede(quien, VER, sedeId)) return SIN_PERMISO;
   if (!/^\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/.test(dia)) {
     return falla("dia-invalido", "El día va como AAAA-MM-DD.");

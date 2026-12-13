@@ -8,7 +8,7 @@ export interface Pagina {
   porPagina: number;
 }
 
-export interface PaginaDe<T> extends Pagina {
+interface PaginaDe<T> extends Pagina {
   elementos: T[];
   total: number;
 }
@@ -25,6 +25,12 @@ export interface Pago {
   anuladoEn: Date | null;
   motivoAnulacion: string | null;
 }
+
+/** Un pago del día de caja, con el nombre de quien pagó (lo da personas, por su API pública). */
+type PagoDelDia = Pago & { alumno: string };
+
+/** El día de caja: sus pagos, lo cobrado y lo cobrado por medio, sin los anulados. */
+export type DiaDeCaja = PaginaDe<PagoDelDia> & { cobrado: Dinero; porMedio: Record<Medio, Dinero> };
 
 /** Quien registra: un usuario del centro o soporte (0008). */
 export interface Registro {
@@ -64,9 +70,7 @@ export interface RepositorioCaja {
   /** El pago, tomado hasta el fin de la transacción. */
   pago(id: string): Promise<Pago | undefined>;
   anular(id: string, motivo: string, registro: Registro): Promise<void>;
-  delDia(
-    filtro: Pagina & { sedeId: string; desde: Date; hasta: Date },
-  ): Promise<PaginaDe<Pago> & { cobrado: Dinero }>;
+  delDia(filtro: Pagina & { sedeId: string; desde: Date; hasta: Date }): Promise<DiaDeCaja>;
 }
 
 export type ErrorDeCaja =
@@ -90,9 +94,9 @@ export interface Caja {
     quien: ContextoCentro,
     anulacion: { id: string; motivo: string },
   ): Promise<Resultado<null, ErrorDeCaja>>;
-  /** Los pagos de un día en una sede y lo cobrado (sin los anulados). */
+  /** Los pagos de un día en una sede, con quién pagó, y lo cobrado en total y por medio. */
   delDia(
     quien: ContextoCentro,
     filtro: Pagina & { sedeId: string; dia: string },
-  ): Promise<Resultado<PaginaDe<Pago> & { cobrado: Dinero }, ErrorDeCaja>>;
+  ): Promise<Resultado<DiaDeCaja, ErrorDeCaja>>;
 }

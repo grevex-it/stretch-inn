@@ -158,6 +158,12 @@ describe("el día de caja", () => {
       dia: "2026-11-09",
     });
     expect(dia).toMatchObject({ ok: true, valor: { total: 2, cobrado: 30_000 } });
+    // Para la caja del diseño (0028): lo cobrado por medio y quién pagó cada cobro.
+    expect(dia.ok && dia.valor.porMedio).toEqual({ efectivo: 30_000, transferencia: 0 });
+    expect(dia.ok && dia.valor.elementos.map((p) => p.alumno).sort()).toEqual([
+      "Caro Prueba",
+      "Dani Prueba",
+    ]);
     const otroDia = await caja().delDia(ctx, {
       pagina: 1,
       porPagina: 50,
