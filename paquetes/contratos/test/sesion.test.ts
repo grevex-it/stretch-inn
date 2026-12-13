@@ -58,6 +58,7 @@ describe("estadoDeSesion", () => {
         sedeCambiada: false,
         permisos: ["usuarios.ver"],
         zonaHoraria: "America/Argentina/Buenos_Aires",
+        usuario: "Ana",
       },
     };
     expect(estadoDeSesion.parse(estado)).toEqual(estado);
