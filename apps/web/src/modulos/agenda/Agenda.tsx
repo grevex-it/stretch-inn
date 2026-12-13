@@ -1,7 +1,8 @@
 import { ProfesDeAgenda } from "./ProfesDeAgenda.tsx";
 import { AccionDeAlumno } from "../../base/controles/AccionDeAlumno.tsx";
 import type { Clase } from "@app/contratos";
-import { FormularioDesplegable, FormularioRemoto } from "../../base/controles/FormularioRemoto.tsx";
+import { FormularioRemoto } from "../../base/controles/FormularioRemoto.tsx";
+import { AccionEnHoja } from "../../base/controles/Hoja.tsx";
 import { CamasDeLaSede } from "./CamasDeLaSede.tsx";
 import { EditarClase } from "./EditarClase.tsx";
 import { paginaDeClases, paginaDeInscriptos } from "@app/contratos";
@@ -109,14 +110,18 @@ function Inscriptos({ clase, id }: { clase: Clase; id: string }) {
 function Encabezado({ sede, gestionar, zona }: { sede: string; gestionar: boolean; zona: string }) {
   return (
     <>
-      <h1 className={estilos.titulo}>Agenda</h1>
+      <div className={estilos.encabezado}>
+        <h1 className={estilos.titulo}>Agenda</h1>
+        {gestionar && sede !== "todas" && (
+          <AccionEnHoja etiqueta="Nueva clase" principal>
+            <EditarClase sede={sede} />
+          </AccionEnHoja>
+        )}
+      </div>
       {gestionar && sede !== "todas" && (
-        <div className={estilos.desplegables}>
+        <div className={estilos.ajustes}>
           <CamasDeLaSede sede={sede} />
           <ProfesDeAgenda sede={sede} zona={zona} />
-          <FormularioDesplegable titulo="Nueva clase">
-            <EditarClase sede={sede} />
-          </FormularioDesplegable>
         </div>
       )}
     </>
@@ -167,21 +172,21 @@ function FichaDeClase({
 
 function Edicion({ item }: { item: Clase }) {
   return (
-    <FormularioDesplegable titulo="Editar clase">
+    <AccionEnHoja etiqueta="Editar clase">
       <EditarClase clase={item} sede={item.sedeId} />
-    </FormularioDesplegable>
+    </AccionEnHoja>
   );
 }
 
 function BajaInscripcion({ id }: { id: string }) {
   return (
-    <FormularioDesplegable titulo="Dar de baja inscripción">
+    <AccionEnHoja etiqueta="Dar de baja inscripción">
       <FormularioRemoto
         ruta={`/agenda/inscripciones/${id}`}
         metodo="DELETE"
         etiqueta="Confirmar baja"
         cuerpo={() => undefined}
       />
-    </FormularioDesplegable>
+    </AccionEnHoja>
   );
 }

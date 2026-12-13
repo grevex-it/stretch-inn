@@ -7,7 +7,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { consultar, enviar, ErrorDeApi, type Origen } from "../../base/api.ts";
 import { Aviso, mensajeDe } from "../../base/controles/Aviso.tsx";
 import { Boton } from "../../base/controles/Boton.tsx";
-import { FormularioDesplegable } from "../../base/controles/FormularioRemoto.tsx";
+import { AccionEnHoja } from "../../base/controles/Hoja.tsx";
 import { usePermiso } from "../../base/sesion.ts";
 import estilos from "./CamasDeLaSede.module.css";
 import { clasesQueImpiden } from "./clases-de-la-sede.ts";
@@ -29,9 +29,9 @@ export function CamasDeLaSede({ sede }: { sede: string }) {
   const gestionar = usePermiso("agenda.gestionar");
   if (!gestionar) return null;
   return (
-    <FormularioDesplegable titulo="Camas de la sede">
+    <AccionEnHoja etiqueta="Camas de la sede">
       <Camas sede={sede} />
-    </FormularioDesplegable>
+    </AccionEnHoja>
   );
 }
 

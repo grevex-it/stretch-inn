@@ -84,7 +84,8 @@ El panel del centro: React + TypeScript + Vite + TanStack Router y Query (ver
     En las dos se ven las cuotas del alumno (`abonos.ver`) y, en cada cuota pagada, anular su
     pago (`caja.anular`), sin `caja.ver`: ni totales ni caja del día (0019). «Dar de baja» y
     «Reactivar» aparecen con `personas.dar-de-baja`, con o sin `personas.editar`.
-  - `agenda/`: clases de cada sede, alta y edición, e inscriptos. Las camas de la sede
+  - `agenda/`: clases de cada sede, alta («+ Nueva clase», la acción principal) y edición en
+    hojas, e inscriptos. Los ajustes de la sede (camas y profes) van en una fila de botones. Las camas de la sede
     (`CamasDeLaSede.tsx`, con `agenda.gestionar`): obligatorias desde el panel, son el cupo por
     defecto de una clase nueva. Si bajarlas deja afuera a fijos, lista todas las clases que lo
     impiden (`clases-de-la-sede.ts` recorre todas las páginas).

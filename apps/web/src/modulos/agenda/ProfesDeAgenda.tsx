@@ -3,7 +3,8 @@ import { clasesDictadas, profeDeSede, paginaDeProfes, paginaDeOcurrencias } from
 import { useState } from "react";
 import { consultar, type Origen } from "../../base/api.ts";
 import { Aviso, mensajeDe } from "../../base/controles/Aviso.tsx";
-import { FormularioDesplegable, FormularioRemoto } from "../../base/controles/FormularioRemoto.tsx";
+import { FormularioRemoto } from "../../base/controles/FormularioRemoto.tsx";
+import { AccionEnHoja } from "../../base/controles/Hoja.tsx";
 import { fechaLocal, ListaRemota, Resultados } from "../../base/controles/ListaRemota.tsx";
 
 async function profes(sede: string, origen: Origen) {
@@ -189,15 +190,15 @@ function ResultadoDictadas({ datos }: { datos: import("@app/contratos").ClasesDi
 export function ProfesDeAgenda({ sede, zona }: { sede: string; zona: string }) {
   return (
     <>
-      <FormularioDesplegable titulo="Profe fijo de la sede">
+      <AccionEnHoja etiqueta="Profe fijo de la sede">
         <ProfeFijo sede={sede} />
-      </FormularioDesplegable>
-      <FormularioDesplegable titulo="Reemplazos por fecha">
+      </AccionEnHoja>
+      <AccionEnHoja etiqueta="Reemplazos por fecha">
         <Reemplazos sede={sede} zona={zona} />
-      </FormularioDesplegable>
-      <FormularioDesplegable titulo="Clases dictadas">
+      </AccionEnHoja>
+      <AccionEnHoja etiqueta="Clases dictadas">
         <Dictadas sede={sede} zona={zona} />
-      </FormularioDesplegable>
+      </AccionEnHoja>
     </>
   );
 }
