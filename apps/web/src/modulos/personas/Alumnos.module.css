@@ -17,3 +17,9 @@
   font-weight: var(--si-peso-fuerte);
   color: var(--si-texto);
 }
+
+.conIcono {
+  display: inline-flex;
+  gap: var(--si-espacio-2);
+  align-items: center;
+}

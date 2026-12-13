@@ -22,6 +22,49 @@
 }
 
 .vacia {
-  margin: 0;
+  display: grid;
+  gap: var(--si-espacio-1);
+  padding: var(--si-espacio-6) var(--si-espacio-4);
   color: var(--si-texto-suave);
+  text-align: center;
+  background: var(--si-superficie);
+  border: 1px dashed var(--si-borde-control);
+  border-radius: var(--si-radio-md);
+}
+
+.vacia p {
+  margin: 0;
+}
+
+.vaciaTitulo {
+  font-weight: var(--si-peso-medio);
+  color: var(--si-texto);
+}
+
+/* Celular y tablet: tarjetas en vez de tabla. Los encabezados quedan para el lector de pantalla. */
+@media (max-width: 1023px) {
+  .marco {
+    overflow: visible;
+    background: none;
+    border: 0;
+  }
+
+  .tabla {
+    display: block;
+  }
+
+  /* Tarjetas de al menos 300px: una columna en el celular, dos o más en tablet. */
+  .tabla tbody {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr));
+    gap: var(--si-espacio-3);
+  }
+
+  .tabla thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
 }

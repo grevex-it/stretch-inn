@@ -1,25 +1,26 @@
+/* El campo ocupa lo que haya; «Mostrar bajas» va al lado si entra, y si no, debajo. */
 .buscador {
-  display: grid;
-  gap: var(--si-espacio-2);
-}
-
-/* El botón queda a la altura del campo: la ayuda va debajo de la fila, no adentro del campo. */
-.fila {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--si-espacio-3);
-  align-items: end;
+  gap: var(--si-espacio-2) var(--si-espacio-5);
+  align-items: start;
 }
 
-.fila > :first-child {
-  flex: 1 1 260px;
+.campo {
+  display: grid;
+  flex: 1 1 280px;
+  max-width: 560px;
 }
 
-/* Mismo aspecto que la ayuda de los campos (controles/Campo). */
-.ayuda {
-  margin: 0;
-  font-weight: var(--si-peso-liviano);
-  color: var(--si-texto-suave);
+.campo input {
+  width: 100%;
+}
+
+/* Al lado del campo (desde 768px), a la altura del campo y no de la etiqueta. */
+@media (min-width: 768px) {
+  .bajas {
+    margin-top: calc(1.5em + var(--si-espacio-2));
+  }
 }
 
 .bajas {

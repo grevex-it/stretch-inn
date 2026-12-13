@@ -1,9 +1,10 @@
 // Pantalla Alumnos: lista con buscador, alta, edición y baja (0011). Sin personas.editar, la ficha
 // se abre en solo lectura. Ocultar botones es solo UX: la API aplica cada regla.
 import type { Alumno } from "@app/contratos";
-import { useState } from "react";
+import { useCallback, useState } from "react";
 import { Aviso, mensajeDe } from "../../base/controles/Aviso.tsx";
 import { Boton } from "../../base/controles/Boton.tsx";
+import { Icono } from "../../base/estructura/Iconos.tsx";
 import { usePermiso } from "../../base/sesion.ts";
 import estilos from "./Alumnos.module.css";
 import { Buscador } from "./Buscador.tsx";
@@ -35,22 +36,28 @@ function Ficha({ editando, ...props }: PropsDeFicha & { editando: NonNullable<Ed
 /** El buscador y la tabla. Cambiar la búsqueda o las bajas vuelve a la página 1. */
 interface PropsDeLista {
   daDeBaja: boolean;
+  /** Con personas.editar: el estado vacío dice cómo sumar el primero. */
+  puedeSumar: boolean;
   alAbrir: (alumno: Alumno) => void;
 }
 
-function Lista({ daDeBaja, alAbrir }: PropsDeLista) {
+function Lista({ daDeBaja, puedeSumar, alAbrir }: PropsDeLista) {
   const [filtro, setFiltro] = useState<Filtro>({ pagina: 1, buscar: "", conBajas: false });
-  const filtrar = (cambio: Partial<Filtro>) => {
+  const filtrar = useCallback((cambio: Partial<Filtro>) => {
     setFiltro((actual) => ({ ...actual, pagina: 1, ...cambio }));
-  };
+  }, []);
+  const buscar = useCallback(
+    (texto: string) => {
+      filtrar({ buscar: texto });
+    },
+    [filtrar],
+  );
   const alumnos = useAlumnos(filtro);
   return (
     <>
       <Buscador
         conBajas={filtro.conBajas}
-        alBuscar={(buscar) => {
-          filtrar({ buscar });
-        }}
+        alBuscar={buscar}
         alCambiarBajas={(conBajas) => {
           filtrar({ conBajas });
         }}
@@ -61,6 +68,7 @@ function Lista({ daDeBaja, alAbrir }: PropsDeLista) {
           pagina={alumnos.data}
           buscar={filtro.buscar}
           daDeBaja={daDeBaja}
+          puedeSumar={puedeSumar}
           alAbrir={alAbrir}
           alIrA={(pagina) => {
             filtrar({ pagina });
@@ -77,7 +85,14 @@ function Encabezado({ conBoton, alSumar }: { conBoton: boolean; alSumar: () => v
       <h1 id="titulo-alumnos" className={estilos.titulo}>
         Alumnos
       </h1>
-      {conBoton && <Boton alHacerClic={alSumar}>Sumar alumno</Boton>}
+      {conBoton && (
+        <Boton alHacerClic={alSumar}>
+          <span className={estilos.conIcono}>
+            <Icono nombre="mas" />
+            Sumar alumno
+          </span>
+        </Boton>
+      )}
     </div>
   );
 }
@@ -113,7 +128,7 @@ export function Alumnos() {
           }}
         />
       )}
-      <Lista daDeBaja={daDeBaja} alAbrir={abrir} />
+      <Lista daDeBaja={daDeBaja} puedeSumar={edita} alAbrir={abrir} />
     </section>
   );
 }
