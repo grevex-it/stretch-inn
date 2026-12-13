@@ -31,4 +31,25 @@ describe("lista", () => {
     expect(within(bea).getByText("Falta")).toBeDefined();
     expect(screen.getByRole("columnheader", { name: "Profe" })).toBeDefined();
   });
+
+  it("separa por la inicial del apellido y la fila entera abre la ficha (0028)", async () => {
+    const usuario = montar();
+    await abrirAlumnos(usuario);
+    const ana = await screen.findByRole("row", { name: /Pérez, Ana/ });
+    expect(within(ana).getByText("P")).toBeDefined();
+    expect(within(screen.getByRole("row", { name: /Zapata, Bea/ })).getByText("Z")).toBeDefined();
+    expect(screen.queryByRole("columnheader", { name: "Estado" })).toBeNull();
+    await usuario.click(within(ana).getByRole("button", { name: "Abrir la ficha de Ana Pérez" }));
+    expect(screen.getByRole("dialog")).toBeDefined();
+  });
+
+  it("buscar y sumar van arriba, en una sola fila, como en el diseño", async () => {
+    const usuario = montar();
+    await abrirAlumnos(usuario);
+    const buscar = await screen.findByRole("searchbox", { name: "Buscar" });
+    expect(buscar.getAttribute("placeholder")).toBe(
+      "Buscar entre 2 alumnos por nombre, DNI o teléfono",
+    );
+    expect(screen.getByRole("button", { name: "Sumar alumno" }).textContent).toBe("");
+  });
 });

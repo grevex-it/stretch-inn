@@ -1,76 +1,153 @@
-/* Todo al medio: el texto queda a la altura de los botones de 48px. */
+/* Fila del diseño (0028): 52px, la fila entera abre la ficha, separadores finos y la letra en verde. */
+.fila {
+  position: relative;
+  color: var(--si-texto);
+}
+
 .fila > * {
-  padding: var(--si-espacio-3);
+  padding: var(--si-espacio-2) var(--si-espacio-2);
   text-align: left;
   vertical-align: middle;
   border-top: 1px solid var(--si-borde);
 }
 
+.fila:hover {
+  background: var(--si-crema-50);
+}
+
+.fila:focus-within {
+  outline: 2px solid var(--si-foco);
+  outline-offset: -2px;
+}
+
+.fila > .letra {
+  width: 28px;
+  padding-left: var(--si-espacio-5);
+  font-size: var(--si-letra-chica);
+  font-weight: 700;
+  color: var(--si-ok-texto);
+}
+
+/* Entre alumnos de la misma inicial, el separador empieza después de la letra. */
+.fila:not(.primera) > .letra {
+  border-top-color: transparent;
+}
+
 .nombre {
-  font-weight: var(--si-peso-medio);
+  display: flex;
+  gap: var(--si-espacio-3);
+  align-items: center;
+  min-height: 52px;
+  font-size: 0.9375rem;
+  font-weight: var(--si-peso-fuerte);
+}
+
+.texto {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
   white-space: nowrap;
 }
 
+/* El botón cubre la fila entera: tocar cualquier parte abre la ficha. */
+.abrir {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  padding: 0;
+  cursor: pointer;
+  background: transparent;
+  border: 0;
+}
+
+.abrir:focus-visible {
+  outline: none;
+}
+
 /* Pares de color controlados por el test de @app/ui. */
-.iniciales {
+.iniciales,
+.punto {
   display: inline-grid;
+  flex: none;
   place-items: center;
-  width: 32px;
-  height: 32px;
-  margin-inline-end: var(--si-espacio-3);
-  font-size: var(--si-letra-chica);
-  font-weight: var(--si-peso-fuerte);
-  color: var(--si-ok-texto);
-  background: var(--si-ok-fondo);
   border-radius: 50%;
 }
 
-.falta {
-  display: inline-block;
-  padding: var(--si-espacio-1) var(--si-espacio-3);
-  font-size: var(--si-letra-chica);
-  font-weight: var(--si-peso-medio);
-  color: var(--si-alerta-texto);
-  background: var(--si-alerta-fondo);
-  border-radius: var(--si-radio-pildora);
-}
-
-.numero {
-  font-variant-numeric: tabular-nums;
-}
-
-/* Pares de color controlados por el test de @app/ui. */
-.activo,
-.baja {
-  display: inline-block;
-  padding: var(--si-espacio-1) var(--si-espacio-3);
-  white-space: nowrap;
-  border-radius: var(--si-radio-pildora);
-}
-
-.activo {
+.iniciales {
+  width: 32px;
+  height: 32px;
+  font-size: 0.8125rem;
   color: var(--si-ok-texto);
   background: var(--si-ok-fondo);
 }
 
+.punto {
+  width: 24px;
+  height: 24px;
+  font-size: 0.625rem;
+  font-weight: 700;
+  color: var(--si-crema-50);
+  background: var(--si-oliva-700);
+}
+
+.celular,
+.profe {
+  display: inline-flex;
+  gap: var(--si-espacio-2);
+  align-items: center;
+  font-size: 0.9375rem;
+  color: var(--si-texto-medio);
+}
+
+.celular {
+  font-variant-numeric: tabular-nums;
+}
+
+.celular > svg {
+  color: var(--si-texto-suave);
+}
+
+.falta,
 .baja {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+  height: 26px;
+  padding: 0 10px;
+  font-size: 0.8125rem;
+  font-weight: var(--si-peso-fuerte);
+  white-space: nowrap;
+  border-radius: var(--si-radio-pildora);
+}
+
+.falta {
+  color: var(--si-alerta-texto);
+  background: var(--si-alerta-fondo);
+}
+
+.baja {
+  font-weight: var(--si-peso-medio);
   color: var(--si-neutro-texto);
   background: var(--si-neutro-fondo);
 }
 
-.acciones {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--si-espacio-2);
-  align-items: center;
+.numero {
+  font-size: 0.9375rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--si-texto-medio);
 }
 
-.pregunta {
-  flex-basis: 100%;
-  margin: 0;
+.vacio {
+  color: var(--si-texto-suave);
 }
 
-/* Celular y tablet: cada alumno es una tarjeta (como un contacto), no una fila que se desliza de costado. */
+.fila > .flecha {
+  width: 44px;
+  color: var(--si-texto-suave);
+  text-align: center;
+}
+
+/* Celular y tablet: cada alumno es una tarjeta (como un contacto), que se toca entera. */
 @media (max-width: 1023px) {
   .fila {
     display: grid;
@@ -87,22 +164,26 @@
     border-top: 0;
   }
 
-  .nombre {
-    display: flex;
-    align-items: center;
-    white-space: normal;
+  .fila > .letra {
+    display: none;
   }
 
-  .estado {
+  .nombre {
+    min-height: 0;
+  }
+
+  .fila > .flecha {
     grid-row: 1;
     grid-column: 2;
     align-self: center;
+    width: auto;
   }
 
   [data-etiqueta] {
     display: flex;
     grid-column: 1 / -1;
     gap: var(--si-espacio-2);
+    align-items: center;
     font-size: var(--si-letra-chica);
   }
 
@@ -110,10 +191,5 @@
     min-width: 56px;
     color: var(--si-texto-suave);
     content: attr(data-etiqueta);
-  }
-
-  .celdaAcciones {
-    grid-column: 1 / -1;
-    padding-top: var(--si-espacio-2);
   }
 }

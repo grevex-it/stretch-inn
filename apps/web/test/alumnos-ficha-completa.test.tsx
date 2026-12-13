@@ -151,7 +151,7 @@ describe("el celular es opcional (0022)", () => {
     await screen.findByRole("heading", { name: "Ficha de Caro Gómez" });
     await usuario.click(screen.getByRole("button", { name: "Cerrar" }));
     const ana = await screen.findByRole("row", { name: /Pérez, Ana/ });
-    await usuario.click(within(ana).getByRole("button", { name: "Ver" }));
+    await usuario.click(within(ana).getByRole("button", { name: /^Abrir la ficha/ }));
     await usuario.click(screen.getByRole("button", { name: "Editar" }));
     expect(screen.getByLabelText<HTMLInputElement>("Teléfono").required).toBe(false);
   });
@@ -165,7 +165,7 @@ describe("editar la ficha completa", () => {
     const usuario = montarPanel();
     await abrirAlumnos(usuario);
     const ana = await screen.findByRole("row", { name: /Pérez, Ana/ });
-    await usuario.click(within(ana).getByRole("button", { name: "Ver" }));
+    await usuario.click(within(ana).getByRole("button", { name: /^Abrir la ficha/ }));
     await usuario.click(screen.getByRole("button", { name: "Editar" }));
 
     expect(valor("Número de socio")).toBe("283");
@@ -193,7 +193,7 @@ describe("editar la ficha completa", () => {
     const usuario = montarPanel();
     await abrirAlumnos(usuario);
     const ana = await screen.findByRole("row", { name: /Pérez, Ana/ });
-    await usuario.click(within(ana).getByRole("button", { name: "Ver" }));
+    await usuario.click(within(ana).getByRole("button", { name: /^Abrir la ficha/ }));
     await usuario.click(screen.getByRole("button", { name: "Editar" }));
     await screen.findByRole("option", { name: "Lore" });
     expect(valor("Profe")).toBe(otro);
@@ -207,7 +207,7 @@ describe("solo lectura", () => {
     const usuario = montarPanel();
     await abrirAlumnos(usuario);
     const ana = await screen.findByRole("row", { name: /Pérez, Ana/ });
-    await usuario.click(within(ana).getByRole("button", { name: "Ver" }));
+    await usuario.click(within(ana).getByRole("button", { name: /^Abrir la ficha/ }));
 
     expect(screen.getByText("283")).toBeDefined();
     expect(screen.getByText("01/03/2024")).toBeDefined();

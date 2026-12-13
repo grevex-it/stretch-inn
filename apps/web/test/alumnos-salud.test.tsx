@@ -38,7 +38,7 @@ async function abrirAna(boton: "Editar" | "Ver") {
   const usuario = montarPanel();
   await abrirAlumnos(usuario);
   const ana = await screen.findByRole("row", { name: /Pérez, Ana/ });
-  await usuario.click(within(ana).getByRole("button", { name: "Ver" }));
+  await usuario.click(within(ana).getByRole("button", { name: /^Abrir la ficha/ }));
   if (boton === "Editar") await usuario.click(screen.getByRole("button", { name: "Editar" }));
   return usuario;
 }

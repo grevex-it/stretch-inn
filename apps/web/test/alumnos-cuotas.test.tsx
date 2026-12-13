@@ -41,7 +41,7 @@ function conFicha(permisos: string[], extra: Parameters<typeof servidorFalso>[0]
 async function abrirFichaDeAna(usuario: UserEvent, boton: "Editar" | "Ver") {
   await abrirAlumnos(usuario);
   const ana = await screen.findByRole("row", { name: /Pérez, Ana/ });
-  await usuario.click(within(ana).getByRole("button", { name: "Ver" }));
+  await usuario.click(within(ana).getByRole("button", { name: /^Abrir la ficha/ }));
   if (boton === "Editar") await usuario.click(screen.getByRole("button", { name: "Editar" }));
 }
 
@@ -69,7 +69,7 @@ describe("ficha en solo lectura", () => {
     await abrirAlumnos(usuario);
     const ana = await screen.findByRole("row", { name: /Pérez, Ana/ });
     expect(within(ana).queryByRole("button", { name: "Editar" })).toBeNull();
-    await usuario.click(within(ana).getByRole("button", { name: "Ver" }));
+    await usuario.click(within(ana).getByRole("button", { name: /^Abrir la ficha/ }));
     expect(
       within(screen.getByRole("dialog")).getByRole("button", { name: "Editar" }),
     ).toBeDefined();

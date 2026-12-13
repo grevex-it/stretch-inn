@@ -94,7 +94,7 @@ describe("editar", () => {
     const usuario = montarPanel();
     await abrirAlumnos(usuario);
     const ana = await screen.findByRole("row", { name: /Pérez, Ana/ });
-    await usuario.click(within(ana).getByRole("button", { name: "Ver" }));
+    await usuario.click(within(ana).getByRole("button", { name: /^Abrir la ficha/ }));
     await usuario.click(screen.getByRole("button", { name: "Editar" }));
 
     const telefono = screen.getByLabelText("Teléfono");
@@ -138,7 +138,7 @@ describe("editar una ficha que cambió en el medio", () => {
     );
     const editar = async () => {
       const ana = await screen.findByRole("row", { name: /Pérez, Ana/ });
-      await usuario.click(within(ana).getByRole("button", { name: "Ver" }));
+      await usuario.click(within(ana).getByRole("button", { name: /^Abrir la ficha/ }));
       await usuario.click(screen.getByRole("button", { name: "Editar" }));
       await usuario.click(screen.getByRole("button", { name: "Guardar" }));
     };
@@ -163,14 +163,16 @@ describe("dar de baja y reactivar", () => {
     const usuario = montarPanel();
     await abrirAlumnos(usuario);
     const ana = await screen.findByRole("row", { name: /Pérez, Ana/ });
+    await usuario.click(within(ana).getByRole("button", { name: /^Abrir la ficha/ }));
+    const ficha = screen.getByRole("dialog");
 
-    await usuario.click(within(ana).getByRole("button", { name: "Dar de baja" }));
-    expect(within(ana).getByText(/Deja de aparecer en la lista/)).toBeDefined();
-    await usuario.click(within(ana).getByRole("button", { name: "Cancelar" }));
+    await usuario.click(within(ficha).getByRole("button", { name: "Dar de baja" }));
+    expect(within(ficha).getByText(/Deja de aparecer en la lista/)).toBeDefined();
+    await usuario.click(within(ficha).getByRole("button", { name: "No, dejarlo" }));
     expect(servidor.pedidos.some((p) => p.clave.startsWith("PUT"))).toBe(false);
 
-    await usuario.click(within(ana).getByRole("button", { name: "Dar de baja" }));
-    await usuario.click(within(ana).getByRole("button", { name: "Sí, dar de baja" }));
+    await usuario.click(within(ficha).getByRole("button", { name: "Dar de baja" }));
+    await usuario.click(within(ficha).getByRole("button", { name: "Sí, dar de baja" }));
     await vi.waitFor(() => {
       expect(servidor.pedidos.some((p) => p.clave === `PUT /api/alumnos/${ANA}/baja`)).toBe(true);
     });
@@ -193,9 +195,11 @@ describe("dar de baja y reactivar", () => {
     });
     const usuario = montarPanel();
     await abrirAlumnos(usuario);
+    await usuario.click(screen.getByRole("button", { name: "Filtrar" }));
     await usuario.click(screen.getByRole("checkbox", { name: "Mostrar bajas" }));
     const bea = await screen.findByRole("row", { name: /Zapata, Bea/ });
-    await usuario.click(within(bea).getByRole("button", { name: "Reactivar" }));
+    await usuario.click(within(bea).getByRole("button", { name: /^Abrir la ficha/ }));
+    await usuario.click(screen.getByRole("button", { name: "Reactivar" }));
     await vi.waitFor(() => {
       expect(servidor.pedidos.some((p) => p.clave === `DELETE /api/alumnos/${BEA}/baja`)).toBe(
         true,

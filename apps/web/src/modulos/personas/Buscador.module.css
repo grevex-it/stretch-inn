@@ -1,45 +1,96 @@
-/* El campo ocupa lo que haya; «Mostrar bajas» va al lado si entra, y si no, debajo. */
+/* Medidas del diseño (0028): campo de 44px con lupa, «Filtrar» y «+» al lado. */
 .buscador {
+  display: grid;
+  gap: var(--si-espacio-2);
+}
+
+.fila {
   display: flex;
-  flex-wrap: wrap;
-  gap: var(--si-espacio-2) var(--si-espacio-5);
-  align-items: start;
+  gap: var(--si-espacio-2);
+  align-items: center;
 }
 
 .campo {
-  display: grid;
-  flex: 1 1 280px;
-  max-width: 560px;
+  position: relative;
+  display: block;
+  flex: 1 1 320px;
+  min-width: 0;
 }
 
-.campo input {
+.campo > svg {
+  position: absolute;
+  top: 50%;
+  left: var(--si-espacio-4);
+  color: var(--si-texto-suave);
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+
+.entrada {
+  box-sizing: border-box;
   width: 100%;
+  height: var(--si-alto-control-min);
+  padding: 0 var(--si-espacio-4) 0 46px;
+  font: inherit;
+  font-size: 1rem;
+  color: var(--si-texto);
+  background: var(--si-superficie);
+  border: 1px solid var(--si-borde-control);
+  border-radius: var(--si-radio-md);
 }
 
-/* Al lado del campo (desde 768px), a la altura del campo y no de la etiqueta. */
-@media (min-width: 768px) {
-  .bajas {
-    margin-top: calc(1.5em + var(--si-espacio-2));
-  }
+.entrada::placeholder {
+  color: var(--si-texto-suave);
+}
+
+.entrada:focus-visible,
+.filtrar:focus-visible,
+.casilla:focus-visible {
+  outline: 2px solid var(--si-foco);
+  outline-offset: 2px;
+}
+
+.filtrar {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: var(--si-alto-control-min);
+  height: var(--si-alto-control-min);
+  padding: 0;
+  color: var(--si-texto-medio);
+  cursor: pointer;
+  background: var(--si-superficie);
+  border: 1px solid var(--si-borde-control);
+  border-radius: var(--si-radio-md);
+}
+
+.filtrar[aria-expanded="true"] {
+  color: var(--si-ok-texto);
+  background: var(--si-ok-fondo);
+}
+
+.oculto {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 
 .bajas {
   display: flex;
   gap: var(--si-espacio-3);
   align-items: center;
-  min-height: var(--si-alto-control);
+  justify-self: start;
+  min-height: var(--si-alto-control-min);
   color: var(--si-texto);
 }
 
-/* La casilla en sí es chica, pero toda la fila (48px) es la etiqueta y se puede tocar. */
+/* La casilla en sí es chica, pero toda la fila es la etiqueta y se puede tocar. */
 .casilla {
   width: var(--si-espacio-5);
   height: var(--si-espacio-5);
   margin: 0;
   accent-color: var(--si-oliva-700);
-}
-
-.casilla:focus-visible {
-  outline: 2px solid var(--si-foco);
-  outline-offset: 2px;
 }
