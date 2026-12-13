@@ -52,8 +52,12 @@ El panel del centro: React + TypeScript + Vite + TanStack Router y Query (ver
     `ListaRemota` muestra `Esqueleto` mientras carga: filas grises con la forma de lo que viene
     y «Cargando…» solo para el lector de pantalla.
     `FormularioRemoto` acepta `alGuardar`, que corre después de guardar bien y de volver a
-    consultar los datos. `FormularioDesplegable` es el único desplegable del
-    panel: título de 48px con el aspecto del botón secundario y el contenido en una tarjeta crema que
+    consultar los datos.
+    `AccionEnHoja` (`Hoja.tsx`) es un botón que abre su contenido en una hoja: desde abajo en el
+    celular y como ventana desde 768px. Con `principal` es el botón lleno con «+» (crear). El
+    contenido se monta al abrir y recibe `cerrar`; se cierra también con «Cerrar», Escape o
+    tocando el fondo, y el foco vuelve al botón. Reemplaza de a poco a `FormularioDesplegable`,
+    el desplegable que queda: título de 48px con el aspecto del botón secundario y el contenido en una tarjeta crema que
     ocupa el ancho disponible.
 - `src/modulos/<modulo>/`: pantallas de cada módulo. Una carpeta por módulo, como en el backend.
   - `identidad/`: pantalla Equipo (lista, alta, clave temporal, bloqueo). La clave temporal se
