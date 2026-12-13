@@ -5,9 +5,16 @@ import { entrarALaApi } from "../../src/importacion/api.ts";
 
 const CENTRO = "7b0f3a3e-6a8f-4f58-9a43-1b2c3d4e5f67";
 const ALUMNO = "8b0f3a3e-6a8f-4f58-9a43-1b2c3d4e5f68";
+const SESION = "9b0f3a3e-6a8f-4f58-9a43-1b2c3d4e5f69";
 
 function fetchFalso(respuestas: Record<string, { estado: number; cuerpo?: unknown }>) {
-  const pedidos: { ruta: string; cookie: string | null; cuerpo: unknown }[] = [];
+  const pedidos: {
+    ruta: string;
+    cookie: string | null;
+    sesion: string | null;
+    centro: string | null;
+    cuerpo: unknown;
+  }[] = [];
   const falso: typeof fetch = (entrada, init) => {
     const url = new URL(entrada instanceof Request ? entrada.url : String(entrada));
     const ruta = `${init?.method ?? "GET"} ${url.pathname}${url.search}`;
@@ -15,6 +22,8 @@ function fetchFalso(respuestas: Record<string, { estado: number; cuerpo?: unknow
     pedidos.push({
       ruta,
       cookie: cabeceras.get("cookie"),
+      sesion: cabeceras.get("x-sesion"),
+      centro: cabeceras.get("x-centro-origen"),
       cuerpo: typeof init?.body === "string" ? JSON.parse(init.body) : undefined,
     });
     const respuesta = respuestas[ruta] ?? { estado: 404, cuerpo: { error: { mensaje: "No." } } };
@@ -65,6 +74,7 @@ describe("entrarALaApi", () => {
         estado: 200,
         cuerpo: { debeCambiarClave: false, centros: [{ id: CENTRO, nombre: "Stretch Inn" }] },
       },
+      "GET /sesion": { estado: 200, cuerpo: { sesionId: SESION } },
       "PUT /sesion/centro": { estado: 204 },
       "POST /alumnos": { estado: 201, cuerpo: { id: ALUMNO } },
       "GET /alumnos?buscar=54&bajas=si&pagina=1": {
@@ -84,7 +94,13 @@ describe("entrarALaApi", () => {
       falso,
     );
 
-    expect(pedidos[1]).toMatchObject({ ruta: "PUT /sesion/centro", cuerpo: { centroId: CENTRO } });
+    // Como el panel: dice qué sesión y qué centro está usando (0017); antes de elegir, ninguno.
+    expect(pedidos[2]).toMatchObject({
+      ruta: "PUT /sesion/centro",
+      cuerpo: { centroId: CENTRO },
+      sesion: SESION,
+      centro: "sin-centro",
+    });
     expect(await api.existe(54)).toBe(true);
     expect(await api.existe(55)).toBe(false);
     const creado = await api.crear({
@@ -101,6 +117,20 @@ describe("entrarALaApi", () => {
     });
     expect(creado).toEqual({ ok: true, id: ALUMNO });
     expect(pedidos.slice(1).every((p) => p.cookie === "sesion=abc")).toBe(true);
+    expect(pedidos.slice(3).every((p) => p.sesion === SESION && p.centro === CENTRO)).toBe(true);
+  });
+
+  it("si la sesión ya entró con el centro, lo dice al elegirlo", async () => {
+    const { falso, pedidos } = fetchFalso({
+      "POST /sesion": { estado: 200, cuerpo: { centros: [{ id: CENTRO, nombre: "Stretch Inn" }] } },
+      "GET /sesion": { estado: 200, cuerpo: { sesionId: SESION, centroActivo: { id: CENTRO } } },
+      "PUT /sesion/centro": { estado: 204 },
+    });
+    await entrarALaApi(
+      { url: "http://api.local", email: "a@b.com", clave: "x", origen: "http://panel.local" },
+      falso,
+    );
+    expect(pedidos[2]).toMatchObject({ ruta: "PUT /sesion/centro", centro: CENTRO });
   });
 
   it("un rechazo de la API vuelve con su mensaje; un login fallido corta", async () => {
@@ -109,6 +139,7 @@ describe("entrarALaApi", () => {
         estado: 200,
         cuerpo: { debeCambiarClave: false, centros: [{ id: CENTRO, nombre: "Stretch Inn" }] },
       },
+      "GET /sesion": { estado: 200, cuerpo: { sesionId: SESION } },
       "PUT /sesion/centro": { estado: 204 },
       "POST /alumnos": { estado: 400, cuerpo: { error: { mensaje: "Revisá el teléfono." } } },
     });
