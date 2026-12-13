@@ -1,4 +1,5 @@
 import { useConsultaDelOrigen } from "../origen.ts";
+import { Esqueleto } from "./Esqueleto.tsx";
 import { useQueryClient, type QueryClient, type QueryKey } from "@tanstack/react-query";
 import { useState, type ReactNode } from "react";
 import type { z } from "zod";
@@ -101,7 +102,7 @@ export function ListaRemota<T>({
     placeholderData: (datos, anterior) =>
       lista.every((parte, i) => anterior?.queryKey[i] === parte) ? datos : undefined,
   });
-  if (consulta.isPending) return <p role="status">Cargando…</p>;
+  if (consulta.isPending) return <Esqueleto />;
   const falla = consulta.isError && (
     <Falla
       error={consulta.error}

@@ -13,7 +13,16 @@
   width: 100%;
   max-width: 1200px;
   margin: 0 auto;
-  padding: var(--si-espacio-6) var(--si-espacio-4);
+  /* Abajo, lugar para las pestañas: nada queda tapado. */
+  padding: var(--si-espacio-6) var(--si-espacio-4) calc(88px + env(safe-area-inset-bottom));
+}
+
+/* Detrás de la hoja de «Más»: oscurece y tocarlo la cierra. */
+.fondo {
+  position: fixed;
+  inset: 0;
+  z-index: 12;
+  background: rgb(20 28 19 / 40%);
 }
 
 @media (min-width: 1024px) {

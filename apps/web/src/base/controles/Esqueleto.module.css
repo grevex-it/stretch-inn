@@ -1,0 +1,67 @@
+.esqueleto {
+  display: grid;
+  gap: var(--si-espacio-3);
+}
+
+.oculto {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.fila {
+  display: flex;
+  align-items: center;
+  gap: var(--si-espacio-3);
+  padding: var(--si-espacio-3) var(--si-espacio-4);
+  background: var(--si-superficie);
+  border: 1px solid var(--si-borde);
+  border-radius: var(--si-radio-md);
+}
+
+.lineas {
+  display: grid;
+  flex: 1;
+  gap: var(--si-espacio-2);
+}
+
+.circulo,
+.linea,
+.lineaCorta {
+  display: block;
+  background: var(--si-crema-200);
+  border-radius: var(--si-radio-pildora);
+}
+
+.circulo {
+  flex-shrink: 0;
+  width: 40px;
+  height: 40px;
+}
+
+.linea {
+  width: min(60%, 320px);
+  height: 12px;
+}
+
+.lineaCorta {
+  width: min(35%, 180px);
+  height: 10px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .circulo,
+  .linea,
+  .lineaCorta {
+    animation: latir 1.2s ease-in-out infinite;
+  }
+}
+
+@keyframes latir {
+  50% {
+    opacity: 0.5;
+  }
+}

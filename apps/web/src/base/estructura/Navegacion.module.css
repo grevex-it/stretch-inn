@@ -51,3 +51,26 @@
   outline: 2px solid var(--si-foco-sobre-oliva);
   outline-offset: 2px;
 }
+
+/* Pantalla ancha pero baja: con mouse alcanzan 36px por enlace y todo entra sin desplazarse. */
+@media (min-width: 1024px) and (max-height: 820px) {
+  .navegacion {
+    gap: var(--si-espacio-2);
+  }
+
+  .enlace {
+    min-height: 36px;
+  }
+}
+
+/* Muy baja (navegador con barras, 1366×768 real): 32px por enlace, también con mouse. */
+@media (min-width: 1024px) and (max-height: 620px) {
+  .navegacion,
+  .grupo {
+    gap: 0;
+  }
+
+  .enlace {
+    min-height: 32px;
+  }
+}
