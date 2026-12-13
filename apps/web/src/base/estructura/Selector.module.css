@@ -9,6 +9,25 @@
   color: var(--si-texto-sobre-oliva-suave);
 }
 
+.caja {
+  position: relative;
+  display: block;
+}
+
+/* El ícono de la sede, dentro de la caja, a la izquierda (0028). */
+.caja > svg {
+  position: absolute;
+  top: 50%;
+  left: var(--si-espacio-3);
+  color: var(--si-superficie);
+  pointer-events: none;
+  transform: translateY(-50%);
+}
+
+.conIcono {
+  padding-left: 36px !important;
+}
+
 .lista {
   width: 100%;
   min-height: var(--si-alto-control-min);

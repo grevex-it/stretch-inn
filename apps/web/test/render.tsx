@@ -49,6 +49,7 @@ function activoEn(sedes: { id: string; nombre: string }[], cambios: Cambios) {
     sedeCambiada: cambios.sedeCambiada ?? false,
     permisos: cambios.permisos ?? [],
     zonaHoraria: "America/Argentina/Buenos_Aires",
+    usuario: "Admin Prueba",
   };
 }
 

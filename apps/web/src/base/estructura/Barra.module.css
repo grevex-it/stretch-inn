@@ -17,9 +17,25 @@
   padding: var(--si-espacio-2) var(--si-espacio-4);
 }
 
-.logo {
-  width: clamp(120px, 40vw, 160px);
-  height: auto;
+/* La marca en texto, como en el diseño (0028). */
+.marca {
+  display: grid;
+  gap: 2px;
+  margin: 0;
+}
+
+.nombreMarca {
+  font-size: var(--si-letra-media);
+  font-weight: var(--si-peso-fuerte);
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--si-superficie);
+}
+
+.lema {
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  color: var(--si-texto-sobre-oliva-suave);
 }
 
 .salir:focus-visible {
@@ -62,9 +78,23 @@
   padding: var(--si-espacio-2) var(--si-espacio-2) 0;
 }
 
-.nombre {
-  padding: 0 var(--si-espacio-1);
+/* Una sola sede: la misma caja que el selector, sin flecha. */
+.sede {
+  display: flex;
+  align-items: center;
+  gap: var(--si-espacio-2);
+  min-height: var(--si-alto-control-min);
+  padding: 0 var(--si-espacio-3);
+  font-size: var(--si-letra-chica);
   font-weight: var(--si-peso-medio);
+  color: var(--si-superficie);
+  background: var(--si-oliva-600);
+  border: 1px solid var(--si-oliva-500);
+  border-radius: var(--si-radio-sm);
+}
+
+.icono {
+  flex-shrink: 0;
 }
 
 .pie {
@@ -76,11 +106,25 @@
   border-top: 1px solid var(--si-oliva-500);
 }
 
-.centro {
+.avatar {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  font-size: 12px;
+  font-weight: var(--si-peso-fuerte);
+  color: var(--si-oliva-900);
+  background: var(--si-ok-fondo);
+  border-radius: 50%;
+}
+
+.usuario {
   flex: 1;
   min-width: 0;
   overflow: hidden;
   font-size: var(--si-letra-chica);
+  color: var(--si-superficie);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -129,10 +173,6 @@
     padding: 0 var(--si-espacio-2) var(--si-espacio-4);
   }
 
-  .logo {
-    width: 160px;
-  }
-
   .panel {
     position: static;
     flex: 1;
@@ -164,10 +204,6 @@
     padding-bottom: var(--si-espacio-3);
   }
 
-  .logo {
-    width: 132px;
-  }
-
   .panel {
     gap: var(--si-espacio-3);
     padding-top: var(--si-espacio-3);
@@ -177,10 +213,6 @@
 @media (min-width: 1024px) and (max-height: 620px) {
   .cabecera {
     padding-bottom: var(--si-espacio-2);
-  }
-
-  .logo {
-    width: 112px;
   }
 
   .panel {

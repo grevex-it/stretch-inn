@@ -48,6 +48,10 @@ export function crearAcceso(base: Base, opciones: OpcionesAcceso = {}): Acceso {
       centro === null
         ? null
         : ((await enContexto(base, centro.contexto, obtenerCentro))?.zonaHoraria ?? null),
+    nombre: async ({ centro }) =>
+      centro?.contexto.actor.tipo === "usuario"
+        ? deps.repo.nombreDeUsuario(centro.contexto, centro.contexto.actor.usuarioId)
+        : null,
     elegirCentro: (sesion, centroId) => casos.elegirCentro(deps, sesion, centroId),
     elegirSede: (sesion, sede) => casos.elegirSede(deps, sesion, sede),
     salir: (sesion) => deps.repo.revocar(sesion.sesionId, deps.ahora()),

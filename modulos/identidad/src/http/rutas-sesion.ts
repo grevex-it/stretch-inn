@@ -23,10 +23,11 @@ function permisosDelContexto(porSede: ReadonlyMap<unknown, ReadonlySet<string>>)
 
 async function estado(acceso: Acceso, sesion: SesionResuelta): Promise<EstadoDeSesion> {
   const centro = sesion.centro;
-  const [centros, sedes, zonaHoraria] = await Promise.all([
+  const [centros, sedes, zonaHoraria, usuario] = await Promise.all([
     acceso.centros(sesion),
     acceso.sedes(sesion),
     acceso.zonaHoraria(sesion),
+    acceso.nombre(sesion),
   ]);
   const activo = centros.find((c) => c.id === centro?.contexto.centroId);
   return {
@@ -34,7 +35,7 @@ async function estado(acceso: Acceso, sesion: SesionResuelta): Promise<EstadoDeS
     debeCambiarClave: sesion.debeCambiarClave,
     centros,
     centroActivo:
-      centro === null || activo === undefined || zonaHoraria === null
+      centro === null || activo === undefined || zonaHoraria === null || usuario === null
         ? null
         : {
             id: activo.id,
@@ -44,6 +45,7 @@ async function estado(acceso: Acceso, sesion: SesionResuelta): Promise<EstadoDeS
             sedeCambiada: centro.sedeCambiada,
             permisos: permisosDelContexto(centro.contexto.permisosPorSede),
             zonaHoraria,
+            usuario,
           },
   };
 }

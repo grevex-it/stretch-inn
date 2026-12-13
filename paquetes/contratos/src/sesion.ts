@@ -65,6 +65,8 @@ export const estadoDeSesion = z.object({
       permisos: z.array(z.string()),
       /** Zona horaria IANA del centro: las fechas viajan en UTC y se muestran en esta zona. */
       zonaHoraria: z.string(),
+      /** El nombre de quien entró en este centro: el pie del menú lo muestra con sus iniciales. */
+      usuario: z.string(),
     })
     .nullable(),
 });

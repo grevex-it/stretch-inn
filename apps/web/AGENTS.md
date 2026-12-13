@@ -24,7 +24,9 @@ El panel del centro: React + TypeScript + Vite + TanStack Router y Query (ver
   - `sesion.ts`: `useSesion`, `usePermiso(permiso)` y las acciones de la sesión (entrar, salir,
     centro, sede, clave). El centro activo trae su `zonaHoraria`: toda fecha de la API viene en
     UTC y se muestra en esa zona, nunca en la del navegador.
-  - `estructura/Barra.tsx`: el menú lateral (0028): logo, centro y sede, secciones y salir. En
+  - `estructura/Barra.tsx`: el menú lateral (0028), como el diseño: la marca en texto, centro y
+    sede (con el ícono de ubicación), secciones, y abajo quién entró (`usuario` de la sesión, con
+    sus iniciales) y salir. En
     una pantalla ancha pero baja (hasta 820px de alto) se compacta para entrar sin desplazarse.
     Por debajo de 1024px (`pantalla.ts`, `useEsAngosta`) arriba queda solo la marca, y el resto
     se abre como una hoja desde abajo con «Más», sobre un fondo que la cierra al tocarlo.

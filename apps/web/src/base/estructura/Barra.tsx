@@ -1,8 +1,7 @@
-// Menú lateral (0028): marca, centro y sede con los que se trabaja, secciones y salir (0017). Con
-// un solo centro o una sola sede no hay nada que elegir: se muestra el nombre. En pantallas
+// Menú lateral (0028): marca, centro y sede con los que se trabaja, secciones, quién entró y salir
+// (0017). Con un solo centro o una sola sede no hay nada que elegir: se muestra el nombre. En pantallas
 // angostas queda arriba solo la marca, y el resto se abre como una hoja desde «Más» (Pestanas).
 import type { EstadoDeSesion } from "@app/contratos";
-import logo from "@app/ui/assets/logo-crema.png";
 import { useTransicion } from "../recarga-sesion.ts";
 import { useElegirCentro, useElegirSede, useSalir } from "../sesion.ts";
 import estilos from "./Barra.module.css";
@@ -28,7 +27,12 @@ function SelectorDeSede({ centros, centro }: Lugar) {
   const bloqueado = useTransicion().fase !== "lista";
   const [unica] = centro.sedes;
   if (centro.sedes.length === 1 && unica !== undefined) {
-    return <span className={estilos.nombre}>{unica.nombre}</span>;
+    return (
+      <span className={estilos.sede}>
+        <IconoSede />
+        {unica.nombre}
+      </span>
+    );
   }
   const opciones = [
     { valor: "todas", texto: "Todas mis sedes" },
@@ -36,6 +40,7 @@ function SelectorDeSede({ centros, centro }: Lugar) {
   ];
   return (
     <Selector
+      icono={<IconoSede />}
       etiqueta="Sede"
       ocultarEtiqueta={centros.length <= 1}
       valor={centro.sedeActiva}
@@ -65,12 +70,43 @@ function SelectorDeCentro({ centros, centro }: Lugar) {
   );
 }
 
+function IconoSede() {
+  return (
+    <svg
+      className={estilos.icono}
+      width="16"
+      height="16"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 0 1 16 0Z" />
+      <circle cx="12" cy="10" r="3" />
+    </svg>
+  );
+}
+
+/** «Ana Pérez» → «AP»: las iniciales del avatar del pie. */
+function iniciales(nombre: string): string {
+  const palabras = nombre.trim().split(/\s+/);
+  const primera = palabras[0]?.[0] ?? "";
+  const ultima = palabras.length > 1 ? (palabras.at(-1)?.[0] ?? "") : "";
+  return (primera + ultima).toUpperCase();
+}
+
 function Salir({ centro }: Pick<Props, "centro">) {
   const salir = useSalir();
   const bloqueado = useTransicion().fase !== "lista";
   return (
     <div className={estilos.pie}>
-      <span className={estilos.centro}>{centro.nombre}</span>
+      <span className={estilos.avatar} aria-hidden="true">
+        {iniciales(centro.usuario)}
+      </span>
+      <span className={estilos.usuario}>{centro.usuario}</span>
       <button
         type="button"
         className={estilos.salir}
@@ -104,7 +140,10 @@ export function Barra({ centros, centro, angosta, abierto, idPanel, alElegir }: 
   return (
     <header className={estilos.barra}>
       <div className={estilos.cabecera}>
-        <img className={estilos.logo} src={logo} alt="Stretch Inn" />
+        <p className={estilos.marca}>
+          <span className={estilos.nombreMarca}>Stretch Inn</span>
+          <span className={estilos.lema}>bienestar postural</span>
+        </p>
       </div>
       {(!angosta || abierto) && (
         <div id={idPanel} className={estilos.panel}>

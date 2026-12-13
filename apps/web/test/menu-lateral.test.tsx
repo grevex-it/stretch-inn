@@ -35,6 +35,17 @@ describe("grupos del menú", () => {
     ]);
   });
 
+  it("arriba va la marca en texto y abajo quién entró, con sus iniciales (0028)", async () => {
+    servidorFalso({ "GET /api/sesion": enCentro(UNA_SEDE, { permisos: TODO }) });
+    montarPanel();
+    const salir = await screen.findByRole("button", { name: "Salir" });
+    const barra = salir.closest("header") ?? document.body;
+    expect(within(barra).getByText("Stretch Inn")).toBeDefined();
+    expect(within(barra).getByText("bienestar postural")).toBeDefined();
+    expect(within(barra).getByText("Admin Prueba")).toBeDefined();
+    expect(within(barra).getByText("AP")).toBeDefined();
+  });
+
   it("sin permisos de finanzas, ese grupo no aparece", async () => {
     servidorFalso({ "GET /api/sesion": enCentro(UNA_SEDE, { permisos: ["personas.ver"] }) });
     montarPanel();

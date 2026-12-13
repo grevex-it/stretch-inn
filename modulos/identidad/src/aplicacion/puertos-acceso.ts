@@ -62,6 +62,8 @@ export interface RepositorioAcceso {
   revocarOtras(cuentaId: string, salvo: string, ahora: Date): Promise<void>;
   /** Guarda la sede elegida en el usuario, dentro del contexto de su centro. */
   recordarSede(contexto: ContextoCentro, usuarioId: string, sedeId: string | null): Promise<void>;
+  /** El nombre del usuario, dentro del contexto de su centro. */
+  nombreDeUsuario(contexto: ContextoCentro, usuarioId: string): Promise<string | null>;
 }
 
 export interface Claves {
@@ -99,6 +101,8 @@ export interface Acceso {
   sedes(sesion: SesionResuelta): Promise<{ id: string; nombre: string }[]>;
   /** La zona horaria del centro activo (de `centros`). null sin centro. */
   zonaHoraria(sesion: SesionResuelta): Promise<string | null>;
+  /** El nombre del usuario en el centro activo, o null sin centro elegido. */
+  nombre(sesion: SesionResuelta): Promise<string | null>;
   elegirCentro(sesion: SesionResuelta, centroId: string): Promise<Resultado<null, ErrorDeCentro>>;
   elegirSede(sesion: SesionResuelta, sede: SedeActiva): Promise<Resultado<null, ErrorDeSede>>;
   salir(sesion: SesionResuelta): Promise<void>;
