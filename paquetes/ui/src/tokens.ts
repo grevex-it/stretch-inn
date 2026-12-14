@@ -39,6 +39,8 @@ export const tokens = {
 
   "si-foco": "#2f5a2b",
   "si-foco-sobre-oliva": "#e8eee2",
+  "si-serie-1": "#2f6a2a",
+  "si-serie-2": "#c2741c",
 
   "si-fuente": '"Inter", system-ui, sans-serif',
   "si-peso-liviano": "400",

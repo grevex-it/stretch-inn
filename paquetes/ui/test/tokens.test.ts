@@ -113,6 +113,9 @@ describe("contraste (WCAG AA)", () => {
     ["si-borde-control", "si-crema-50"],
     ["si-foco", "si-crema-50"],
     ["si-foco-sobre-oliva", "si-oliva-600"],
+    // Las series de los gráficos (0028), sobre la tarjeta: barras que se distinguen del fondo.
+    ["si-serie-1", "si-superficie"],
+    ["si-serie-2", "si-superficie"],
   ];
 
   it.each(noTexto)("%s sobre %s llega a 3:1", (borde, fondo) => {

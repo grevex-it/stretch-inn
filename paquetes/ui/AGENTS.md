@@ -52,6 +52,9 @@ identidad visual, los logos y, más adelante, los componentes compartidos. Ver
 - `tokens.css` y `tokens.ts` tienen los mismos nombres y valores (lo controla el test).
 - Los pares de texto y fondo cumplen WCAG AA: 4.5:1 para texto y 3:1 para bordes y foco (lo
   controla el test). Si sumás un par nuevo, sumalo al test.
+- Gráficos: `--si-serie-1` (verde) y `--si-serie-2` (naranja), en ese orden y sin ciclar. El par
+  pasa el control de daltonismo y cada una llega a 3:1 sobre `--si-superficie`. Los textos del
+  gráfico van en las tintas de texto, nunca en el color de la serie; con dos series, leyenda.
 
 ## Pendientes
 
