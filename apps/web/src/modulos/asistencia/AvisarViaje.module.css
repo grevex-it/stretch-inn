@@ -1,0 +1,26 @@
+/* Un ajuste de la pantalla, no su acción principal: con su ancho, no a lo ancho de la grilla. */
+.accion {
+  justify-self: start;
+}
+
+.periodo {
+  display: grid;
+  gap: var(--si-espacio-4);
+  margin-top: var(--si-espacio-4);
+}
+
+.quien {
+  margin: 0;
+  font-weight: var(--si-peso-fuerte);
+}
+
+/* Desde y Hasta lado a lado si entran; uno abajo del otro en el celular. */
+.fechas {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+  gap: var(--si-espacio-3);
+  min-inline-size: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}

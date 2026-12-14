@@ -99,6 +99,8 @@ El panel del centro: React + TypeScript + Vite + TanStack Router y Query (ver
     impiden (`clases-de-la-sede.ts` recorre todas las páginas).
   - `asistencia/`: planilla de una fecha, marcar, avisos y recuperaciones, y las reglas de
     recuperación de la sede (`ReglasDeLaSede.tsx`, con `asistencia.configurar`, 0020), en una hoja.
+    Al lado, «Avisar un viaje» (`AvisarViaje.tsx`, con `asistencia.avisar`, 0022): se busca el
+    alumno y se eligen Desde y Hasta; avisa cada clase de su horario fijo en la sede y dice cuántas.
     Avisar o anular la ausencia y anular una recuperación también: al confirmar, la hoja se cierra. La planilla
     (`Planilla.tsx`) se abre desde Hoy o dentro de su fila en Asistencia, con el foco en su título.
     Arriba de la lista, `ResumenDePlanilla.tsx` cuenta presentes, ausentes y sin marcar de la página,

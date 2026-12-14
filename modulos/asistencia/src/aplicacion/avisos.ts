@@ -63,7 +63,9 @@ export async function avisarPeriodo(
     return falla("sin-fechas", "En ese período no tiene clases de su horario fijo para avisar.");
   }
   const conSede = fechas.map((f) => ({ id: f.id, sedeId }));
-  return ok({ avisos: await repo.avisarVarias(conSede, alumnoId, registroDe(quien, ahora)) });
+  return ok({
+    avisos: await repo.avisarVarias(conSede, alumnoId, registroDe(quien, ahora), hasta),
+  });
 }
 
 /** Anular no borra el aviso: lo marca. También solo antes del inicio. */

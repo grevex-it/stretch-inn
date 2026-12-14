@@ -4,6 +4,7 @@ import { sql } from "drizzle-orm";
 import {
   boolean,
   check,
+  date,
   index,
   integer,
   pgTable,
@@ -107,6 +108,8 @@ export const avisosDeAusencia = pgTable(
     avisadoPorId: uuid("avisado_por_id").notNull(),
     avisadoEn: timestamp("avisado_en", { withTimezone: true }).notNull(),
     anuladoEn: timestamp("anulado_en", { withTimezone: true }),
+    /** Si vino de un viaje (0022), su último día (AAAA-MM-DD); un aviso suelto, null. */
+    viajeHasta: date("viaje_hasta", { mode: "string" }),
   },
   (tabla) => [
     // Un aviso vigente por alumno y fecha.

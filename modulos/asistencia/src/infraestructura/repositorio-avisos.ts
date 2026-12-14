@@ -61,7 +61,7 @@ function paraViajes(
       const fechas = await fechasDeAlumno(tx, { ...pedido, cantidad: FECHAS_DE_UN_VIAJE });
       return fechas.map(({ id, fecha, empiezaEn }) => ({ id, fecha, empiezaEn }));
     },
-    async avisarVarias(fechas, alumnoId, registro) {
+    async avisarVarias(fechas, alumnoId, registro, viajeHasta) {
       if (fechas.length === 0) return 0;
       // El índice único parcial (fecha, alumno vigente) deja afuera las que ya tenían aviso.
       const filas = await tx
@@ -75,6 +75,7 @@ function paraViajes(
             avisadoPorTipo: registro.tipo,
             avisadoPorId: registro.id,
             avisadoEn: registro.en,
+            viajeHasta,
           })),
         )
         .onConflictDoNothing()

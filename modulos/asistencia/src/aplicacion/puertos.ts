@@ -107,6 +107,8 @@ export interface RepositorioAsistencia {
     fechas: readonly { id: string; sedeId: string }[],
     alumnoId: string,
     registro: Registro,
+    /** El último día del viaje: queda en cada aviso. */
+    viajeHasta: string,
   ): Promise<number>;
   /** El aviso vigente, o undefined si no existe o ya se anuló. */
   aviso(id: string): Promise<{ ocurrenciaId: string } | undefined>;
@@ -165,6 +167,8 @@ export interface AlumnoDelDia {
   nombre: string;
   apellido: string;
   fechaId: string;
+  /** Si falta por un viaje, su último día (AAAA-MM-DD); si no, null. */
+  viajeHasta: string | null;
 }
 
 /** Los primeros 50 de cada lista, por hora de la clase, y cuántos son en total. */

@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import {
   ausenciasAvisadas,
   avisoHecho,
+  diaDeAsistencia,
   pedidoDeAsistencia,
   pedidoDeAusencias,
   pedidoDeAviso,
@@ -97,5 +98,25 @@ describe("ausencias por período (viaje, 0022)", () => {
     expect(pedidoDeAusencias.parse(periodo)).toEqual(periodo);
     expect(pedidoDeAusencias.safeParse({ ...periodo, hasta: "20/12/2026" }).success).toBe(false);
     expect(ausenciasAvisadas.parse({ avisos: 3 })).toEqual({ avisos: 3 });
+  });
+});
+
+describe("diaDeAsistencia", () => {
+  const UNO = "0b0f3a3e-6a8f-4f58-9a43-1b2c3d4e5f61";
+  const quien = { alumnoId: UNO, nombre: "Julia", apellido: "Duarte", fechaId: UNO };
+  it("quien falta por un viaje trae su último día; si no, null", () => {
+    const dia = {
+      faltan: {
+        total: 2,
+        elementos: [
+          { ...quien, viajeHasta: "2026-12-14" },
+          { ...quien, viajeHasta: null },
+        ],
+      },
+      recuperan: { total: 0, elementos: [] },
+    };
+    expect(diaDeAsistencia.parse(dia)).toEqual(dia);
+    const sinDato = { ...dia, faltan: { total: 1, elementos: [quien] } };
+    expect(diaDeAsistencia.safeParse(sinDato).success).toBe(false);
   });
 });
