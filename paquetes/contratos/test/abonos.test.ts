@@ -6,6 +6,7 @@ import {
   fichaDePlan,
   paginaDeCuotas,
   paginaDePlanes,
+  pedidoDeImpagas,
   pedidoDeAbonoDelAlumno,
   pedidoDeCuota,
   pedidoDePrecioDeSede,
@@ -92,5 +93,23 @@ describe("el abono del alumno", () => {
     expect(abonoDelAlumno.parse({ abono })).toEqual({ abono });
     expect(abonoDelAlumno.parse({ abono: { ...abono, fin: null } }).abono?.fin).toBeNull();
     expect(abonoDelAlumno.parse({ abono: null })).toEqual({ abono: null });
+  });
+});
+
+describe("pedidoDeImpagas", () => {
+  const SEDE = "0b0f3a3e-6a8f-4f58-9a43-1b2c3d4e5f61";
+  it("vienen=AAAA-MM-DD pide solo las de quienes tienen clase ese día", () => {
+    expect(pedidoDeImpagas.parse({ sede: SEDE, vienen: "2026-12-14" })).toEqual({
+      pagina: 1,
+      porPagina: 50,
+      sedeId: SEDE,
+      vienenEl: "2026-12-14",
+    });
+    expect(pedidoDeImpagas.parse({ sede: SEDE })).toEqual({
+      pagina: 1,
+      porPagina: 50,
+      sedeId: SEDE,
+    });
+    expect(pedidoDeImpagas.safeParse({ sede: SEDE, vienen: "14/12" }).success).toBe(false);
   });
 });
