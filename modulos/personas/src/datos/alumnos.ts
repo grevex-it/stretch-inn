@@ -39,13 +39,16 @@ const REPETIDO = falla("documento-repetido", "Ya hay un alumno con ese documento
 const SOCIO_REPETIDO = falla("socio-repetido", "Ya hay un alumno con ese número de socio.");
 const INEXISTENTE = falla("alumno-inexistente", "Ese alumno no existe en el centro.");
 
-function filtro({ buscar, conBajas, incompletos }: BusquedaDeAlumnos): SQL | undefined {
+function filtro({ buscar, conBajas, incompletos, cumplen }: BusquedaDeAlumnos): SQL | undefined {
   const condiciones = terminosDeBusqueda(buscar ?? "").map(
     (termino) => sql`${alumnos.busqueda} like ${`%${termino}%`} escape '\\'`,
   );
   if (conBajas !== true) condiciones.push(eq(alumnos.activo, true));
   if (incompletos === true) {
     condiciones.push(sql`(${alumnos.telefono} is null or not ${alumnos.fichaMedicaFirmada})`);
+  }
+  if (cumplen !== undefined) {
+    condiciones.push(sql`to_char(${alumnos.fechaNacimiento}, 'MM-DD') = ${cumplen}`);
   }
   return and(...condiciones);
 }

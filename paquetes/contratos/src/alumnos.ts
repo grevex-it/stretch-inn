@@ -5,8 +5,9 @@ import { z } from "zod";
 import { numeroDePagina, paginaDe, POR_PAGINA } from "./paginas.ts";
 
 /**
- * Query de la lista: `?pagina=N&buscar=texto&bajas=si&incompletos=si`. Con `incompletos`, solo
- * los que no tienen celular o ficha médica firmada (0028).
+ * Query de la lista: `?pagina=N&buscar=texto&bajas=si&incompletos=si&cumplen=MM-DD`. Con
+ * `incompletos`, solo los que no tienen celular o ficha médica firmada; con `cumplen`, los que
+ * cumplen años ese día (0028).
  */
 export const pedidoDeAlumnos = z
   .object({
@@ -14,13 +15,18 @@ export const pedidoDeAlumnos = z
     buscar: z.string().trim().max(100, "La búsqueda es muy larga.").optional(),
     bajas: z.literal("si").optional(),
     incompletos: z.literal("si").optional(),
+    cumplen: z
+      .string()
+      .regex(/^(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/, "El cumpleaños va como MM-DD.")
+      .optional(),
   })
-  .transform(({ pagina, buscar, bajas, incompletos }) => ({
+  .transform(({ pagina, buscar, bajas, incompletos, cumplen }) => ({
     pagina,
     porPagina: POR_PAGINA,
     ...(buscar === undefined || buscar === "" ? {} : { buscar }),
     ...(bajas === undefined ? {} : { conBajas: true }),
     ...(incompletos === undefined ? {} : { incompletos: true }),
+    ...(cumplen === undefined ? {} : { cumplen }),
   }));
 
 const obligatorio = (mensaje: string) =>

@@ -56,6 +56,8 @@ export interface BusquedaDeAlumnos {
   conBajas?: boolean;
   /** Solo los que no tienen celular o ficha médica firmada (0028). */
   incompletos?: boolean;
+  /** Solo los que cumplen años ese día, «MM-DD» (Hoy, 0028). */
+  cumplen?: string;
 }
 
 export interface PaginaDeAlumnos {
