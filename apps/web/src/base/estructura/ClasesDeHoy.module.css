@@ -5,6 +5,8 @@
   padding: 0;
   margin: 0;
   list-style: none;
+  /* Se mide la lista, no la pantalla: en la compu va en una columna angosta. */
+  container: clases / inline-size;
 }
 
 .turno {
@@ -133,10 +135,31 @@
   gap: var(--si-espacio-2);
 }
 
-@container hoy (max-width: 640px) {
+/* Columna angosta: la hora a la izquierda y, al lado, la clase arriba y la ocupación con el
+   botón abajo. */
+@container clases (max-width: 44rem) {
+  .turno {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    gap: var(--si-espacio-2) var(--si-espacio-3);
+  }
+
+  .clase {
+    grid-column: 2 / -1;
+  }
+
+  .ocupacion {
+    grid-column: 2;
+  }
+
+  .accion {
+    grid-column: 3;
+  }
+}
+
+/* Celular: el botón baja debajo de la ocupación. */
+@container clases (max-width: 26rem) {
   .turno {
     grid-template-columns: auto minmax(0, 1fr);
-    gap: var(--si-espacio-2) var(--si-espacio-3);
   }
 
   .ocupacion,
