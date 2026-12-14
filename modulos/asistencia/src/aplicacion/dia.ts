@@ -1,16 +1,16 @@
-// El día de una sede para la pantalla Hoy (0028): quién avisó que falta y quién recupera. Se ve
-// con el permiso de ver la asistencia en la sede.
+// El día de una sede (0028): para Hoy, quién avisó que falta y quién recupera; para Hamacas, la
+// grilla de cada clase. Se ve con el permiso de ver la asistencia en la sede.
 import { falla, id, ok, puede, type ContextoCentro, type Resultado } from "@app/nucleo";
 import { VER } from "../dominio/permisos.ts";
-import type { DiaDeAsistencia, ErrorDeAsistencia } from "./puertos.ts";
+import type { ErrorDeAsistencia } from "./puertos.ts";
 
 const DIA = /^\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/;
 
-export async function delDia(
-  leer: (filtro: { sedeId: string; fecha: string }) => Promise<DiaDeAsistencia>,
+export async function delDia<T>(
+  leer: (filtro: { sedeId: string; fecha: string }) => Promise<T>,
   quien: ContextoCentro,
   filtro: { sedeId: string; fecha: string },
-): Promise<Resultado<DiaDeAsistencia, ErrorDeAsistencia>> {
+): Promise<Resultado<T, ErrorDeAsistencia>> {
   if (!puede(quien, VER, id<"Sede">(filtro.sedeId))) {
     return falla("sin-permiso", "No tenés permiso para hacer esto en esa sede.");
   }

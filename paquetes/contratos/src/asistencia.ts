@@ -114,7 +114,34 @@ const primerosDelDia = z.object({ elementos: z.array(alumnoDelDia), total: z.num
 /** Respuesta de GET /asistencia/dia: los primeros 50 de cada lista, por hora, y el total. */
 export const diaDeAsistencia = z.object({ faltan: primerosDelDia, recuperan: primerosDelDia });
 
+/**
+ * Respuesta de GET /asistencia/grilla?sede&fecha (Hamacas, 0028): las clases del día por hora, cada
+ * una con su cupo y sus lugares ocupados (los fijos por orden de inscripción, después los que
+ * recuperan). Los lugares que faltan hasta el cupo están libres.
+ */
+export const grillaDeHamacas = z.object({
+  clases: z.array(
+    z.object({
+      fechaId: z.uuid(),
+      nombre: z.string(),
+      cupo: z.number().int(),
+      empiezaEn: z.iso.datetime(),
+      terminaEn: z.iso.datetime(),
+      cancelada: z.boolean(),
+      lugares: z.array(
+        z.object({
+          alumnoId: z.uuid(),
+          nombre: z.string(),
+          apellido: z.string(),
+          estado: z.enum(["viene", "aviso", "recupera"]),
+        }),
+      ),
+    }),
+  ),
+});
+
 export type DiaDeAsistencia = z.infer<typeof diaDeAsistencia>;
+export type GrillaDeHamacas = z.infer<typeof grillaDeHamacas>;
 export type PedidoDeAsistencia = z.infer<typeof pedidoDeAsistencia>;
 export type PlanillaDeAsistencia = z.infer<typeof planillaDeAsistencia>;
 export type PedidoDeAviso = z.infer<typeof pedidoDeAviso>;

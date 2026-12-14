@@ -4,6 +4,7 @@ import {
   ausenciasAvisadas,
   avisoHecho,
   diaDeAsistencia,
+  grillaDeHamacas,
   planillaDeAsistencia,
   recuperacionHecha,
   reglasDeRecuperacion,
@@ -74,7 +75,24 @@ describe("rutas de la asistencia", () => {
       "POST /asistencia/fechas/:id/recuperaciones": "asistencia.recuperar",
       "DELETE /asistencia/recuperaciones/:id": "asistencia.recuperar",
       "GET /asistencia/dia": "asistencia.ver",
+      "GET /asistencia/grilla": "asistencia.ver",
     });
+  });
+
+  it("GET de la grilla responde con el contrato", async () => {
+    const { ctx, norte, ana, fecha } = await claseConFecha(base);
+    const { servidor } = await app(ctx, new Date(fecha.empiezaEn.getTime() - 3 * 60 * 60_000));
+    await servidor.inject({
+      method: "POST",
+      url: `/asistencia/fechas/${fecha.id}/avisos`,
+      payload: { alumnoId: ana },
+    });
+    const grilla = await servidor.inject({
+      method: "GET",
+      url: `/asistencia/grilla?sede=${norte}&fecha=${fecha.fecha}`,
+    });
+    expect(grilla.statusCode).toBe(200);
+    expect(grillaDeHamacas.parse(grilla.json()).clases[0]?.lugares[0]?.estado).toBe("aviso");
   });
 
   it("GET del día responde con el contrato; un día mal formado, 400", async () => {

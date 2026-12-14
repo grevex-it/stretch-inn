@@ -12,6 +12,7 @@ type Ruta =
   | "/equipo"
   | "/agenda"
   | "/asistencia"
+  | "/hamacas"
   | "/abonos"
   | "/caja"
   | "/gastos"
@@ -39,6 +40,12 @@ export function Navegacion({ alElegir }: Props) {
       ruta: "/asistencia",
       texto: "Asistencia",
       icono: "asistencia",
+      visible: usePermiso("asistencia.ver"),
+    },
+    {
+      ruta: "/hamacas",
+      texto: "Hamacas",
+      icono: "hamacas",
       visible: usePermiso("asistencia.ver"),
     },
   ];

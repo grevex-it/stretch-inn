@@ -56,13 +56,18 @@ sede (0020).
     de cada lista, por hora, con nombre y apellido, el total y, en quien falta por un viaje,
     `viajeHasta`. Cuatro consultas
     (`infraestructura/del-dia.ts`).
+  - `grilla(quien, { sedeId, fecha })` (`asistencia.ver`), para la pantalla Hamacas (0028,
+    «grilla horario × hamacas con estados»): las clases del día por hora (de `inscriptosDelDia` de
+    agenda, con las canceladas), cada una con su cupo y sus `lugares`: los fijos por orden de
+    inscripción (`viene` o `aviso`) y después los que recuperan (`recupera`). Cinco lecturas,
+    sin importar cuántas clases sean (`infraestructura/grilla.ts`).
 - `rutasDeAsistencia(asistencia)`: `GET /asistencia/fechas/:id?pagina` (`asistencia.ver`),
   `PUT /asistencia/fechas/:id` (`asistencia.tomar`), `POST /asistencia/fechas/:id/avisos` y
   `DELETE /asistencia/avisos/:id` y `POST /asistencia/alumnos/:id/ausencias` (`asistencia.avisar`),
   `POST /asistencia/fechas/:id/recuperaciones` y `DELETE /asistencia/recuperaciones/:id`
   (`asistencia.recuperar`), y
   `GET /asistencia/sedes/:id/reglas` (`asistencia.ver`) y `PUT /asistencia/sedes/:id/reglas`
-  (`asistencia.configurar`), y `GET /asistencia/dia?sede&fecha` (`asistencia.ver`).
+  (`asistencia.configurar`), `GET /asistencia/dia?sede&fecha` y `GET /asistencia/grilla?sede&fecha` (`asistencia.ver`).
 - Para otros módulos (`agenda`), con la `Transaccion` de `enContexto`:
   - `ocupadasDeMas(tx, { ocurrenciaIds })`: hasta 100 fechas; cuántos lugares ocupan de más las
     recuperaciones en cada una (recuperaciones menos avisos vigentes), solo donde sobran. Toma

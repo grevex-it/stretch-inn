@@ -23,6 +23,8 @@ const trazos = {
     "M12 10a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5Z",
   ],
   gastos: ["M7 17 17 7", "M8 7h9v9"],
+  // Una hamaca colgada: dos cuerdas y la tela.
+  hamacas: ["M5 3v8M19 3v8", "M5 11c2 5 12 5 14 0", "M3 3h18"],
   reportes: ["M3 3v18h18", "M8 17v-5M13 17V8M18 17v-8"],
   menu: ["M4 6h16M4 12h16M4 18h16"],
   cerrar: ["M18 6 6 18", "m6 6 12 12"],
