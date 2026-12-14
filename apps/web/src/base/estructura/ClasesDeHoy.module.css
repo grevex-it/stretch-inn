@@ -148,3 +148,25 @@
     justify-self: start;
   }
 }
+
+/* Quién da la clase (0028): sus iniciales en un punto y su nombre. */
+.profe {
+  display: inline-flex;
+  flex-basis: 100%;
+  align-items: center;
+  gap: var(--si-espacio-2);
+  font-size: var(--si-letra-chica);
+  color: var(--si-texto-suave);
+}
+
+.iniciales {
+  display: inline-grid;
+  place-items: center;
+  inline-size: 28px;
+  block-size: 28px;
+  font-size: var(--si-letra-chica);
+  font-weight: var(--si-peso-fuerte);
+  color: var(--si-ok-texto);
+  background: var(--si-ok-fondo);
+  border-radius: 50%;
+}

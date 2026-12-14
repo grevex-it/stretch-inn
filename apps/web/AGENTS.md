@@ -36,9 +36,13 @@ El panel del centro: React + TypeScript + Vite + TanStack Router y Query (ver
   - `estructura/Navegacion.tsx`: las secciones del menú, en dos grupos (Gestión y Finanzas); un
     grupo sin secciones visibles no aparece. Cada una se muestra solo con su permiso.
     «Hoy» (`Inicio.tsx`) muestra el resumen del día (`ResumenDelDia.tsx`: clases y lugares
-    ocupados, sin las canceladas) y las clases de la sede activa (`ClasesDeHoy.tsx`), cada una con
-    su estado según la hora (`estado-de-clase.ts`: terminada, ahora, sigue o cancelada), su
-    ocupación y un enlace directo a Asistencia si tiene permiso para verla.
+    ocupados, sin las canceladas; con `asistencia.ver`, quiénes vienen, faltan y recuperan) y las
+    clases de la sede activa (`ClasesDeHoy.tsx`), cada una con su profe, su estado según la hora
+    (`estado-de-clase.ts`: terminada, ahora, sigue o cancelada), su ocupación y un enlace directo
+    a Asistencia si tiene permiso para verla. Al costado (`AlumnosDeHoy.tsx`, filas que se
+    despliegan con `FilaDesplegable.tsx`): «Para hacer hoy» con las cuotas sin pagar de la sede
+    (`abonos.ver`) y «Alumnos hoy» con quién falta y quién recupera (`datos-de-hoy.ts`). Si una
+    de esas consultas falla, Hoy sigue sin ella.
   - `Puerta.tsx`: según la sesión muestra login, clave temporal, elegir centro o el panel. Si la
     sesión pasa a ser otra sin pasar por el login (entraron en otra pestaña), desmonta todo y
     muestra `acceso/SesionCambiada.tsx` (0017, «Sesión por pestaña»). Si cambia el centro, incluso
