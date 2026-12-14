@@ -1,0 +1,72 @@
+/* La lista de deudores (0028). Pares de color controlados por el test de @app/ui. */
+.deudores {
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+}
+
+.deudores > :not(h2, .total) {
+  grid-column: 1 / -1;
+}
+
+.total {
+  font-size: var(--si-letra-grande);
+  font-weight: var(--si-peso-fuerte);
+  font-variant-numeric: tabular-nums;
+  color: var(--si-ausencia-texto);
+}
+
+.lista {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.fila {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto 6rem;
+  gap: var(--si-espacio-3);
+  align-items: center;
+  min-height: 3rem;
+  border-bottom: 1px solid var(--si-borde);
+}
+
+.fila:last-child {
+  border-bottom: 0;
+}
+
+.nombre {
+  overflow: hidden;
+  font-weight: var(--si-peso-medio);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.dias {
+  padding: var(--si-espacio-1) var(--si-espacio-2);
+  font-size: var(--si-letra-chica);
+  font-weight: var(--si-peso-fuerte);
+  font-variant-numeric: tabular-nums;
+  border-radius: 999px;
+}
+
+.vieja {
+  color: var(--si-ausencia-texto);
+  background: var(--si-ausencia-fondo);
+}
+
+.nueva {
+  color: var(--si-alerta-texto);
+  background: var(--si-alerta-fondo);
+}
+
+.monto {
+  font-weight: var(--si-peso-fuerte);
+  font-variant-numeric: tabular-nums;
+  text-align: end;
+}
+
+.mas {
+  font-size: var(--si-letra-chica);
+  color: var(--si-texto-medio);
+}
