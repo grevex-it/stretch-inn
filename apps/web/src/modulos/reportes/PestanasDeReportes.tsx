@@ -5,45 +5,54 @@ import { ClasesPorProfe } from "./ClasesPorProfe.tsx";
 import estilos from "./Reportes.module.css";
 import { AlumnosDelCentro, Asistencia, Cuotas, Finanzas, type Props } from "./Resultados.tsx";
 import { ResumenDeReportes } from "./ResumenDeReportes.tsx";
+import { SerieDeBalance } from "./SerieDeBalance.tsx";
+import type { Alcance } from "./serie.ts";
 
 type Pestana = { nombre: string; contenido: ReactNode };
+type Periodo = { sede: string; desde: string; hasta: string; mes: string };
 
-function pestanasDe(
-  { datos, nombres }: Props,
-  periodo: { sede: string; desde: string; hasta: string },
-): Pestana[] {
+/** Las del diseño, en su orden; cada tema solo si el reporte lo trae. */
+function pestanasDe({ datos, nombres }: Props, periodo: Periodo, alcance: Alcance): Pestana[] {
+  const { sede, desde, hasta, mes } = periodo;
   const temas: (Pestana | false)[] = [
     { nombre: "Resumen", contenido: <ResumenDeReportes datos={datos} /> },
-    datos.caja.length + datos.gastos.length > 0 && {
-      nombre: "Finanzas",
-      contenido: <Finanzas datos={datos} nombres={nombres} />,
-    },
     datos.cuotas.length > 0 && {
-      nombre: "Cuotas",
+      nombre: "Cobranza",
       contenido: <Cuotas datos={datos} nombres={nombres} />,
-    },
-    datos.asistencia.length > 0 && {
-      nombre: "Asistencia",
-      contenido: <Asistencia datos={datos} nombres={nombres} />,
     },
     datos.alumnos !== null && {
       nombre: "Alumnos",
       contenido: <AlumnosDelCentro alumnos={datos.alumnos} />,
     },
-    { nombre: "Clases por profe", contenido: <ClasesPorProfe {...periodo} /> },
+    datos.caja.length + datos.gastos.length > 0 && {
+      nombre: "Balance",
+      contenido: (
+        <>
+          <SerieDeBalance mes={mes} alcance={alcance} />
+          <Finanzas datos={datos} nombres={nombres} />
+        </>
+      ),
+    },
+    datos.asistencia.length > 0 && {
+      nombre: "Asistencia",
+      contenido: <Asistencia datos={datos} nombres={nombres} />,
+    },
+    {
+      nombre: "Clases por profe",
+      contenido: <ClasesPorProfe sede={sede} desde={desde} hasta={hasta} />,
+    },
   ];
   return temas.filter((tema) => tema !== false);
 }
 
 interface PropsDePestanas extends Props {
-  sede: string;
-  desde: string;
-  hasta: string;
+  periodo: Periodo;
+  alcance: Alcance;
 }
 
-export function PestanasDeReportes({ datos, nombres, sede, desde, hasta }: PropsDePestanas) {
+export function PestanasDeReportes({ datos, nombres, periodo, alcance }: PropsDePestanas) {
   const base = useId();
-  const pestanas = pestanasDe({ datos, nombres }, { sede, desde, hasta });
+  const pestanas = pestanasDe({ datos, nombres }, periodo, alcance);
   const [elegida, elegir] = useState(0);
   const actual = Math.min(elegida, pestanas.length - 1);
   const alTeclear = (evento: KeyboardEvent) => {

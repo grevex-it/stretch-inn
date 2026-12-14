@@ -1,5 +1,6 @@
 .pagina {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--si-espacio-4);
   color: var(--si-texto);
 }
@@ -11,28 +12,20 @@
 }
 
 .filtros {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  display: flex;
+  flex-wrap: wrap;
   gap: var(--si-espacio-3);
   align-items: end;
+  justify-content: space-between;
 }
 
-/* En el celular la sede ocupa la fila; «Desde» y «Hasta» van lado a lado debajo. */
-.ayuda,
-.filtros > label {
-  grid-column: 1 / -1;
-}
-
-.ayuda {
-  margin: 0;
-}
-
-.filtros label {
+.sede {
   display: grid;
   gap: var(--si-espacio-2);
+  min-inline-size: min(100%, 14rem);
 }
 
-.filtros :is(select, input) {
+.sede select {
   width: 100%;
   min-width: 0;
 }
@@ -53,18 +46,9 @@
   outline-offset: 2px;
 }
 
-@media (min-width: 768px) {
-  .filtros {
-    grid-template-columns: repeat(3, minmax(0, 200px));
-  }
-
-  .filtros > label {
-    grid-column: auto;
-  }
-}
-
 .resultados {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--si-espacio-4);
 }
 
@@ -107,6 +91,7 @@
 
 .panel {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--si-espacio-4);
 }
 
