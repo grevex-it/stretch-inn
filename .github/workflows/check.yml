@@ -1,4 +1,9 @@
-# Corre pnpm check en cada pull request y en cada push a main. Avisa, no bloquea (ver 0006).
+# Corre lo mismo que pnpm check en cada pull request y en cada push a main. Avisa, no bloquea
+# (ver 0006). Para que tarde menos:
+# - Dos trabajos en paralelo: los controles livianos y los tipos con los tests.
+# - Turbo guarda los tipos y los tests de cada paquete entre corridas: un paquete que no cambió
+#   (ni sus dependencias) no se vuelve a probar. ESLint guarda su caché igual.
+# - En un pull request, un push nuevo cancela la corrida anterior, que ya no sirve.
 name: check
 
 on:
@@ -6,8 +11,12 @@ on:
   push:
     branches: [main]
 
+concurrency:
+  group: check-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
-  check:
+  controles:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -16,4 +25,31 @@ jobs:
           node-version-file: .nvmrc
       - run: corepack enable pnpm
       - run: pnpm install --frozen-lockfile
-      - run: pnpm check
+      - uses: actions/cache@v4
+        with:
+          path: .cache/eslint
+          key: eslint-${{ runner.os }}-${{ github.sha }}
+          restore-keys: eslint-${{ runner.os }}-
+      - run: pnpm formato
+      - run: pnpm lint
+      - run: pnpm tamanos
+      - run: pnpm agentes
+      - run: pnpm arquitectura
+      - run: pnpm muerto
+
+  tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+      - run: corepack enable pnpm
+      - run: pnpm install --frozen-lockfile
+      - uses: actions/cache@v4
+        with:
+          path: .turbo/cache
+          key: turbo-${{ runner.os }}-${{ github.sha }}
+          restore-keys: turbo-${{ runner.os }}-
+      - run: pnpm tipos
+      - run: pnpm test

@@ -16,7 +16,7 @@
     "db:migracion": "pnpm --filter @app/db exec drizzle-kit generate --name",
     "formato": "prettier --check .",
     "formatear": "prettier --write .",
-    "lint": "eslint . --max-warnings 0",
+    "lint": "eslint . --max-warnings 0 --cache --cache-location .cache/eslint/",
     "tamanos": "node herramientas/src/tamanos-cli.ts",
     "agentes": "node herramientas/src/agentes-cli.ts",
     "arquitectura": "depcruise --config .dependency-cruiser.cjs .",
