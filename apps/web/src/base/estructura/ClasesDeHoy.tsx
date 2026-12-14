@@ -4,6 +4,7 @@ import type { PaginaDeOcurrencias } from "@app/contratos";
 import { Link } from "@tanstack/react-router";
 import { Boton } from "../controles/Boton.tsx";
 import estilos from "./ClasesDeHoy.module.css";
+import { OcupacionDelDia } from "./OcupacionDelDia.tsx";
 import { estadosDeClases, type EstadoDeClase, type Turno } from "./estado-de-clase.ts";
 
 export type Destino = { centro: string; sede: string; tomaAsistencia: boolean };
@@ -55,6 +56,11 @@ export function ClasesDeHoy({ datos, turnos, alIrA, zona, destino }: Props) {
           ))}
         </ul>
       )}
+      <OcupacionDelDia
+        turnos={turnos}
+        estados={estados}
+        hora={(turno) => hora.format(new Date(turno.empiezaEn))}
+      />
       <PaginasDeHoy pagina={datos.pagina} puedeSeguir={puedeSeguir} alIrA={alIrA} />
     </>
   );
