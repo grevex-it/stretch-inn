@@ -133,14 +133,24 @@ El panel del centro: React + TypeScript + Vite + TanStack Router y Query (ver
     `ciclo.ts` muestra la cuota con su inicio y sus clases («Desde el 30/11/2026 · 4 clases»).
     Ofrece `CuotasDelAlumno`: la lista paginada de cuotas de un alumno, con una acción por cuota
     pagada que decide quien la usa.
-  - `reportes/`: tablero por mes y sede (0028): el mes se elige con flechas (`SelectorDeMes.tsx`,
+  - `reportes/`: tablero por mes de la sede elegida en el menú (0028; la página no tiene selector
+    de sede): las pestañas, como botones con ícono en una bandeja (`iconos.tsx`), van en una fila
+    con el mes y la descarga. El mes se elige con flechas (`SelectorDeMes.tsx`,
     `periodo.ts`: el actual hasta hoy, los anteriores enteros; no hay mes siguiente al actual). «Descargar reporte» (`Descargar.tsx`, `descarga.ts`) baja el mes elegido
     como CSV para Excel («;» y BOM), una fila por dato y sede, montos en pesos enteros. En
     pestañas (`PestanasDeReportes.tsx`), las del diseño: Resumen con una tarjeta por tema que abre su pestaña
-    (`ResumenDeReportes.tsx`), Cobranza (con una sede y `abonos.ver`, arriba «Deudores»,
+    (`ResumenDeReportes.tsx` y `tarjetas.tsx`: Alumnos activos con los nuevos, Cuotas al día
+    con los que deben en rojo y su barra (o Deudores, sin el dato de alumnos), Balance del mes
+    resaltada con lo cobrado y gastado, y Recuperaciones) y debajo dos paneles, cada uno con una
+    sede: Deudores (`PanelDeDeudores.tsx`, con `abonos.ver`: los seis que deben hace más tiempo y
+    «Ver los N», que abre Cobranza) y Ocupación por horario (`PanelDeOcupacion.tsx`, con
+    `agenda.ver`: la clase típica de cada horario con su barra en tres niveles, Lleno, Buena y Con
+    lugares, y el promedio de la semana, que abre Ocupación). Al cambiar de mes se ve el anterior
+    hasta que llega el nuevo, sin descarga. Cobranza (con una sede y `abonos.ver`, arriba «Deudores»,
     `Deudores.tsx`: las cuotas sin pagar, la más vieja primero, con los días desde que empezó cada
-    una, en rojo desde 7 y en ámbar antes, y lo que suman), Alumnos, Balance, Asistencia (cada una si el reporte la
-    trae), Ocupación (si el reporte trae `ocupacion`, arriba «Ocupación y cupos» del período, en
+    una, en rojo desde 7 y en ámbar antes, y lo que suman; `impagas.ts` es la consulta que comparte
+    con el Resumen), Alumnos, Balance, Recuperaciones (asistencia del período; cada una si el
+    reporte la trae), Ocupación (si el reporte trae `ocupacion`, arriba «Ocupación y cupos» del período, en
     total y por sede, `OcupacionDelPeriodo` de `Resultados.tsx`; con una sede y `agenda.ver`,
     además `Ocupacion.tsx` y `ocupacion.ts`: la grilla
     horario × día con los fijos sobre el cupo, en cuatro tonos con el número a la vista, el

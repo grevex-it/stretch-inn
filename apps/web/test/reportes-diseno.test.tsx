@@ -82,7 +82,7 @@ describe("Reportes como el diseño", () => {
       within(pestanas)
         .getAllByRole("tab")
         .map((p) => p.textContent),
-    ).toEqual(["Resumen", "Cobranza", "Alumnos", "Balance", "Asistencia", "Clases por profe"]);
+    ).toEqual(["Resumen", "Cobranza", "Alumnos", "Balance", "Recuperaciones", "Clases por profe"]);
   });
 
   it("el mes se elige con flechas: el anterior entero, y no hay mes siguiente al actual", async () => {
@@ -119,9 +119,8 @@ describe("Reportes como el diseño", () => {
       within(resumen).getByRole("button", { name: `${nombre}: ver reporte` });
     expect(tarjeta("Alumnos activos").textContent).toContain("40");
     expect(tarjeta("Alumnos activos").textContent).toContain("2 nuevos este mes");
-    // Las impagas son al cierre y pueden ser de otros meses: no se restan de las generadas.
-    expect(tarjeta("Deudores").textContent).toContain("1");
-    expect(tarjeta("Deudores").textContent.replace(/\s/g, " ")).toContain("$ 30 adeudado");
+    // Al día: los activos menos los que deben alguna cuota, de cualquier mes.
+    expect(tarjeta("Cuotas al día").textContent.replace(/\s+/g, " ")).toMatch(/39 1 debe/);
     expect(tarjeta("Balance del mes").textContent.replace(/\s/g, " ")).toContain("$ 900");
     expect(tarjeta("Recuperaciones").textContent).toContain("1");
     await usuario.click(tarjeta("Balance del mes"));

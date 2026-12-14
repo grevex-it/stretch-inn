@@ -1,28 +1,15 @@
 // «Deudores» de Cobranza (0028): las cuotas sin pagar de la sede, la más vieja primero, con cuántos
 // días lleva vencida desde que empezó y cuánto debe; arriba, lo que suman todas. Necesita
 // abonos.ver y una sede (GET /abonos/cuotas/impagas).
-import { paginaDeImpagas, type PaginaDeImpagas } from "@app/contratos";
-import { consultar } from "../../base/api.ts";
 import { pesos } from "../../base/controles/ListaRemota.tsx";
-import { useConsultaDelOrigen } from "../../base/origen.ts";
 import { usePermiso } from "../../base/sesion.ts";
 import estilos from "./Deudores.module.css";
-
-const DIA = 86_400_000;
-
-/** Días entre dos fechas AAAA-MM-DD, sin horas ni zona. */
-function diasEntre(desde: string, hasta: string): number {
-  return Math.max(0, Math.round((Date.parse(hasta) - Date.parse(desde)) / DIA));
-}
-
-type Cuota = PaginaDeImpagas["elementos"][number];
+import { diasEntre, etiquetaDeDias, nombreDelDeudor, useImpagas, type Cuota } from "./impagas.ts";
 
 function Deudor({ cuota, hoy }: { cuota: Cuota; hoy: string }) {
   const dias = diasEntre(cuota.desde, hoy);
-  const nombre = cuota.alumno
-    ? `${cuota.alumno.apellido}, ${cuota.alumno.nombre}`
-    : "Alumno que ya no está";
-  const etiqueta = dias === 1 ? "Vencida hace 1 día" : `Vencida hace ${String(dias)} días`;
+  const nombre = nombreDelDeudor(cuota);
+  const etiqueta = etiquetaDeDias(dias);
   return (
     <li className={estilos.fila}>
       <span className={estilos.nombre}>{nombre}</span>{" "}
@@ -40,11 +27,7 @@ function Deudor({ cuota, hoy }: { cuota: Cuota; hoy: string }) {
 }
 
 function ListaDeDeudores({ sede, hoy }: { sede: string; hoy: string }) {
-  const ruta = `/abonos/cuotas/impagas?sede=${sede}&pagina=1`;
-  const consulta = useConsultaDelOrigen({
-    queryKey: [ruta],
-    queryFn: (origen) => consultar(ruta, paginaDeImpagas, origen),
-  });
+  const consulta = useImpagas(sede);
   if (consulta.isPending) return <p role="status">Cargando…</p>;
   if (consulta.isError) return <p role="alert">No se pudieron cargar los deudores.</p>;
   const { elementos, total, adeudado } = consulta.data;

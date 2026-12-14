@@ -1,4 +1,4 @@
-import { screen, within } from "@testing-library/react";
+import { screen } from "@testing-library/react";
 import { afterEach, expect, it, vi } from "vitest";
 import { fechaLocal } from "../src/base/controles/ListaRemota.tsx";
 import { enCentro, montarPanel, NORTE, SUR } from "./render.tsx";
@@ -51,9 +51,6 @@ it("muestra ocupación por sede y la calcula sobre todos los cupos del período"
     hasta: hoy,
     sedes: [NORTE, SUR].join(","),
   });
-  const parametrosSur = new URLSearchParams(parametros);
-  parametrosSur.set("sedes", SUR);
-  const sinClases = { sedeId: SUR, cupos: 0, ocupados: 0, libres: 0 };
   const datos = { caja: [], gastos: [], cuotas: [], asistencia: [], alumnos: null };
   servidorFalso({
     "GET /api/sesion": enCentro(
@@ -73,10 +70,6 @@ it("muestra ocupación por sede y la calcula sobre todos los cupos del período"
         ],
       },
     },
-    [`GET /api/reportes?${parametrosSur}`]: {
-      estado: 200,
-      cuerpo: { ...datos, ocupacion: [sinClases] },
-    },
   });
   const usuario = montarPanel();
   await usuario.click(await screen.findByRole("link", { name: "Reportes" }));
@@ -86,11 +79,33 @@ it("muestra ocupación por sede y la calcula sobre todos los cupos del período"
   expect(screen.getByText(/Norte: 10 cupos · 9 ocupados · 1 libre · 90\s?%/)).toBeDefined();
   expect(screen.getByText(/Sur: 30 cupos · 3 ocupados · 27 libres · 10\s?%/)).toBeDefined();
   expect(screen.queryByText(/No tenés permisos/)).toBeNull();
-  await usuario.selectOptions(
-    within(screen.getByRole("main")).getByRole("combobox", { name: "Sede" }),
-    SUR,
-  );
+});
+
+it("con la sede del menú sin clases en el período, lo dice", async () => {
+  const hoy = fechaLocal("America/Argentina/Buenos_Aires");
+  const parametros = new URLSearchParams({ desde: hoy.slice(0, 8) + "01", hasta: hoy, sedes: SUR });
+  servidorFalso({
+    "GET /api/sesion": enCentro(
+      [
+        { id: NORTE, nombre: "Norte" },
+        { id: SUR, nombre: "Sur" },
+      ],
+      { permisos: ["reportes.ver"], sedeActiva: SUR },
+    ),
+    [`GET /api/reportes?${parametros}`]: {
+      estado: 200,
+      cuerpo: {
+        caja: [],
+        gastos: [],
+        cuotas: [],
+        asistencia: [],
+        ocupacion: [{ sedeId: SUR, cupos: 0, ocupados: 0, libres: 0 }],
+        alumnos: null,
+      },
+    },
+  });
+  const usuario = montarPanel();
+  await usuario.click(await screen.findByRole("link", { name: "Reportes" }));
   await usuario.click(await screen.findByRole("tab", { name: "Ocupación" }));
   expect(await screen.findByText("Sur: Sin clases computables en el período.")).toBeDefined();
-  expect(screen.queryByText(/^Norte:/)).toBeNull();
 });

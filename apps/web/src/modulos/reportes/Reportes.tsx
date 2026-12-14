@@ -17,7 +17,7 @@ export function Reportes() {
   const centro = data?.centroActivo;
   return (
     <section className={estilos.pagina}>
-      <h1>Reportes</h1>
+      <h1 className={estilos.oculto}>Reportes</h1>
       {permitido && centro ? (
         <Tablero key={centro.id + centro.sedeActiva} centro={centro} />
       ) : (
@@ -28,10 +28,12 @@ export function Reportes() {
 }
 
 type Centro = NonNullable<NonNullable<ReturnType<typeof useSesion>["data"]>["centroActivo"]>;
+
+/** La sede es la elegida en el menú; con «Todas mis sedes», todas las del centro. */
 function Tablero({ centro }: { centro: Centro }) {
   const hoy = fechaLocal(centro.zonaHoraria);
   const [mes, cambiarMes] = useState(mesDe(hoy));
-  const [sede, cambiarSede] = useState(centro.sedeActiva);
+  const sede = centro.sedeActiva;
   const sedes = sede === "todas" ? centro.sedes.map((s) => s.id) : [sede];
   const { desde, hasta } = periodoDelMes(mes, hoy);
   const alcance: Alcance = { centro: centro.id, sedeActiva: centro.sedeActiva, sedes, hoy };
@@ -40,61 +42,36 @@ function Tablero({ centro }: { centro: Centro }) {
     queryKey: claveDeReporte(alcance, parametros),
     queryFn: (origen) => consultar(`/reportes?${parametros}`, reporte, origen),
     enabled: sedes.length > 0,
+    // Al cambiar de mes se ve el anterior hasta que llega el nuevo: la fila no se vuelve a montar.
+    placeholderData: (anterior) => anterior,
   });
-  return (
-    <>
-      <div className={estilos.filtros}>
-        <SelectorDeMes mes={mes} actual={mesDe(hoy)} alCambiar={cambiarMes} />
-        <div className={estilos.acciones}>
-          <ElegirSede centro={centro} sede={sede} cambiarSede={cambiarSede} />
-          {consulta.data && <Descargar datos={consulta.data} nombres={centro.sedes} mes={mes} />}
-        </div>
-      </div>
-      {sedes.length === 0 ? (
-        <p>Elegí una sede.</p>
-      ) : consulta.isPending ? (
-        <p role="status">Cargando…</p>
-      ) : consulta.isError ? (
-        <p role="alert">No se pudieron cargar los reportes.</p>
-      ) : (
-        <PestanasDeReportes
-          datos={consulta.data}
-          nombres={centro.sedes}
-          periodo={{ sede, desde, hasta, mes }}
-          alcance={alcance}
-        />
-      )}
-    </>
+  const delMes = consulta.data && !consulta.isPlaceholderData ? consulta.data : null;
+  const acciones = (
+    <div className={estilos.acciones}>
+      <SelectorDeMes mes={mes} actual={mesDe(hoy)} alCambiar={cambiarMes} />
+      {delMes && <Descargar datos={delMes} nombres={centro.sedes} mes={mes} />}
+    </div>
   );
-}
-
-function ElegirSede({
-  centro,
-  sede,
-  cambiarSede,
-}: {
-  centro: Centro;
-  sede: string;
-  cambiarSede: (sede: string) => void;
-}) {
+  if (sedes.length === 0 || !consulta.data)
+    return (
+      <>
+        <div className={estilos.encabezado}>{acciones}</div>
+        {sedes.length === 0 ? (
+          <p>Elegí una sede.</p>
+        ) : consulta.isPending ? (
+          <p role="status">Cargando…</p>
+        ) : (
+          <p role="alert">No se pudieron cargar los reportes.</p>
+        )}
+      </>
+    );
   return (
-    <label className={estilos.sede}>
-      Sede
-      <select
-        value={sede}
-        onChange={(e) => {
-          cambiarSede(e.target.value);
-        }}
-      >
-        {centro.sedeActiva === "todas" && <option value="todas">Todas mis sedes</option>}
-        {centro.sedes
-          .filter((s) => centro.sedeActiva === "todas" || s.id === centro.sedeActiva)
-          .map((s) => (
-            <option key={s.id} value={s.id}>
-              {s.nombre}
-            </option>
-          ))}
-      </select>
-    </label>
+    <PestanasDeReportes
+      datos={consulta.data}
+      nombres={centro.sedes}
+      periodo={{ sede, desde, hasta, mes }}
+      alcance={alcance}
+      acciones={acciones}
+    />
   );
 }

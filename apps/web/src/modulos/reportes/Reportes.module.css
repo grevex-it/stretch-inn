@@ -11,11 +11,22 @@
   font-weight: var(--si-peso-fuerte);
 }
 
-.filtros {
+/* Solo para el lector de pantalla: el título de la página y las etiquetas de las flechas. */
+.oculto {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Las pestañas a la izquierda y el mes con la descarga a la derecha, en una fila mientras entren. */
+.encabezado {
   display: flex;
   flex-wrap: wrap;
   gap: var(--si-espacio-3);
-  align-items: end;
+  align-items: center;
   justify-content: space-between;
 }
 
@@ -23,34 +34,8 @@
   display: flex;
   flex-wrap: wrap;
   gap: var(--si-espacio-3);
-  align-items: end;
-}
-
-.sede {
-  display: grid;
-  gap: var(--si-espacio-2);
-  min-inline-size: min(100%, 14rem);
-}
-
-.sede select {
-  width: 100%;
-  min-width: 0;
-}
-
-/* Mismo aspecto que los campos del panel (controles/Campo). */
-.filtros select {
-  min-height: var(--si-alto-control);
-  padding-inline: var(--si-espacio-3);
-  font: inherit;
-  color: var(--si-texto);
-  background: var(--si-superficie);
-  border: 1px solid var(--si-borde-control);
-  border-radius: var(--si-radio-sm);
-}
-
-.filtros select:focus-visible {
-  outline: 2px solid var(--si-foco);
-  outline-offset: 2px;
+  align-items: center;
+  margin-inline-start: auto;
 }
 
 .resultados {
@@ -59,16 +44,24 @@
   gap: var(--si-espacio-4);
 }
 
-/* Las pestañas se deslizan de costado si no entran. */
+/* Las pestañas como botones en una bandeja (0028); se deslizan de costado si no entran. */
 .pestanas {
   display: flex;
   gap: var(--si-espacio-1);
+  max-inline-size: 100%;
+  padding: var(--si-espacio-1);
   overflow-x: auto;
-  border-bottom: 1px solid var(--si-borde);
+  /* La pestaña cortada en el borde ya muestra que hay más; la barra de desplazamiento sobra. */
+  scrollbar-width: none;
+  background: var(--si-crema-200);
+  border-radius: var(--si-radio-md);
 }
 
 /* Pares de color controlados por el test de @app/ui. */
 .pestana {
+  display: inline-flex;
+  gap: var(--si-espacio-2);
+  align-items: center;
   min-height: var(--si-alto-control-min);
   padding: var(--si-espacio-2) var(--si-espacio-4);
   font: inherit;
@@ -78,7 +71,7 @@
   cursor: pointer;
   background: none;
   border: 0;
-  border-bottom: 3px solid transparent;
+  border-radius: var(--si-radio-sm);
 }
 
 .pestana:hover {
@@ -88,7 +81,8 @@
 .pestana[aria-selected="true"] {
   font-weight: var(--si-peso-fuerte);
   color: var(--si-texto);
-  border-bottom-color: var(--si-oliva-700);
+  background: var(--si-superficie);
+  box-shadow: 0 1px 3px rgb(20 28 19 / 12%);
 }
 
 .pestana:focus-visible {
@@ -123,15 +117,16 @@
 
 .numeros {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
   gap: var(--si-espacio-3);
   margin: 0;
 }
 
 .numero {
   display: grid;
-  gap: var(--si-espacio-1);
-  padding: var(--si-espacio-4) var(--si-espacio-5);
+  gap: var(--si-espacio-2);
+  align-content: start;
+  padding: var(--si-espacio-5) var(--si-espacio-6);
   background: var(--si-superficie);
   border: 1px solid var(--si-borde);
   border-radius: var(--si-radio-md);
@@ -157,11 +152,79 @@
 }
 
 .nombreDelNumero {
+  display: flex;
+  gap: var(--si-espacio-2);
+  align-items: center;
+  font-size: var(--si-letra-normal);
   font-weight: var(--si-peso-medio);
 }
 
+/* El número grande crece con el ancho, entre el título y el doble de grande. */
 .valor {
-  font-size: var(--si-letra-titulo);
+  font-size: clamp(var(--si-letra-titulo), 2.5vw, calc(2 * var(--si-letra-grande)));
   font-weight: var(--si-peso-fuerte);
   font-variant-numeric: tabular-nums;
+  line-height: 1.1;
+}
+
+.filaDelValor {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--si-espacio-3);
+  align-items: baseline;
+}
+
+.falta {
+  font-weight: var(--si-peso-fuerte);
+  color: var(--si-error-texto);
+}
+
+.sube,
+.baja {
+  display: inline-flex;
+  gap: var(--si-espacio-1);
+  align-items: center;
+  font-weight: var(--si-peso-medio);
+}
+
+.sube {
+  color: var(--si-oliva-900);
+}
+
+.detalleDelNumero {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--si-espacio-2) var(--si-espacio-5);
+}
+
+/* La parte al día en verde y lo que se debe en naranja (las series de los gráficos). */
+.barraDeCuotas {
+  display: flex;
+  block-size: 8px;
+  overflow: hidden;
+  background: var(--si-serie-2);
+  border-radius: var(--si-radio-pildora);
+}
+
+.alDia {
+  background: var(--si-serie-1);
+  border-inline-end: 2px solid var(--si-superficie);
+}
+
+/* Balance del mes, resaltada como en el diseño. */
+.numero.destacada {
+  color: var(--si-superficie);
+  background: var(--si-oliva-900);
+  border-color: var(--si-oliva-900);
+}
+
+.destacada .nombreDelNumero,
+.destacada .detalleDelNumero,
+.destacada .sube,
+.destacada .baja {
+  color: var(--si-texto-sobre-oliva);
+}
+
+.destacada:focus-visible {
+  outline-color: var(--si-foco);
 }

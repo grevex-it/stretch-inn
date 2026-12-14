@@ -1,10 +1,12 @@
 // Reportes en pestañas (0028): Resumen siempre, una pestaña por tema que trae el reporte y Clases
-// por profe, que hace su propia consulta. Flechas izquierda y derecha pasan de pestaña.
+// por profe, que hace su propia consulta. Las pestañas van en una fila con las acciones del mes,
+// como botones con su ícono. Flechas izquierda y derecha pasan de pestaña.
 import { useId, useState, type KeyboardEvent, type ReactNode } from "react";
 import { usePermiso } from "../../base/sesion.ts";
 import { ClasesPorProfe } from "./ClasesPorProfe.tsx";
 import { Ocupacion } from "./Ocupacion.tsx";
 import { Deudores } from "./Deudores.tsx";
+import { Icono, type IconoDeReportes } from "./iconos.tsx";
 import estilos from "./Reportes.module.css";
 import {
   AlumnosDelCentro,
@@ -20,6 +22,16 @@ import type { Alcance } from "./serie.ts";
 
 type Pestana = { nombre: string; contenido: ReactNode };
 type Periodo = { sede: string; desde: string; hasta: string; mes: string };
+
+const ICONOS: Record<string, IconoDeReportes> = {
+  Resumen: "resumen",
+  Cobranza: "cobranza",
+  Alumnos: "alumnos",
+  Balance: "balance",
+  Recuperaciones: "recuperaciones",
+  Ocupación: "ocupacion",
+  "Clases por profe": "profes",
+};
 
 /** Ocupación: la del período si el reporte la trae y, con una sede y agenda, la grilla. */
 function pestanaDeOcupacion(
@@ -50,7 +62,10 @@ function pestanasDe(
 ): Pestana[] {
   const { sede, desde, hasta, mes } = periodo;
   const temas: (Pestana | false)[] = [
-    { nombre: "Resumen", contenido: <ResumenDeReportes datos={datos} irA={irA} /> },
+    {
+      nombre: "Resumen",
+      contenido: <ResumenDeReportes datos={datos} sede={sede} hoy={alcance.hoy} irA={irA} />,
+    },
     datos.cuotas.length > 0 && {
       nombre: "Cobranza",
       contenido: (
@@ -74,7 +89,7 @@ function pestanasDe(
       ),
     },
     datos.asistencia.length > 0 && {
-      nombre: "Asistencia",
+      nombre: "Recuperaciones",
       contenido: <Asistencia datos={datos} nombres={nombres} />,
     },
     pestanaDeOcupacion({ datos, nombres }, sede, veAgenda),
@@ -89,9 +104,12 @@ function pestanasDe(
 interface PropsDePestanas extends Props {
   periodo: Periodo;
   alcance: Alcance;
+  /** El mes y la descarga, en la misma fila que las pestañas. */
+  acciones: ReactNode;
 }
 
-export function PestanasDeReportes({ datos, nombres, periodo, alcance }: PropsDePestanas) {
+export function PestanasDeReportes(propiedades: PropsDePestanas) {
+  const { datos, nombres, periodo, alcance, acciones } = propiedades;
   const base = useId();
   const [elegida, elegir] = useState(0);
   const veAgenda = usePermiso("agenda.ver");
@@ -114,13 +132,16 @@ export function PestanasDeReportes({ datos, nombres, periodo, alcance }: PropsDe
   };
   return (
     <div className={estilos.resultados}>
-      <FilaDePestanas
-        base={base}
-        nombres={pestanas.map((p) => p.nombre)}
-        actual={actual}
-        elegir={elegir}
-        alTeclear={alTeclear}
-      />
+      <div className={estilos.encabezado}>
+        <FilaDePestanas
+          base={base}
+          nombres={pestanas.map((p) => p.nombre)}
+          actual={actual}
+          elegir={elegir}
+          alTeclear={alTeclear}
+        />
+        {acciones}
+      </div>
       <div
         id={`${base}-panel`}
         className={estilos.panel}
@@ -163,6 +184,7 @@ function FilaDePestanas({ base, nombres, actual, elegir, alTeclear }: PropsDeFil
             elegir(i);
           }}
         >
+          <Icono nombre={ICONOS[nombre] ?? "resumen"} />
           {nombre}
         </button>
       ))}

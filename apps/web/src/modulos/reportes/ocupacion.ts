@@ -91,3 +91,25 @@ export function tono({ inscriptos, cupo }: Celda): 0 | 1 | 2 | 3 {
   const parte = porcentaje(inscriptos, cupo);
   return parte >= 100 ? 3 : parte >= 80 ? 2 : parte >= 50 ? 1 : 0;
 }
+
+/** Una clase típica del horario: los fijos y el cupo promedio de sus días, redondeados. */
+export function porClase(horario: Horario): Celda {
+  const clases = Math.max(1, horario.dias.size);
+  return {
+    inscriptos: Math.round(horario.inscriptos / clases),
+    cupo: Math.round(horario.cupo / clases),
+  };
+}
+
+export type Nivel = "lleno" | "buena" | "con-lugares";
+export const NIVELES: { nivel: Nivel; nombre: string }[] = [
+  { nivel: "lleno", nombre: "Lleno" },
+  { nivel: "buena", nombre: "Buena" },
+  { nivel: "con-lugares", nombre: "Con lugares" },
+];
+
+/** Lleno al tope del cupo; buena desde las tres cuartas partes; si no, con lugares. */
+export function nivel({ inscriptos, cupo }: Celda): Nivel {
+  const parte = porcentaje(inscriptos, cupo);
+  return parte >= 100 ? "lleno" : parte >= 75 ? "buena" : "con-lugares";
+}

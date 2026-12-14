@@ -1,98 +1,76 @@
-// El resumen del mes (0028): una tarjeta por tema que trae el reporte, con su número grande y un
-// detalle; tocarla abre la pestaña del tema.
+// El resumen del mes (0028): una tarjeta por tema que trae el reporte, que abre la pestaña del tema,
+// y debajo los paneles Deudores y Ocupación por horario, cada uno con su permiso y una sede.
 import type { Reporte } from "@app/contratos";
-import { pesos } from "../../base/controles/ListaRemota.tsx";
+import { Icono } from "./iconos.tsx";
+import { PanelDeDeudores } from "./PanelDeDeudores.tsx";
+import { PanelDeOcupacion } from "./PanelDeOcupacion.tsx";
+import paneles from "./Paneles.module.css";
 import estilos from "./Reportes.module.css";
-import { saldoDe } from "./Resultados.tsx";
+import { tarjetasDe, type Tarjeta } from "./tarjetas.tsx";
 
-interface Tarjeta {
-  nombre: string;
-  valor: string;
-  detalle: string;
-  pestana: string;
-}
-
-function sumar<T>(filas: T[], valor: (fila: T) => number): number {
-  return filas.reduce((total, fila) => total + valor(fila), 0);
-}
-
-const cuantos = (n: number, uno: string, varios: string) =>
-  `${String(n)} ${n === 1 ? uno : varios}`;
-
-function alumnos(datos: Reporte): Tarjeta | null {
-  if (!datos.alumnos) return null;
-  const { activos, altas } = datos.alumnos;
-  const detalle = cuantos(altas, "nuevo este mes", "nuevos este mes");
-  return { nombre: "Alumnos activos", valor: String(activos), detalle, pestana: "Alumnos" };
-}
-
-/** Las impagas son al cierre (de cualquier mes): por eso no se restan de las generadas. */
-function cuotas(datos: Reporte): Tarjeta | null {
-  if (datos.cuotas.length === 0) return null;
-  return {
-    nombre: "Deudores",
-    valor: String(sumar(datos.cuotas, (f) => f.alumnosConDeuda)),
-    detalle: `${pesos.format(sumar(datos.cuotas, (f) => f.adeudado))} adeudado`,
-    pestana: "Cobranza",
-  };
-}
-
-function balance(datos: Reporte): Tarjeta | null {
-  if (datos.caja.length + datos.gastos.length === 0) return null;
-  const cobrado = sumar(datos.caja, (f) => f.cobrado);
-  const gastado = sumar(datos.gastos, (f) => f.gastado);
-  const saldo = saldoDe(datos);
-  return {
-    nombre: "Balance del mes",
-    valor: pesos.format(saldo ?? cobrado),
-    detalle: `Cobrado ${pesos.format(cobrado)} · Gastado ${pesos.format(gastado)}`,
-    pestana: "Balance",
-  };
-}
-
-function recuperaciones(datos: Reporte): Tarjeta | null {
-  if (datos.asistencia.length === 0) return null;
-  return {
-    nombre: "Recuperaciones",
-    valor: String(sumar(datos.asistencia, (f) => f.recuperaciones)),
-    detalle: cuantos(
-      sumar(datos.asistencia, (f) => f.avisos),
-      "aviso de ausencia",
-      "avisos de ausencia",
-    ),
-    pestana: "Asistencia",
-  };
-}
-
-export function ResumenDeReportes({
-  datos,
-  irA,
-}: {
-  datos: Reporte;
-  irA: (pestana: string) => void;
-}) {
-  const tarjetas = [alumnos(datos), cuotas(datos), balance(datos), recuperaciones(datos)].filter(
-    (t) => t !== null,
-  );
-  if (tarjetas.length === 0)
-    return <p>No tenés permisos para consultar datos en las sedes elegidas.</p>;
+function Barra({ parte, total }: NonNullable<Tarjeta["barra"]>) {
+  const ancho = total === 0 ? 100 : Math.round((parte / total) * 100);
   return (
-    <div className={estilos.numeros}>
-      {tarjetas.map((t) => (
-        <button
-          key={t.nombre}
-          type="button"
-          className={estilos.numero}
-          aria-label={`${t.nombre}: ver reporte`}
-          onClick={() => {
-            irA(t.pestana);
-          }}
-        >
-          <span className={estilos.nombreDelNumero}>{t.nombre}</span>
-          <span className={estilos.valor}>{t.valor}</span>
-          <span className={estilos.detalleDelNumero}>{t.detalle}</span>
-        </button>
-      ))}
-    </div>
+    <span className={estilos.barraDeCuotas} aria-hidden="true">
+      <span className={estilos.alDia} style={{ inlineSize: `${String(ancho)}%` }} />
+    </span>
+  );
+}
+
+function Numero({ tarjeta, irA }: { tarjeta: Tarjeta; irA: (pestana: string) => void }) {
+  const clase = tarjeta.destacada ? `${estilos.numero} ${estilos.destacada}` : estilos.numero;
+  return (
+    <button
+      type="button"
+      className={clase}
+      aria-label={`${tarjeta.nombre}: ver reporte`}
+      onClick={() => {
+        irA(tarjeta.pestana);
+      }}
+    >
+      <span className={estilos.nombreDelNumero}>
+        <Icono nombre={tarjeta.icono} />
+        {tarjeta.nombre}
+      </span>{" "}
+      <span className={estilos.filaDelValor}>
+        <span className={estilos.valor}>{tarjeta.valor}</span>
+        {tarjeta.falta && (
+          <>
+            {" "}
+            <span className={estilos.falta}>{tarjeta.falta}</span>
+          </>
+        )}
+      </span>{" "}
+      {tarjeta.barra && <Barra {...tarjeta.barra} />}
+      <span className={estilos.detalleDelNumero}>{tarjeta.detalle}</span>
+    </button>
+  );
+}
+
+interface Propiedades {
+  datos: Reporte;
+  sede: string;
+  hoy: string;
+  irA: (pestana: string) => void;
+}
+
+export function ResumenDeReportes({ datos, sede, hoy, irA }: Propiedades) {
+  const tarjetas = tarjetasDe(datos);
+  return (
+    <>
+      {tarjetas.length === 0 ? (
+        <p>No tenés permisos para consultar datos en las sedes elegidas.</p>
+      ) : (
+        <div className={estilos.numeros}>
+          {tarjetas.map((t) => (
+            <Numero key={t.nombre} tarjeta={t} irA={irA} />
+          ))}
+        </div>
+      )}
+      <div className={paneles.paneles}>
+        <PanelDeDeudores sede={sede} hoy={hoy} irA={irA} />
+        <PanelDeOcupacion sede={sede} irA={irA} />
+      </div>
+    </>
   );
 }
