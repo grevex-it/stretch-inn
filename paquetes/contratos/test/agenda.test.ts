@@ -104,6 +104,7 @@ describe("pedidos de la agenda", () => {
           terminaEn: "2026-11-09T22:30:00.000Z",
           cancelada: false,
           profeId: null,
+          profe: null,
         },
       ],
     };

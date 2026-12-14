@@ -28,6 +28,7 @@ const ocurrencia = {
   terminaEn: "2026-11-23T22:30:00.000Z",
   cancelada: false,
   profeId: null,
+  profe: null,
 };
 
 function planilla(avisoId: string | null) {

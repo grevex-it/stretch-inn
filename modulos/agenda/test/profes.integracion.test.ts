@@ -124,6 +124,8 @@ describe("profe de la clase", () => {
 
     expect((await fechaDe(agenda, ctx, norte, 1)).profeId).toBe(lucia);
     expect((await fechaDe(agenda, ctx, norte, 2)).profeId).toBe(lore);
+    expect((await fechaDe(agenda, ctx, norte, 1)).profe).toBe("Lucía");
+    expect((await fechaDe(agenda, ctx, norte, 2)).profe).toBe("Lore");
   });
 
   it("cambiar el profe de la clase no cambia quién dio las fechas que ya pasaron", async () => {

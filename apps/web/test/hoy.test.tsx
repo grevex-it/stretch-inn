@@ -38,6 +38,7 @@ function turno(
     terminaEn: `${dia}T23:30:00.000Z`,
     cancelada,
     profeId: null,
+    profe: null,
   };
 }
 

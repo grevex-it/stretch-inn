@@ -42,6 +42,7 @@ function ocurrencia(id: string, nombre: string, dia: string, cancelada: boolean)
     terminaEn: "2026-12-02T22:30:00.000Z",
     cancelada,
     profeId: null,
+    profe: null,
   };
 }
 

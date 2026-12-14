@@ -5,7 +5,7 @@ import { GESTIONAR, VER } from "../dominio/permisos.ts";
 import { puedeEn, SIN_PERMISO } from "./clases.ts";
 import type {
   ErrorDeAgenda,
-  FechaDeClase,
+  FechaConProfe,
   Pagina,
   PaginaDe,
   RepositorioAgenda,
@@ -23,7 +23,7 @@ export async function semana(
   repo: RepositorioAgenda,
   quien: ContextoCentro,
   { sedeId, desde, ...pagina }: Pagina & { sedeId: string; desde: string },
-): Promise<Resultado<PaginaDe<FechaDeClase>, ErrorDeAgenda>> {
+): Promise<Resultado<PaginaDe<FechaConProfe>, ErrorDeAgenda>> {
   if (!puedeEn(quien, VER, sedeId)) return SIN_PERMISO;
   const zona = await repo.zonaHoraria();
   const clases = await repo.clasesActivasDeSede(sedeId);
@@ -33,7 +33,14 @@ export async function semana(
       .map((ocurrencia) => ({ ...ocurrencia, claseId: clase.id, sedeId })),
   );
   await repo.guardarFechas(nuevas);
-  return ok(await repo.fechas({ ...pagina, sedeId, desde, hasta: sumarDias(desde, 6) }));
+  const fechas = await repo.fechas({ ...pagina, sedeId, desde, hasta: sumarDias(desde, 6) });
+  const ids = [...new Set(fechas.elementos.flatMap((f) => (f.profeId ? [f.profeId] : [])))];
+  const nombres = await repo.nombresDeProfes(ids);
+  const elementos = fechas.elementos.map((f) => ({
+    ...f,
+    profe: f.profeId === null ? null : (nombres.get(f.profeId) ?? null),
+  }));
+  return ok({ ...fechas, elementos });
 }
 
 /** Cancelar (o deshacerlo) solo antes de que empiece. */
