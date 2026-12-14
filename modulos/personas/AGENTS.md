@@ -7,7 +7,8 @@ Nivel: liviano (`src/datos/`, `src/http/`). Ver `docs/decisiones/0003-hexagonal-
 Los alumnos del centro: ficha (nombre, apellido, número de socio y, opcionales, celular,
 documento, email, fecha de nacimiento, fecha de inicio, contacto de emergencia y notas), lista
 con buscador, alta, edición, baja (con su fecha) y reactivación. La ficha sigue la planilla de
-Stretch Inn (0022). Sus datos de salud (patologías), aparte de la ficha y con permisos propios
+Stretch Inn (0022), con la ficha médica firmada (0028: el original queda en papel; el sistema
+registra que está). Sus datos de salud (patologías), aparte de la ficha y con permisos propios
 (0019).
 
 ## Fuera de alcance
@@ -30,7 +31,9 @@ Stretch Inn (0022). Sus datos de salud (patologías), aparte de la ficha y con p
 Las funciones de datos reciben la `Transaccion` de `enContexto` y devuelven `Resultado` cuando
 algo puede fallar por una regla.
 
-- `listarAlumnos(tx, { pagina, porPagina, buscar?, conBajas? })`: por apellido y nombre.
+- `listarAlumnos(tx, { pagina, porPagina, buscar?, conBajas?, incompletos? })`: por apellido y
+  nombre. Con `incompletos`, solo los que no tienen celular o ficha médica firmada (para «Faltan
+  datos» de Hoy; `GET /alumnos?incompletos=si`).
 - `obtenerAlumno(tx, id)` y `obtenerAlumnos(tx, ids)`: hasta 100 ids en una sola consulta, para
   que otro módulo muestre una página con sus alumnos (los inscriptos de una clase) sin N+1. Los
   ids que no son del centro no vuelven.
@@ -40,7 +43,8 @@ algo puede fallar por una regla.
   los borra). Lo mismo con `profeId`, el profe asignado: un usuario activo del equipo del centro
   (`profe-invalido` si no). Lo mismo con el contacto de emergencia (`emergenciaNombre`, con el
   vínculo dentro del nombre, y `emergenciaTelefono`, con al menos 6 números si se carga; 0019).
-  Cada alumno trae además `bajaEn` y `pendienteDeCompletar` (sin celular).
+  Lo mismo con `fichaMedicaFirmada` (sí o no; sin cargar, no). Cada alumno trae además `bajaEn` y
+  `pendienteDeCompletar` (sin celular).
 - `GET /alumnos` y `GET /alumnos/:id` traen también `profeNombre`, el nombre del profe asignado
   (un solo `obtenerUsuarios` por página). `GET /alumnos/profes?pagina` (`personas.editar`): los
   integrantes activos del equipo para elegir el profe (`listarUsuariosActivos` de identidad), sin

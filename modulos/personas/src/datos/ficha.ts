@@ -46,8 +46,14 @@ function normalizarEmergencia({ emergenciaNombre, emergenciaTelefono }: DatosDeA
 }
 
 /** Lo que no vino queda sin venir; la fecha de inicio vacía, en null. */
-function normalizarPlanilla({ numeroDeSocio, fechaDeInicio, profeId }: DatosDeAlumno) {
+function normalizarPlanilla({
+  numeroDeSocio,
+  fechaDeInicio,
+  profeId,
+  fichaMedicaFirmada,
+}: DatosDeAlumno) {
   return {
+    ...(fichaMedicaFirmada === undefined ? {} : { fichaMedicaFirmada }),
     ...(numeroDeSocio === undefined ? {} : { numeroDeSocio }),
     ...(profeId === undefined ? {} : { profeId }),
     ...(fechaDeInicio === undefined ? {} : { fechaDeInicio: vacioANull(fechaDeInicio) }),

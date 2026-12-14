@@ -28,6 +28,7 @@ export function alumno(id: string, nombre: string, apellido: string, activo = tr
     profeNombre: null,
     emergenciaNombre: null,
     emergenciaTelefono: null,
+    fichaMedicaFirmada: false,
     activo,
     bajaEn: activo ? null : "2026-11-01T00:00:00.000Z",
     pendienteDeCompletar: false,

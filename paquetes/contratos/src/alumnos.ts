@@ -4,18 +4,23 @@
 import { z } from "zod";
 import { numeroDePagina, paginaDe, POR_PAGINA } from "./paginas.ts";
 
-/** Query de la lista: `?pagina=N&buscar=texto&bajas=si`. */
+/**
+ * Query de la lista: `?pagina=N&buscar=texto&bajas=si&incompletos=si`. Con `incompletos`, solo
+ * los que no tienen celular o ficha médica firmada (0028).
+ */
 export const pedidoDeAlumnos = z
   .object({
     pagina: numeroDePagina,
     buscar: z.string().trim().max(100, "La búsqueda es muy larga.").optional(),
     bajas: z.literal("si").optional(),
+    incompletos: z.literal("si").optional(),
   })
-  .transform(({ pagina, buscar, bajas }) => ({
+  .transform(({ pagina, buscar, bajas, incompletos }) => ({
     pagina,
     porPagina: POR_PAGINA,
     ...(buscar === undefined || buscar === "" ? {} : { buscar }),
     ...(bajas === undefined ? {} : { conBajas: true }),
+    ...(incompletos === undefined ? {} : { incompletos: true }),
   }));
 
 const obligatorio = (mensaje: string) =>
@@ -52,6 +57,8 @@ export const fichaDeAlumno = z.object({
   emergenciaTelefono: opcional(
     z.string().trim().max(40, "Revisá el teléfono de emergencia."),
   ).optional(),
+  /** La ficha médica firmada, en papel (0028). Sin ella, la edición la conserva. */
+  fichaMedicaFirmada: z.boolean().optional(),
 });
 
 /** La edición lleva la versión que vio quien edita (0013). */
@@ -73,6 +80,7 @@ export const alumno = z.object({
   profeNombre: z.string().nullable(),
   emergenciaNombre: z.string().nullable(),
   emergenciaTelefono: z.string().nullable(),
+  fichaMedicaFirmada: z.boolean(),
   activo: z.boolean(),
   /** En UTC: cuándo se dio de baja; null si está activo. */
   bajaEn: z.iso.datetime().nullable(),

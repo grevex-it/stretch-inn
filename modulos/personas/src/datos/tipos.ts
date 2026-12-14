@@ -19,10 +19,17 @@ export interface DatosDeAlumno {
   /** El contacto de emergencia (0019), con el vínculo en el nombre. Sin él, la edición lo conserva. */
   emergenciaNombre?: string | null | undefined;
   emergenciaTelefono?: string | null | undefined;
+  /** Si el centro tiene la ficha médica firmada, en papel. Sin él, la edición lo conserva. */
+  fichaMedicaFirmada?: boolean | undefined;
 }
 
 type Conservables =
-  "numeroDeSocio" | "fechaDeInicio" | "profeId" | "emergenciaNombre" | "emergenciaTelefono";
+  | "numeroDeSocio"
+  | "fechaDeInicio"
+  | "profeId"
+  | "emergenciaNombre"
+  | "emergenciaTelefono"
+  | "fichaMedicaFirmada";
 
 export interface Alumno extends Omit<DatosDeAlumno, Conservables> {
   id: string;
@@ -31,6 +38,7 @@ export interface Alumno extends Omit<DatosDeAlumno, Conservables> {
   profeId: string | null;
   emergenciaNombre: string | null;
   emergenciaTelefono: string | null;
+  fichaMedicaFirmada: boolean;
   activo: boolean;
   /** Cuándo se dio de baja; null si está activo. */
   bajaEn: Date | null;
@@ -46,6 +54,8 @@ export interface BusquedaDeAlumnos {
   buscar?: string;
   /** Con las bajas incluidas. */
   conBajas?: boolean;
+  /** Solo los que no tienen celular o ficha médica firmada (0028). */
+  incompletos?: boolean;
 }
 
 export interface PaginaDeAlumnos {

@@ -1,0 +1,1 @@
+ALTER TABLE "alumnos" ADD COLUMN "ficha_medica_firmada" boolean DEFAULT false NOT NULL;

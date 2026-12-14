@@ -75,6 +75,9 @@ export function ResumenDeAlumno({ alumno }: { alumno: Alumno }) {
           </Dato>
           <Dato etiqueta="Fecha de inicio">{fechaDe(alumno.fechaDeInicio)}</Dato>
           <Dato etiqueta="Número de socio">{alumno.numeroDeSocio}</Dato>
+          <Dato etiqueta="Ficha médica">
+            {alumno.fichaMedicaFirmada ? "Firmada · original en papel" : <em>Falta firmarla</em>}
+          </Dato>
         </dl>
       </section>
     </div>

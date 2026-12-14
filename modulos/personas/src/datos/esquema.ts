@@ -36,6 +36,8 @@ export const alumnos = pgTable(
     /** El contacto de emergencia (0019): opcional; el vínculo va dentro del nombre. */
     emergenciaNombre: text("emergencia_nombre"),
     emergenciaTelefono: text("emergencia_telefono"),
+    /** La ficha médica firmada (0028): el original queda en papel; acá, que está. */
+    fichaMedicaFirmada: boolean("ficha_medica_firmada").notNull().default(false),
     /**
      * Nombre, apellido, documento y dígitos del teléfono en minúsculas y sin acentos: lo que
      * compara el buscador. Lo arma la app en cada alta y edición.

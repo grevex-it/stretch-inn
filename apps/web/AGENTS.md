@@ -85,7 +85,8 @@ El panel del centro: React + TypeScript + Vite + TanStack Router y Query (ver
     La ficha (`DatosDelAlumno.tsx`) sigue la planilla (0022):
     número de socio (vacío en el alta, lo pone la API), fecha de inicio, profe
     (`ElegirProfe.tsx`: los integrantes activos del equipo, todas las páginas, solo para editar)
-    y contacto de emergencia (0019); el email, opcional, al final. Al sumar un alumno su ficha
+    y contacto de emergencia (0019), la casilla «Ficha médica firmada» (el original queda en
+    papel; en la ficha, «Falta firmarla» si no está); el email, opcional, al final. Al sumar un alumno su ficha
     queda abierta, para cargar enseguida los antecedentes de salud (`SaludDelAlumno.tsx`: se ven
     con `personas.ver-salud` y se guardan aparte, con su versión, con `personas.editar-salud`; si la API responde 409, muestra lo de ahora y, aparte, «Lo que habías escrito»).
     En las dos se ven las cuotas del alumno (`abonos.ver`) y, en cada cuota pagada, anular su
