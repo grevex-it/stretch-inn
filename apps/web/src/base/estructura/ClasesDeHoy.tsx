@@ -94,6 +94,28 @@ function PaginasDeHoy({
   );
 }
 
+/** Quién da la clase: sus iniciales y su nombre; nada si no tiene profe. */
+function Profe({ nombre }: { nombre: string | null }) {
+  if (nombre === null) return null;
+  return (
+    <span className={estilos.profe}>
+      <span className={estilos.iniciales} aria-hidden="true">
+        {iniciales(nombre)}
+      </span>
+      {nombre}
+    </span>
+  );
+}
+
+function iniciales(nombre: string): string {
+  return nombre
+    .split(" ")
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((parte) => parte.charAt(0).toUpperCase())
+    .join("");
+}
+
 function Ocupacion({ turno }: { turno: Turno }) {
   const lugares = `${String(turno.inscriptos)} de ${String(turno.cupo)} lugares`;
   const parte = turno.cupo === 0 ? 0 : Math.min(1, turno.inscriptos / turno.cupo);
@@ -135,6 +157,7 @@ function ClaseDeHoy({
           </span>
         )}
         <h3>{turno.nombre}</h3>
+        <Profe nombre={turno.profe} />
       </div>
       <Ocupacion turno={turno} />
       {destino && (

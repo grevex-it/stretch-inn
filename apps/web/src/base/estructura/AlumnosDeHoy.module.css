@@ -1,0 +1,17 @@
+/* Pares de color controlados por el test de @app/ui. */
+.bloque {
+  display: grid;
+  gap: var(--si-espacio-3);
+  align-content: start;
+}
+
+.bloque h2 {
+  margin: 0;
+  font-size: var(--si-letra-media);
+}
+
+.tarjeta {
+  background: var(--si-superficie);
+  border: 1px solid var(--si-borde);
+  border-radius: var(--si-radio-md);
+}

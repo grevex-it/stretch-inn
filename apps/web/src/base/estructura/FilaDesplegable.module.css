@@ -1,0 +1,102 @@
+/* Pares de color controlados por el test de @app/ui. */
+.fila {
+  border-block-end: 1px solid var(--si-borde);
+}
+
+.fila:last-child {
+  border-block-end: 0;
+}
+
+.boton {
+  display: grid;
+  grid-template-columns: auto 1fr auto auto;
+  align-items: center;
+  gap: var(--si-espacio-3);
+  inline-size: 100%;
+  min-block-size: 56px;
+  padding: var(--si-espacio-3) var(--si-espacio-4);
+  font: inherit;
+  text-align: start;
+  color: var(--si-texto);
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+}
+
+.boton:focus-visible {
+  outline: 2px solid var(--si-foco);
+  outline-offset: -2px;
+}
+
+.icono {
+  display: grid;
+  place-items: center;
+  inline-size: 36px;
+  block-size: 36px;
+  color: var(--si-ok-texto);
+  background: var(--si-ok-fondo);
+  border-radius: var(--si-radio-md);
+}
+
+.icono svg {
+  inline-size: 18px;
+  block-size: 18px;
+  fill: none;
+  stroke: currentcolor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.textos {
+  display: grid;
+  min-inline-size: 0;
+}
+
+.titulo {
+  font-weight: var(--si-peso-fuerte);
+}
+
+.detalle,
+.secundario {
+  font-size: var(--si-letra-chica);
+  color: var(--si-texto-suave);
+  overflow-wrap: anywhere;
+}
+
+.cantidad {
+  font-weight: var(--si-peso-fuerte);
+  font-variant-numeric: tabular-nums;
+}
+
+.flecha {
+  inline-size: 18px;
+  block-size: 18px;
+  fill: none;
+  stroke: var(--si-texto-suave);
+  stroke-width: 2;
+  transition: rotate 200ms ease;
+}
+
+.boton[aria-expanded="true"] .flecha {
+  rotate: 180deg;
+}
+
+.lista {
+  display: grid;
+  gap: var(--si-espacio-2);
+  margin: 0;
+  padding: 0 var(--si-espacio-4) var(--si-espacio-4)
+    calc(36px + var(--si-espacio-4) + var(--si-espacio-3));
+  list-style: none;
+}
+
+.lista li {
+  display: grid;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .flecha {
+    transition: none;
+  }
+}
