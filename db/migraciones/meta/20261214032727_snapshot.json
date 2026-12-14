@@ -1115,6 +1115,12 @@
           "type": "timestamp with time zone",
           "primaryKey": false,
           "notNull": false
+        },
+        "viaje_hasta": {
+          "name": "viaje_hasta",
+          "type": "date",
+          "primaryKey": false,
+          "notNull": false
         }
       },
       "indexes": {
@@ -1846,162 +1852,6 @@
         "gastos_anulacion": {
           "name": "gastos_anulacion",
           "value": "(\"gastos\".\"anulado_en\" is null) = (\"gastos\".\"motivo_anulacion\" is null)"
-        }
-      },
-      "isRLSEnabled": false
-    },
-    "public.vencimientos": {
-      "name": "vencimientos",
-      "schema": "",
-      "columns": {
-        "id": {
-          "name": "id",
-          "type": "uuid",
-          "primaryKey": true,
-          "notNull": true,
-          "default": "gen_random_uuid()"
-        },
-        "centro_id": {
-          "name": "centro_id",
-          "type": "uuid",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "sede_id": {
-          "name": "sede_id",
-          "type": "uuid",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "concepto": {
-          "name": "concepto",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "monto": {
-          "name": "monto",
-          "type": "bigint",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "vence_el": {
-          "name": "vence_el",
-          "type": "date",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "categoria": {
-          "name": "categoria",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "registrado_por_tipo": {
-          "name": "registrado_por_tipo",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "registrado_por_id": {
-          "name": "registrado_por_id",
-          "type": "uuid",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "registrado_en": {
-          "name": "registrado_en",
-          "type": "timestamp with time zone",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "pagado_en": {
-          "name": "pagado_en",
-          "type": "timestamp with time zone",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "gasto_id": {
-          "name": "gasto_id",
-          "type": "uuid",
-          "primaryKey": false,
-          "notNull": false
-        }
-      },
-      "indexes": {
-        "vencimientos_centro_sede_vence": {
-          "name": "vencimientos_centro_sede_vence",
-          "columns": [
-            {
-              "expression": "centro_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            },
-            {
-              "expression": "sede_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            },
-            {
-              "expression": "vence_el",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        },
-        "vencimientos_gasto": {
-          "name": "vencimientos_gasto",
-          "columns": [
-            {
-              "expression": "gasto_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": true,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        }
-      },
-      "foreignKeys": {
-        "vencimientos_gasto_id_gastos_id_fk": {
-          "name": "vencimientos_gasto_id_gastos_id_fk",
-          "tableFrom": "vencimientos",
-          "tableTo": "gastos",
-          "columnsFrom": [
-            "gasto_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "no action",
-          "onUpdate": "no action"
-        }
-      },
-      "compositePrimaryKeys": {},
-      "uniqueConstraints": {},
-      "policies": {},
-      "checkConstraints": {
-        "vencimientos_monto": {
-          "name": "vencimientos_monto",
-          "value": "\"vencimientos\".\"monto\" > 0"
-        },
-        "vencimientos_registrado_por": {
-          "name": "vencimientos_registrado_por",
-          "value": "\"vencimientos\".\"registrado_por_tipo\" in ('usuario', 'soporte')"
-        },
-        "vencimientos_pago": {
-          "name": "vencimientos_pago",
-          "value": "(\"vencimientos\".\"pagado_en\" is null) = (\"vencimientos\".\"gasto_id\" is null)"
         }
       },
       "isRLSEnabled": false
@@ -2812,6 +2662,13 @@
           "primaryKey": false,
           "notNull": false
         },
+        "ficha_medica_firmada": {
+          "name": "ficha_medica_firmada",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true,
+          "default": false
+        },
         "busqueda": {
           "name": "busqueda",
           "type": "text",
@@ -2976,6 +2833,162 @@
       "uniqueConstraints": {},
       "policies": {},
       "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.vencimientos": {
+      "name": "vencimientos",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "centro_id": {
+          "name": "centro_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "sede_id": {
+          "name": "sede_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "concepto": {
+          "name": "concepto",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "monto": {
+          "name": "monto",
+          "type": "bigint",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "vence_el": {
+          "name": "vence_el",
+          "type": "date",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "categoria": {
+          "name": "categoria",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "registrado_por_tipo": {
+          "name": "registrado_por_tipo",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "registrado_por_id": {
+          "name": "registrado_por_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "registrado_en": {
+          "name": "registrado_en",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "pagado_en": {
+          "name": "pagado_en",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "gasto_id": {
+          "name": "gasto_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "indexes": {
+        "vencimientos_centro_sede_vence": {
+          "name": "vencimientos_centro_sede_vence",
+          "columns": [
+            {
+              "expression": "centro_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "sede_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "vence_el",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "vencimientos_gasto": {
+          "name": "vencimientos_gasto",
+          "columns": [
+            {
+              "expression": "gasto_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": true,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "vencimientos_gasto_id_gastos_id_fk": {
+          "name": "vencimientos_gasto_id_gastos_id_fk",
+          "tableFrom": "vencimientos",
+          "tableTo": "gastos",
+          "columnsFrom": [
+            "gasto_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {
+        "vencimientos_monto": {
+          "name": "vencimientos_monto",
+          "value": "\"vencimientos\".\"monto\" > 0"
+        },
+        "vencimientos_registrado_por": {
+          "name": "vencimientos_registrado_por",
+          "value": "\"vencimientos\".\"registrado_por_tipo\" in ('usuario', 'soporte')"
+        },
+        "vencimientos_pago": {
+          "name": "vencimientos_pago",
+          "value": "(\"vencimientos\".\"pagado_en\" is null) = (\"vencimientos\".\"gasto_id\" is null)"
+        }
+      },
       "isRLSEnabled": false
     }
   },

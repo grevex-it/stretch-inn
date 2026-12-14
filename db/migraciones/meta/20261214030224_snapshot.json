@@ -108,10 +108,10 @@
             }
           ],
           "isUnique": true,
-          "with": {},
-          "method": "btree",
           "where": "\"cuotas\".\"anulada_en\" is null",
-          "concurrently": false
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
         },
         "cuotas_centro_alumno_desde": {
           "name": "cuotas_centro_alumno_desde",
@@ -136,9 +136,9 @@
             }
           ],
           "isUnique": false,
-          "with": {},
+          "concurrently": false,
           "method": "btree",
-          "concurrently": false
+          "with": {}
         },
         "cuotas_sede_impagas": {
           "name": "cuotas_sede_impagas",
@@ -163,10 +163,10 @@
             }
           ],
           "isUnique": false,
-          "with": {},
-          "method": "btree",
           "where": "\"cuotas\".\"pagada_en\" is null and \"cuotas\".\"anulada_en\" is null",
-          "concurrently": false
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
         },
         "cuotas_sede_alumno_desde": {
           "name": "cuotas_sede_alumno_desde",
@@ -197,24 +197,24 @@
             }
           ],
           "isUnique": false,
-          "with": {},
+          "concurrently": false,
           "method": "btree",
-          "concurrently": false
+          "with": {}
         }
       },
       "foreignKeys": {
         "cuotas_plan_id_planes_id_fk": {
           "name": "cuotas_plan_id_planes_id_fk",
           "tableFrom": "cuotas",
+          "tableTo": "planes",
           "columnsFrom": [
             "plan_id"
           ],
-          "tableTo": "planes",
           "columnsTo": [
             "id"
           ],
-          "onUpdate": "no action",
-          "onDelete": "no action"
+          "onDelete": "no action",
+          "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {},
@@ -311,9 +311,9 @@
             }
           ],
           "isUnique": false,
-          "with": {},
+          "concurrently": false,
           "method": "btree",
-          "concurrently": false
+          "with": {}
         }
       },
       "foreignKeys": {},
@@ -386,9 +386,9 @@
             }
           ],
           "isUnique": true,
-          "with": {},
+          "concurrently": false,
           "method": "btree",
-          "concurrently": false
+          "with": {}
         },
         "precios_de_sede_centro_sede": {
           "name": "precios_de_sede_centro_sede",
@@ -407,24 +407,24 @@
             }
           ],
           "isUnique": false,
-          "with": {},
+          "concurrently": false,
           "method": "btree",
-          "concurrently": false
+          "with": {}
         }
       },
       "foreignKeys": {
         "precios_de_sede_plan_id_planes_id_fk": {
           "name": "precios_de_sede_plan_id_planes_id_fk",
           "tableFrom": "precios_de_sede",
+          "tableTo": "planes",
           "columnsFrom": [
             "plan_id"
           ],
-          "tableTo": "planes",
           "columnsTo": [
             "id"
           ],
-          "onUpdate": "no action",
-          "onDelete": "no action"
+          "onDelete": "no action",
+          "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {},
@@ -592,9 +592,9 @@
             }
           ],
           "isUnique": false,
-          "with": {},
+          "concurrently": false,
           "method": "btree",
-          "concurrently": false
+          "with": {}
         }
       },
       "foreignKeys": {},
@@ -602,12 +602,12 @@
       "uniqueConstraints": {
         "clases_id_centro_sede": {
           "name": "clases_id_centro_sede",
+          "nullsNotDistinct": false,
           "columns": [
             "id",
             "centro_id",
             "sede_id"
-          ],
-          "nullsNotDistinct": false
+          ]
         }
       },
       "policies": {},
@@ -702,10 +702,10 @@
             }
           ],
           "isUnique": true,
-          "with": {},
-          "method": "btree",
           "where": "\"inscripciones\".\"baja_en\" is null",
-          "concurrently": false
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
         },
         "inscripciones_centro_alumno": {
           "name": "inscripciones_centro_alumno",
@@ -724,28 +724,28 @@
             }
           ],
           "isUnique": false,
-          "with": {},
+          "concurrently": false,
           "method": "btree",
-          "concurrently": false
+          "with": {}
         }
       },
       "foreignKeys": {
         "inscripciones_clase": {
           "name": "inscripciones_clase",
           "tableFrom": "inscripciones",
+          "tableTo": "clases",
           "columnsFrom": [
             "clase_id",
             "centro_id",
             "sede_id"
           ],
-          "tableTo": "clases",
           "columnsTo": [
             "id",
             "centro_id",
             "sede_id"
           ],
-          "onUpdate": "no action",
-          "onDelete": "no action"
+          "onDelete": "no action",
+          "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {},
@@ -833,9 +833,9 @@
             }
           ],
           "isUnique": true,
-          "with": {},
+          "concurrently": false,
           "method": "btree",
-          "concurrently": false
+          "with": {}
         },
         "ocurrencias_centro_sede_empieza": {
           "name": "ocurrencias_centro_sede_empieza",
@@ -860,28 +860,28 @@
             }
           ],
           "isUnique": false,
-          "with": {},
+          "concurrently": false,
           "method": "btree",
-          "concurrently": false
+          "with": {}
         }
       },
       "foreignKeys": {
         "ocurrencias_clase": {
           "name": "ocurrencias_clase",
           "tableFrom": "ocurrencias",
+          "tableTo": "clases",
           "columnsFrom": [
             "clase_id",
             "centro_id",
             "sede_id"
           ],
-          "tableTo": "clases",
           "columnsTo": [
             "id",
             "centro_id",
             "sede_id"
           ],
-          "onUpdate": "no action",
-          "onDelete": "no action"
+          "onDelete": "no action",
+          "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {},
@@ -1011,9 +1011,9 @@
             }
           ],
           "isUnique": true,
-          "with": {},
+          "concurrently": false,
           "method": "btree",
-          "concurrently": false
+          "with": {}
         },
         "asistencias_centro_alumno": {
           "name": "asistencias_centro_alumno",
@@ -1032,9 +1032,9 @@
             }
           ],
           "isUnique": false,
-          "with": {},
+          "concurrently": false,
           "method": "btree",
-          "concurrently": false
+          "with": {}
         }
       },
       "foreignKeys": {},
@@ -1115,6 +1115,12 @@
           "type": "timestamp with time zone",
           "primaryKey": false,
           "notNull": false
+        },
+        "viaje_hasta": {
+          "name": "viaje_hasta",
+          "type": "date",
+          "primaryKey": false,
+          "notNull": false
         }
       },
       "indexes": {
@@ -1135,10 +1141,10 @@
             }
           ],
           "isUnique": true,
-          "with": {},
-          "method": "btree",
           "where": "\"avisos_de_ausencia\".\"anulado_en\" is null",
-          "concurrently": false
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
         },
         "avisos_centro_alumno": {
           "name": "avisos_centro_alumno",
@@ -1157,9 +1163,9 @@
             }
           ],
           "isUnique": false,
-          "with": {},
+          "concurrently": false,
           "method": "btree",
-          "concurrently": false
+          "with": {}
         }
       },
       "foreignKeys": {},
@@ -1240,9 +1246,9 @@
             }
           ],
           "isUnique": true,
-          "with": {},
+          "concurrently": false,
           "method": "btree",
-          "concurrently": false
+          "with": {}
         },
         "creditos_centro_alumno_vence": {
           "name": "creditos_centro_alumno_vence",
@@ -1267,9 +1273,9 @@
             }
           ],
           "isUnique": false,
-          "with": {},
+          "concurrently": false,
           "method": "btree",
-          "concurrently": false
+          "with": {}
         }
       },
       "foreignKeys": {},
@@ -1363,10 +1369,10 @@
             }
           ],
           "isUnique": true,
-          "with": {},
-          "method": "btree",
           "where": "\"recuperaciones\".\"anulada_en\" is null",
-          "concurrently": false
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
         },
         "recuperaciones_ocurrencia_alumno_vigente": {
           "name": "recuperaciones_ocurrencia_alumno_vigente",
@@ -1385,10 +1391,10 @@
             }
           ],
           "isUnique": true,
-          "with": {},
-          "method": "btree",
           "where": "\"recuperaciones\".\"anulada_en\" is null",
-          "concurrently": false
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
         },
         "recuperaciones_centro_alumno": {
           "name": "recuperaciones_centro_alumno",
@@ -1407,9 +1413,9 @@
             }
           ],
           "isUnique": false,
-          "with": {},
+          "concurrently": false,
           "method": "btree",
-          "concurrently": false
+          "with": {}
         },
         "recuperaciones_alumno_sede_empieza": {
           "name": "recuperaciones_alumno_sede_empieza",
@@ -1434,9 +1440,9 @@
             }
           ],
           "isUnique": false,
-          "with": {},
+          "concurrently": false,
           "method": "btree",
-          "concurrently": false
+          "with": {}
         }
       },
       "foreignKeys": {},
@@ -1617,9 +1623,9 @@
             }
           ],
           "isUnique": true,
-          "with": {},
+          "concurrently": false,
           "method": "btree",
-          "concurrently": false
+          "with": {}
         },
         "pagos_centro_sede_registrado": {
           "name": "pagos_centro_sede_registrado",
@@ -1644,9 +1650,9 @@
             }
           ],
           "isUnique": false,
-          "with": {},
+          "concurrently": false,
           "method": "btree",
-          "concurrently": false
+          "with": {}
         }
       },
       "foreignKeys": {},
@@ -1794,9 +1800,9 @@
             }
           ],
           "isUnique": true,
-          "with": {},
+          "concurrently": false,
           "method": "btree",
-          "concurrently": false
+          "with": {}
         },
         "gastos_centro_sede_fecha": {
           "name": "gastos_centro_sede_fecha",
@@ -1821,9 +1827,9 @@
             }
           ],
           "isUnique": false,
-          "with": {},
+          "concurrently": false,
           "method": "btree",
-          "concurrently": false
+          "with": {}
         }
       },
       "foreignKeys": {},
@@ -1846,147 +1852,6 @@
         "gastos_anulacion": {
           "name": "gastos_anulacion",
           "value": "(\"gastos\".\"anulado_en\" is null) = (\"gastos\".\"motivo_anulacion\" is null)"
-        }
-      },
-      "isRLSEnabled": false
-    },
-    "public.vencimientos": {
-      "name": "vencimientos",
-      "schema": "",
-      "columns": {
-        "id": {
-          "name": "id",
-          "type": "uuid",
-          "primaryKey": true,
-          "notNull": true,
-          "default": "gen_random_uuid()"
-        },
-        "centro_id": {
-          "name": "centro_id",
-          "type": "uuid",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "sede_id": {
-          "name": "sede_id",
-          "type": "uuid",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "concepto": {
-          "name": "concepto",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "monto": {
-          "name": "monto",
-          "type": "bigint",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "vence_el": {
-          "name": "vence_el",
-          "type": "date",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "categoria": {
-          "name": "categoria",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "registrado_por_tipo": {
-          "name": "registrado_por_tipo",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "registrado_por_id": {
-          "name": "registrado_por_id",
-          "type": "uuid",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "registrado_en": {
-          "name": "registrado_en",
-          "type": "timestamp with time zone",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "pagado_en": {
-          "name": "pagado_en",
-          "type": "timestamp with time zone",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "gasto_id": {
-          "name": "gasto_id",
-          "type": "uuid",
-          "primaryKey": false,
-          "notNull": false
-        }
-      },
-      "indexes": {
-        "vencimientos_centro_sede_vence": {
-          "name": "vencimientos_centro_sede_vence",
-          "columns": [
-            {
-              "expression": "centro_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            },
-            {
-              "expression": "sede_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            },
-            {
-              "expression": "vence_el",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "with": {},
-          "method": "btree",
-          "concurrently": false
-        }
-      },
-      "foreignKeys": {
-        "vencimientos_gasto_id_gastos_id_fk": {
-          "name": "vencimientos_gasto_id_gastos_id_fk",
-          "tableFrom": "vencimientos",
-          "columnsFrom": [
-            "gasto_id"
-          ],
-          "tableTo": "gastos",
-          "columnsTo": [
-            "id"
-          ],
-          "onUpdate": "no action",
-          "onDelete": "no action"
-        }
-      },
-      "compositePrimaryKeys": {},
-      "uniqueConstraints": {},
-      "policies": {},
-      "checkConstraints": {
-        "vencimientos_monto": {
-          "name": "vencimientos_monto",
-          "value": "\"vencimientos\".\"monto\" > 0"
-        },
-        "vencimientos_registrado_por": {
-          "name": "vencimientos_registrado_por",
-          "value": "\"vencimientos\".\"registrado_por_tipo\" in ('usuario', 'soporte')"
-        },
-        "vencimientos_pago": {
-          "name": "vencimientos_pago",
-          "value": "(\"vencimientos\".\"pagado_en\" is null) = (\"vencimientos\".\"gasto_id\" is null)"
         }
       },
       "isRLSEnabled": false
@@ -2031,15 +1896,15 @@
         "ajustes_usuario_id_usuarios_id_fk": {
           "name": "ajustes_usuario_id_usuarios_id_fk",
           "tableFrom": "ajustes",
+          "tableTo": "usuarios",
           "columnsFrom": [
             "usuario_id"
           ],
-          "tableTo": "usuarios",
           "columnsTo": [
             "id"
           ],
-          "onUpdate": "no action",
-          "onDelete": "no action"
+          "onDelete": "no action",
+          "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {
@@ -2097,28 +1962,28 @@
         "asignaciones_usuario_id_usuarios_id_fk": {
           "name": "asignaciones_usuario_id_usuarios_id_fk",
           "tableFrom": "asignaciones",
+          "tableTo": "usuarios",
           "columnsFrom": [
             "usuario_id"
           ],
-          "tableTo": "usuarios",
           "columnsTo": [
             "id"
           ],
-          "onUpdate": "no action",
-          "onDelete": "no action"
+          "onDelete": "no action",
+          "onUpdate": "no action"
         },
         "asignaciones_rol_id_roles_id_fk": {
           "name": "asignaciones_rol_id_roles_id_fk",
           "tableFrom": "asignaciones",
+          "tableTo": "roles",
           "columnsFrom": [
             "rol_id"
           ],
-          "tableTo": "roles",
           "columnsTo": [
             "id"
           ],
-          "onUpdate": "no action",
-          "onDelete": "no action"
+          "onDelete": "no action",
+          "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {
@@ -2188,15 +2053,15 @@
           "columns": [
             {
               "expression": "lower(\"email\")",
-              "isExpression": true,
               "asc": true,
+              "isExpression": true,
               "nulls": "last"
             }
           ],
           "isUnique": true,
-          "with": {},
+          "concurrently": false,
           "method": "btree",
-          "concurrently": false
+          "with": {}
         }
       },
       "foreignKeys": {},
@@ -2234,15 +2099,15 @@
         "permisos_de_rol_rol_id_roles_id_fk": {
           "name": "permisos_de_rol_rol_id_roles_id_fk",
           "tableFrom": "permisos_de_rol",
+          "tableTo": "roles",
           "columnsFrom": [
             "rol_id"
           ],
-          "tableTo": "roles",
           "columnsTo": [
             "id"
           ],
-          "onUpdate": "no action",
-          "onDelete": "cascade"
+          "onDelete": "cascade",
+          "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {
@@ -2322,9 +2187,9 @@
             }
           ],
           "isUnique": true,
-          "with": {},
+          "concurrently": false,
           "method": "btree",
-          "concurrently": false
+          "with": {}
         }
       },
       "foreignKeys": {},
@@ -2411,9 +2276,9 @@
             }
           ],
           "isUnique": true,
-          "with": {},
+          "concurrently": false,
           "method": "btree",
-          "concurrently": false
+          "with": {}
         },
         "sesiones_cuenta": {
           "name": "sesiones_cuenta",
@@ -2426,25 +2291,25 @@
             }
           ],
           "isUnique": false,
-          "with": {},
+          "concurrently": false,
           "method": "btree",
-          "concurrently": false
+          "with": {}
         }
       },
       "foreignKeys": {
         "sesiones_cuenta_id_cuentas_id_fk": {
           "name": "sesiones_cuenta_id_cuentas_id_fk",
           "tableFrom": "sesiones",
+          "tableTo": "cuentas",
+          "schemaTo": "plataforma",
           "columnsFrom": [
             "cuenta_id"
           ],
-          "tableTo": "cuentas",
-          "schemaTo": "plataforma",
           "columnsTo": [
             "id"
           ],
-          "onUpdate": "no action",
-          "onDelete": "no action"
+          "onDelete": "no action",
+          "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {},
@@ -2528,25 +2393,25 @@
             }
           ],
           "isUnique": true,
-          "with": {},
+          "concurrently": false,
           "method": "btree",
-          "concurrently": false
+          "with": {}
         }
       },
       "foreignKeys": {
         "usuarios_cuenta_id_cuentas_id_fk": {
           "name": "usuarios_cuenta_id_cuentas_id_fk",
           "tableFrom": "usuarios",
+          "tableTo": "cuentas",
+          "schemaTo": "plataforma",
           "columnsFrom": [
             "cuenta_id"
           ],
-          "tableTo": "cuentas",
-          "schemaTo": "plataforma",
           "columnsTo": [
             "id"
           ],
-          "onUpdate": "no action",
-          "onDelete": "no action"
+          "onDelete": "no action",
+          "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {},
@@ -2665,9 +2530,9 @@
             }
           ],
           "isUnique": true,
-          "with": {},
+          "concurrently": false,
           "method": "btree",
-          "concurrently": false
+          "with": {}
         },
         "sedes_una_central": {
           "name": "sedes_una_central",
@@ -2680,25 +2545,25 @@
             }
           ],
           "isUnique": true,
-          "with": {},
-          "method": "btree",
           "where": "\"sedes\".\"es_central\"",
-          "concurrently": false
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
         }
       },
       "foreignKeys": {
         "sedes_centro_id_centros_id_fk": {
           "name": "sedes_centro_id_centros_id_fk",
           "tableFrom": "sedes",
+          "tableTo": "centros",
           "columnsFrom": [
             "centro_id"
           ],
-          "tableTo": "centros",
           "columnsTo": [
             "id"
           ],
-          "onUpdate": "no action",
-          "onDelete": "no action"
+          "onDelete": "no action",
+          "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {},
@@ -2797,6 +2662,13 @@
           "primaryKey": false,
           "notNull": false
         },
+        "ficha_medica_firmada": {
+          "name": "ficha_medica_firmada",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true,
+          "default": false
+        },
         "busqueda": {
           "name": "busqueda",
           "type": "text",
@@ -2849,10 +2721,10 @@
             }
           ],
           "isUnique": true,
-          "with": {},
-          "method": "btree",
           "where": "\"alumnos\".\"documento\" is not null",
-          "concurrently": false
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
         },
         "alumnos_centro_socio": {
           "name": "alumnos_centro_socio",
@@ -2871,9 +2743,9 @@
             }
           ],
           "isUnique": true,
-          "with": {},
+          "concurrently": false,
           "method": "btree",
-          "concurrently": false
+          "with": {}
         },
         "alumnos_centro_apellido": {
           "name": "alumnos_centro_apellido",
@@ -2898,9 +2770,9 @@
             }
           ],
           "isUnique": false,
-          "with": {},
+          "concurrently": false,
           "method": "btree",
-          "concurrently": false
+          "with": {}
         }
       },
       "foreignKeys": {},
@@ -2946,15 +2818,15 @@
         "salud_de_alumnos_alumno_id_alumnos_id_fk": {
           "name": "salud_de_alumnos_alumno_id_alumnos_id_fk",
           "tableFrom": "salud_de_alumnos",
+          "tableTo": "alumnos",
           "columnsFrom": [
             "alumno_id"
           ],
-          "tableTo": "alumnos",
           "columnsTo": [
             "id"
           ],
-          "onUpdate": "no action",
-          "onDelete": "no action"
+          "onDelete": "no action",
+          "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {},
@@ -2962,16 +2834,157 @@
       "policies": {},
       "checkConstraints": {},
       "isRLSEnabled": false
+    },
+    "public.vencimientos": {
+      "name": "vencimientos",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "centro_id": {
+          "name": "centro_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "sede_id": {
+          "name": "sede_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "concepto": {
+          "name": "concepto",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "monto": {
+          "name": "monto",
+          "type": "bigint",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "vence_el": {
+          "name": "vence_el",
+          "type": "date",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "categoria": {
+          "name": "categoria",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "registrado_por_tipo": {
+          "name": "registrado_por_tipo",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "registrado_por_id": {
+          "name": "registrado_por_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "registrado_en": {
+          "name": "registrado_en",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "pagado_en": {
+          "name": "pagado_en",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "gasto_id": {
+          "name": "gasto_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "indexes": {
+        "vencimientos_centro_sede_vence": {
+          "name": "vencimientos_centro_sede_vence",
+          "columns": [
+            {
+              "expression": "centro_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "sede_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "vence_el",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "vencimientos_gasto_id_gastos_id_fk": {
+          "name": "vencimientos_gasto_id_gastos_id_fk",
+          "tableFrom": "vencimientos",
+          "tableTo": "gastos",
+          "columnsFrom": [
+            "gasto_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {
+        "vencimientos_monto": {
+          "name": "vencimientos_monto",
+          "value": "\"vencimientos\".\"monto\" > 0"
+        },
+        "vencimientos_registrado_por": {
+          "name": "vencimientos_registrado_por",
+          "value": "\"vencimientos\".\"registrado_por_tipo\" in ('usuario', 'soporte')"
+        },
+        "vencimientos_pago": {
+          "name": "vencimientos_pago",
+          "value": "(\"vencimientos\".\"pagado_en\" is null) = (\"vencimientos\".\"gasto_id\" is null)"
+        }
+      },
+      "isRLSEnabled": false
     }
   },
   "enums": {},
   "schemas": {
     "plataforma": "plataforma"
   },
-  "views": {},
   "sequences": {},
   "roles": {},
   "policies": {},
+  "views": {},
   "_meta": {
     "columns": {},
     "schemas": {},
