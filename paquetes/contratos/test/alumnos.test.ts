@@ -33,6 +33,16 @@ describe("pedidoDeAlumnos", () => {
     });
   });
 
+  it("cumplen=MM-DD pide los que cumplen años ese día; otra forma, no", () => {
+    expect(pedidoDeAlumnos.parse({ cumplen: "12-14" })).toEqual({
+      pagina: 1,
+      porPagina: 50,
+      cumplen: "12-14",
+    });
+    expect(pedidoDeAlumnos.safeParse({ cumplen: "14/12" }).success).toBe(false);
+    expect(pedidoDeAlumnos.safeParse({ cumplen: "13-01" }).success).toBe(false);
+  });
+
   it("incompletos=si pide solo los que no tienen celular o ficha médica firmada", () => {
     expect(pedidoDeAlumnos.parse({ incompletos: "si" })).toEqual({
       pagina: 1,

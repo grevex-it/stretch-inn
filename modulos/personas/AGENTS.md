@@ -31,9 +31,11 @@ registra que está). Sus datos de salud (patologías), aparte de la ficha y con 
 Las funciones de datos reciben la `Transaccion` de `enContexto` y devuelven `Resultado` cuando
 algo puede fallar por una regla.
 
-- `listarAlumnos(tx, { pagina, porPagina, buscar?, conBajas?, incompletos? })`: por apellido y
+- `listarAlumnos(tx, { pagina, porPagina, buscar?, conBajas?, incompletos?, cumplen? })`: por apellido y
   nombre. Con `incompletos`, solo los que no tienen celular o ficha médica firmada (para «Faltan
   datos» de Hoy; `GET /alumnos?incompletos=si`).
+  Con `cumplen` («MM-DD»), solo los que cumplen años ese día, de cualquier año (para
+  «Cumpleaños» de Hoy; `GET /alumnos?cumplen=12-14`).
 - `obtenerAlumno(tx, id)` y `obtenerAlumnos(tx, ids)`: hasta 100 ids en una sola consulta, para
   que otro módulo muestre una página con sus alumnos (los inscriptos de una clase) sin N+1. Los
   ids que no son del centro no vuelven.
