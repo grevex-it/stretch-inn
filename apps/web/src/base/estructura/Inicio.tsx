@@ -1,12 +1,18 @@
-﻿// Pantalla Hoy (0028): el resumen del día y las clases de hoy de la sede activa.
+// Pantalla Hoy (0028): el resumen del día y las clases de hoy de la sede activa.
 import { paginaDeOcurrencias, type PaginaDeOcurrencias } from "@app/contratos";
 import { fechaLocal, ListaRemota } from "../controles/ListaRemota.tsx";
 import { usePermiso, useSesion } from "../sesion.ts";
 import { ClasesDeHoy, type Destino } from "./ClasesDeHoy.tsx";
 import estilos from "./Inicio.module.css";
 import { ResumenDelDia } from "./ResumenDelDia.tsx";
-import { AlumnosDeHoy, ParaHacerHoy, type ClasesPorFecha } from "./AlumnosDeHoy.tsx";
-import { useCuotasSinPagar, useDiaDeAsistencia } from "./datos-de-hoy.ts";
+import { AlumnosDeHoy, type ClasesPorFecha } from "./AlumnosDeHoy.tsx";
+import {
+  useCuotasSinPagar,
+  useDiaDeAsistencia,
+  useIncompletos,
+  useParaPagar,
+} from "./datos-de-hoy.ts";
+import { ParaHacerHoy } from "./ParaHacerHoy.tsx";
 
 export function Inicio() {
   const centro = useSesion().data?.centroActivo;
@@ -14,6 +20,8 @@ export function Inicio() {
   const veAsistencia = usePermiso("asistencia.ver");
   const tomaAsistencia = usePermiso("asistencia.tomar");
   const veAbonos = usePermiso("abonos.ver");
+  const vePersonas = usePermiso("personas.ver");
+  const veGastos = usePermiso("gastos.ver");
   if (!centro) return null;
 
   const hoy = fechaLocal(centro.zonaHoraria);
@@ -48,7 +56,7 @@ export function Inicio() {
               hoy={hoy}
               zona={centro.zonaHoraria}
               destino={veAsistencia ? { centro: centro.id, sede, tomaAsistencia } : null}
-              extras={{ sede, veAsistencia, veAbonos }}
+              extras={{ sede, veAsistencia, veAbonos, vePersonas, veGastos }}
             />
           )}
         />
@@ -57,7 +65,13 @@ export function Inicio() {
   );
 }
 
-type Extras = { sede: string; veAsistencia: boolean; veAbonos: boolean };
+type Extras = {
+  sede: string;
+  veAsistencia: boolean;
+  veAbonos: boolean;
+  vePersonas: boolean;
+  veGastos: boolean;
+};
 
 function DelDia({
   datos,
@@ -77,6 +91,8 @@ function DelDia({
   const turnos = datos.elementos.filter((turno) => turno.fecha === hoy);
   const dia = useDiaDeAsistencia(extras.sede, hoy, extras.veAsistencia).data;
   const cuotas = useCuotasSinPagar(extras.sede, extras.veAbonos).data;
+  const incompletos = useIncompletos(extras.vePersonas).data;
+  const vencimientos = useParaPagar(extras.sede, extras.veGastos).data;
   const hora = horaEn(zona);
   const clases: ClasesPorFecha = new Map(
     turnos.map((turno) => [
@@ -92,10 +108,10 @@ function DelDia({
           <h2 id="clases-de-hoy">Clases de hoy</h2>
           <ClasesDeHoy datos={datos} turnos={turnos} alIrA={alIrA} zona={zona} destino={destino} />
         </section>
-        {(cuotas || dia) && (
+        {(cuotas || vencimientos || dia) && (
           <div className={estilos.costado}>
-            {cuotas && <ParaHacerHoy cuotas={cuotas} />}
-            {dia && <AlumnosDeHoy dia={dia} clases={clases} />}
+            <ParaHacerHoy cuotas={cuotas} vencimientos={vencimientos} />
+            {dia && <AlumnosDeHoy dia={dia} clases={clases} incompletos={incompletos} />}
           </div>
         )}
       </div>
