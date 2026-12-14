@@ -131,7 +131,9 @@ El panel del centro: React + TypeScript + Vite + TanStack Router y Query (ver
   - `reportes/`: tablero por mes y sede (0028): el mes se elige con flechas (`SelectorDeMes.tsx`,
     `periodo.ts`: el actual hasta hoy, los anteriores enteros; no hay mes siguiente al actual). En
     pestañas (`PestanasDeReportes.tsx`), las del diseño: Resumen con una tarjeta por tema que abre su pestaña
-    (`ResumenDeReportes.tsx`), Cobranza, Alumnos, Balance, Asistencia (cada una si el reporte la
+    (`ResumenDeReportes.tsx`), Cobranza (con una sede y `abonos.ver`, arriba «Deudores»,
+    `Deudores.tsx`: las cuotas sin pagar, la más vieja primero, con los días desde que empezó cada
+    una, en rojo desde 7 y en ámbar antes, y lo que suman), Alumnos, Balance, Asistencia (cada una si el reporte la
     trae) y Clases por profe. Balance suma la serie de los últimos seis meses
     (`SerieDeBalance.tsx`, una consulta por mes con `serie.ts`): barras de ingresos y gastos con
     `--si-serie-1` y `--si-serie-2`, y la tabla con el resultado de cada mes. Cada sección solo con las sedes permitidas y alumnos solo del centro.

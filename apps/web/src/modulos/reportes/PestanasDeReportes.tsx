@@ -2,6 +2,7 @@
 // por profe, que hace su propia consulta. Flechas izquierda y derecha pasan de pestaña.
 import { useId, useState, type KeyboardEvent, type ReactNode } from "react";
 import { ClasesPorProfe } from "./ClasesPorProfe.tsx";
+import { Deudores } from "./Deudores.tsx";
 import estilos from "./Reportes.module.css";
 import { AlumnosDelCentro, Asistencia, Cuotas, Finanzas, type Props } from "./Resultados.tsx";
 import { ResumenDeReportes } from "./ResumenDeReportes.tsx";
@@ -23,7 +24,12 @@ function pestanasDe(
     { nombre: "Resumen", contenido: <ResumenDeReportes datos={datos} irA={irA} /> },
     datos.cuotas.length > 0 && {
       nombre: "Cobranza",
-      contenido: <Cuotas datos={datos} nombres={nombres} />,
+      contenido: (
+        <>
+          <Deudores sede={sede} hoy={alcance.hoy} />
+          <Cuotas datos={datos} nombres={nombres} />
+        </>
+      ),
     },
     datos.alumnos !== null && {
       nombre: "Alumnos",
