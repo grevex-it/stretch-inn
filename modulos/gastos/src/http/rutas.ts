@@ -1,8 +1,15 @@
 // Rutas /gastos. El permiso en la sede del gasto lo controla el módulo (0007).
-import { pedidoDeAnulacion, pedidoDeGasto, pedidoDeGastos } from "@app/contratos";
+import {
+  pedidoDeAnulacion,
+  pedidoDeGasto,
+  pedidoDeGastos,
+  pedidoDePagoDeVencimiento,
+  pedidoDeVencimiento,
+  pedidoParaPagar,
+} from "@app/contratos";
 import type { Resultado } from "@app/nucleo";
 import { contextoDe } from "@app/plataforma";
-import type { FastifyPluginCallback, FastifyReply } from "fastify";
+import type { FastifyInstance, FastifyPluginCallback, FastifyReply } from "fastify";
 import { z } from "zod";
 import type { ErrorDeGastos, Gastos } from "../aplicacion/puertos.ts";
 
@@ -14,6 +21,10 @@ const ESTADOS: Record<ErrorDeGastos, number> = {
   "descripcion-larga": 400,
   "clave-invalida": 400,
   "motivo-vacio": 400,
+  "concepto-vacio": 400,
+  "concepto-largo": 400,
+  "vencimiento-inexistente": 404,
+  "vencimiento-pagado": 409,
   "periodo-invalido": 400,
   "sin-permiso": 403,
   "gasto-inexistente": 404,
@@ -22,6 +33,7 @@ const ESTADOS: Record<ErrorDeGastos, number> = {
 };
 
 const conId = z.object({ id: z.uuid("Ese gasto no existe.") });
+const vencimientoConId = z.object({ id: z.uuid("Ese vencimiento no existe.") });
 
 function leer<T>(esquema: z.ZodType<T>, dato: unknown, respuesta: FastifyReply): T | undefined {
   const resultado = esquema.safeParse(dato);
@@ -72,6 +84,39 @@ export function rutasDeGastos(gastos: Gastos): FastifyPluginCallback {
       if (filtro === undefined) return respuesta;
       return enviar(respuesta, await gastos.delPeriodo(contextoDe(pedido), filtro), 200);
     });
+    rutasParaPagar(app, gastos);
     listo();
   };
+}
+
+/** Para pagar (0028): los vencimientos de la sede. Pagar carga el gasto (regla 7). */
+function rutasParaPagar(app: FastifyInstance, gastos: Gastos): void {
+  const cargar = { permiso: "gastos.cargar" } as const;
+  app.post("/gastos/vencimientos", { config: cargar }, async (pedido, respuesta) => {
+    const vencimiento = leer(pedidoDeVencimiento, pedido.body, respuesta);
+    if (vencimiento === undefined) return respuesta;
+    return enviar(respuesta, await gastos.cargarVencimiento(contextoDe(pedido), vencimiento), 201);
+  });
+
+  app.get(
+    "/gastos/vencimientos",
+    { config: { permiso: "gastos.ver" } },
+    async (pedido, respuesta) => {
+      const filtro = leer(pedidoParaPagar, pedido.query, respuesta);
+      if (filtro === undefined) return respuesta;
+      return enviar(respuesta, await gastos.paraPagar(contextoDe(pedido), filtro), 200);
+    },
+  );
+
+  app.post("/gastos/vencimientos/:id/pago", { config: cargar }, async (pedido, respuesta) => {
+    const vencimiento = leer(vencimientoConId, pedido.params, respuesta);
+    const pago = vencimiento && leer(pedidoDePagoDeVencimiento, pedido.body, respuesta);
+    if (vencimiento === undefined || pago === undefined) return respuesta;
+    const resultado = await gastos.pagarVencimiento(contextoDe(pedido), {
+      ...pago,
+      id: vencimiento.id,
+    });
+    // Pagado otra vez con la misma clave responde 200: no se cargó otro gasto.
+    return enviar(respuesta, resultado, resultado.ok && resultado.valor.repetido ? 200 : 201);
+  });
 }

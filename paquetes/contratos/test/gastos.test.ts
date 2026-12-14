@@ -1,6 +1,13 @@
 // Contratos de los gastos (0022): la forma de lo que el panel manda y la API responde.
 import { describe, expect, it } from "vitest";
-import { paginaDeGastos, pedidoDeGasto, pedidoDeGastos } from "../src/index.ts";
+import {
+  paginaDeGastos,
+  paginaParaPagar,
+  pedidoDeGasto,
+  pedidoDeGastos,
+  pedidoDeVencimiento,
+  pedidoParaPagar,
+} from "../src/index.ts";
 
 const UUID = "7b0f3a3e-6a8f-4f58-9a43-1b2c3d4e5f67";
 const GASTO = {
@@ -56,5 +63,48 @@ describe("respuesta de gastos", () => {
       ],
     };
     expect(paginaDeGastos.parse(pagina)).toEqual(pagina);
+  });
+});
+
+describe("para pagar", () => {
+  const SEDE = "0b0f3a3e-6a8f-4f58-9a43-1b2c3d4e5f61";
+  it("el vencimiento pide concepto, monto entero, día y categoría", () => {
+    const agua = {
+      sedeId: SEDE,
+      concepto: "Agua",
+      monto: 14_100,
+      venceEl: "2026-12-15",
+      categoria: "servicios",
+    };
+    expect(pedidoDeVencimiento.parse(agua)).toEqual(agua);
+    expect(pedidoDeVencimiento.safeParse({ ...agua, monto: 10.5 }).success).toBe(false);
+    expect(pedidoDeVencimiento.safeParse({ ...agua, venceEl: "15/12" }).success).toBe(false);
+  });
+
+  it("la lista trae el anterior del mismo concepto o null, y lo que suman", () => {
+    const pendiente = {
+      id: SEDE,
+      sedeId: SEDE,
+      concepto: "Agua",
+      monto: 14_100,
+      venceEl: "2026-12-15",
+      categoria: "servicios",
+    };
+    const pagina = {
+      pagina: 1,
+      porPagina: 50,
+      total: 2,
+      aPagar: 28_200,
+      elementos: [
+        { ...pendiente, anterior: null },
+        { ...pendiente, anterior: { monto: 13_000, venceEl: "2026-11-15" } },
+      ],
+    };
+    expect(paginaParaPagar.parse(pagina)).toEqual(pagina);
+    expect(pedidoParaPagar.parse({ sede: SEDE })).toEqual({
+      pagina: 1,
+      porPagina: 50,
+      sedeId: SEDE,
+    });
   });
 });

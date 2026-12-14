@@ -1,0 +1,1 @@
+CREATE UNIQUE INDEX "vencimientos_gasto" ON "vencimientos" USING btree ("gasto_id");

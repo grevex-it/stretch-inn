@@ -49,3 +49,34 @@ export const gastos = pgTable(
     ),
   ],
 );
+
+/**
+ * Lo que una sede tiene que pagar y cuándo vence (0028). Pagarlo carga un gasto: queda su id y
+ * cuándo se pagó. No se borra.
+ */
+export const vencimientos = pgTable(
+  "vencimientos",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    centroId: uuid("centro_id").notNull(),
+    sedeId: uuid("sede_id").notNull(),
+    concepto: text("concepto").notNull(),
+    monto: bigint("monto", { mode: "number" }).$type<Dinero>().notNull(),
+    /** El día en que vence, en la zona del centro. */
+    venceEl: date("vence_el", { mode: "string" }).notNull(),
+    categoria: text("categoria").$type<Categoria>().notNull(),
+    registradoPorTipo: text("registrado_por_tipo").$type<"usuario" | "soporte">().notNull(),
+    registradoPorId: uuid("registrado_por_id").notNull(),
+    registradoEn: timestamp("registrado_en", { withTimezone: true }).notNull(),
+    pagadoEn: timestamp("pagado_en", { withTimezone: true }),
+    gastoId: uuid("gasto_id").references(() => gastos.id),
+  },
+  (tabla) => [
+    index("vencimientos_centro_sede_vence").on(tabla.centroId, tabla.sedeId, tabla.venceEl),
+    // Un gasto paga un solo vencimiento.
+    uniqueIndex("vencimientos_gasto").on(tabla.gastoId),
+    check("vencimientos_monto", sql`${tabla.monto} > 0`),
+    check("vencimientos_registrado_por", sql`${tabla.registradoPorTipo} in ('usuario', 'soporte')`),
+    check("vencimientos_pago", sql`(${tabla.pagadoEn} is null) = (${tabla.gastoId} is null)`),
+  ],
+);
