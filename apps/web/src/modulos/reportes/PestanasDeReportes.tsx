@@ -1,7 +1,9 @@
 // Reportes en pestañas (0028): Resumen siempre, una pestaña por tema que trae el reporte y Clases
 // por profe, que hace su propia consulta. Flechas izquierda y derecha pasan de pestaña.
 import { useId, useState, type KeyboardEvent, type ReactNode } from "react";
+import { usePermiso } from "../../base/sesion.ts";
 import { ClasesPorProfe } from "./ClasesPorProfe.tsx";
+import { Ocupacion } from "./Ocupacion.tsx";
 import { Deudores } from "./Deudores.tsx";
 import estilos from "./Reportes.module.css";
 import { AlumnosDelCentro, Asistencia, Cuotas, Finanzas, type Props } from "./Resultados.tsx";
@@ -18,6 +20,7 @@ function pestanasDe(
   periodo: Periodo,
   alcance: Alcance,
   irA: (pestana: string) => void,
+  veAgenda: boolean,
 ): Pestana[] {
   const { sede, desde, hasta, mes } = periodo;
   const temas: (Pestana | false)[] = [
@@ -48,6 +51,7 @@ function pestanasDe(
       nombre: "Asistencia",
       contenido: <Asistencia datos={datos} nombres={nombres} />,
     },
+    veAgenda && sede !== "todas" && { nombre: "Ocupación", contenido: <Ocupacion sede={sede} /> },
     {
       nombre: "Clases por profe",
       contenido: <ClasesPorProfe sede={sede} desde={desde} hasta={hasta} />,
@@ -64,14 +68,16 @@ interface PropsDePestanas extends Props {
 export function PestanasDeReportes({ datos, nombres, periodo, alcance }: PropsDePestanas) {
   const base = useId();
   const [elegida, elegir] = useState(0);
-  const pestanas = pestanasDe({ datos, nombres }, periodo, alcance, (nombre) => {
+  const veAgenda = usePermiso("agenda.ver");
+  const irA = (nombre: string) => {
     elegir(
       Math.max(
         0,
         pestanas.findIndex((p) => p.nombre === nombre),
       ),
     );
-  });
+  };
+  const pestanas = pestanasDe({ datos, nombres }, periodo, alcance, irA, veAgenda);
   const actual = Math.min(elegida, pestanas.length - 1);
   const alTeclear = (evento: KeyboardEvent) => {
     const paso = evento.key === "ArrowRight" ? 1 : evento.key === "ArrowLeft" ? -1 : 0;

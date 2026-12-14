@@ -1,0 +1,126 @@
+/* La ocupación de la semana (0028). Pares de color controlados por el test de @app/ui; el número
+   de cada celda acompaña al color. */
+.ocupacion {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--si-espacio-4);
+  align-items: start;
+}
+
+@media (min-width: 1024px) {
+  .ocupacion {
+    grid-template-columns: minmax(0, 1.75fr) minmax(0, 1fr);
+  }
+}
+
+.desplazable {
+  overflow-x: auto;
+  padding: var(--si-espacio-4);
+  background: var(--si-superficie);
+  border: 1px solid var(--si-borde);
+  border-radius: var(--si-radio-md);
+}
+
+.grilla {
+  inline-size: 100%;
+  border-collapse: separate;
+  border-spacing: var(--si-espacio-1);
+}
+
+.grilla caption {
+  padding-block-end: var(--si-espacio-2);
+  font-size: var(--si-letra-grande);
+  font-weight: var(--si-peso-fuerte);
+  text-align: start;
+}
+
+.grilla thead th {
+  font-size: var(--si-letra-chica);
+  font-weight: var(--si-peso-medio);
+  color: var(--si-texto-suave);
+}
+
+.grilla thead th:first-child {
+  text-align: start;
+}
+
+.grilla tbody th {
+  display: grid;
+  min-inline-size: 7rem;
+  text-align: start;
+}
+
+.hora {
+  font-weight: var(--si-peso-fuerte);
+  font-variant-numeric: tabular-nums;
+}
+
+.nombre {
+  overflow: hidden;
+  font-size: var(--si-letra-chica);
+  font-weight: var(--si-peso-normal);
+  color: var(--si-texto-suave);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.celda {
+  display: grid;
+  place-items: center;
+  min-block-size: 2.75rem;
+  min-inline-size: 3rem;
+  font-weight: var(--si-peso-fuerte);
+  font-variant-numeric: tabular-nums;
+  border-radius: var(--si-radio-sm);
+}
+
+.tono0 {
+  color: var(--si-texto-suave);
+  background: var(--si-crema-200);
+}
+
+.tono1 {
+  color: var(--si-ok-texto);
+  background: var(--si-ok-fondo);
+}
+
+.tono2 {
+  color: var(--si-texto-sobre-oliva);
+  background: var(--si-oliva-500);
+}
+
+.tono3 {
+  color: var(--si-superficie);
+  background: var(--si-oliva-900);
+}
+
+.promedio {
+  font-weight: var(--si-peso-fuerte);
+  font-variant-numeric: tabular-nums;
+  text-align: end;
+}
+
+.destacados {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+  gap: var(--si-espacio-3);
+}
+
+.dato {
+  display: grid;
+  gap: var(--si-espacio-1);
+  padding: var(--si-espacio-4);
+  background: var(--si-superficie);
+  border: 1px solid var(--si-borde);
+  border-radius: var(--si-radio-md);
+}
+
+.dato strong {
+  font-size: var(--si-letra-media);
+}
+
+.nombreDelDato,
+.detalle {
+  font-size: var(--si-letra-chica);
+  color: var(--si-texto-suave);
+}

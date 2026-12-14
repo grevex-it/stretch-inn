@@ -135,7 +135,14 @@ El panel del centro: React + TypeScript + Vite + TanStack Router y Query (ver
     (`ResumenDeReportes.tsx`), Cobranza (con una sede y `abonos.ver`, arriba «Deudores»,
     `Deudores.tsx`: las cuotas sin pagar, la más vieja primero, con los días desde que empezó cada
     una, en rojo desde 7 y en ámbar antes, y lo que suman), Alumnos, Balance, Asistencia (cada una si el reporte la
-    trae) y Clases por profe. Balance suma la serie de los últimos seis meses
+    trae), Ocupación (con una sede y `agenda.ver`, `Ocupacion.tsx` y `ocupacion.ts`: la grilla
+    horario × día con los fijos sobre el cupo, en cuatro tonos con el número a la vista, el
+    promedio de la semana, los horarios siempre llenos y el de más lugares libres; las clases salen
+    de `todasLasClases` de `modulos/agenda/index.ts`) Ocupación (con una sede y
+    `agenda.ver`, `Ocupacion.tsx` y `ocupacion.ts`: la grilla horario × día con los fijos sobre el
+    cupo, en cuatro tonos con el número a la vista, el promedio de la semana, los horarios siempre
+    llenos y el de más lugares libres; las clases salen de `todasLasClases` de
+    `modulos/agenda/index.ts`) y Clases por profe. Balance suma la serie de los últimos seis meses
     (`SerieDeBalance.tsx`, una consulta por mes con `serie.ts`): barras de ingresos y gastos con
     `--si-serie-1` y `--si-serie-2`, y la tabla con el resultado de cada mes. Cada sección solo con las sedes permitidas y alumnos solo del centro.
   - `caja/`: el día de caja de una sede (flechas para pasar de día; el total y lo cobrado por medio
