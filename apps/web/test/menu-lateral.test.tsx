@@ -28,6 +28,7 @@ describe("grupos del menú", () => {
       "Alumnos",
       "Agenda",
       "Asistencia",
+      "Hamacas",
     ]);
     expect(nombres(within(menu).getByRole("list", { name: "Finanzas" }))).toEqual([
       "Caja",

@@ -4,6 +4,7 @@ import {
   ausenciasAvisadas,
   avisoHecho,
   diaDeAsistencia,
+  grillaDeHamacas,
   pedidoDeAsistencia,
   pedidoDeAusencias,
   pedidoDeAviso,
@@ -118,5 +119,31 @@ describe("diaDeAsistencia", () => {
     expect(diaDeAsistencia.parse(dia)).toEqual(dia);
     const sinDato = { ...dia, faltan: { total: 1, elementos: [quien] } };
     expect(diaDeAsistencia.safeParse(sinDato).success).toBe(false);
+  });
+});
+
+describe("grillaDeHamacas", () => {
+  const UNO = "0b0f3a3e-6a8f-4f58-9a43-1b2c3d4e5f61";
+  it("cada clase con su cupo y sus lugares: viene, avisó o recupera", () => {
+    const grilla = {
+      clases: [
+        {
+          fechaId: UNO,
+          nombre: "Hamacas",
+          cupo: 10,
+          empiezaEn: "2026-12-14T21:00:00.000Z",
+          terminaEn: "2026-12-14T22:00:00.000Z",
+          cancelada: false,
+          lugares: [
+            { alumnoId: UNO, nombre: "Julia", apellido: "Duarte", estado: "aviso" },
+            { alumnoId: UNO, nombre: "Ana", apellido: "Pérez", estado: "recupera" },
+          ],
+        },
+      ],
+    };
+    expect(grillaDeHamacas.parse(grilla)).toEqual(grilla);
+    const otro = structuredClone(grilla);
+    (otro.clases[0]?.lugares[0] as { estado: string }).estado = "presente";
+    expect(grillaDeHamacas.safeParse(otro).success).toBe(false);
   });
 });

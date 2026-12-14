@@ -36,6 +36,12 @@ export function rutasDeAsistencia(asistencia: Asistencia): FastifyPluginCallback
       if (filtro === undefined) return respuesta;
       return enviar(respuesta, await asistencia.delDia(contextoDe(pedido), filtro), 200);
     });
+    // La grilla de hamacas del día (0028).
+    app.get("/asistencia/grilla", { config: ver }, async (pedido, respuesta) => {
+      const filtro = leer(pedidoDelDiaDeAsistencia, pedido.query, respuesta);
+      if (filtro === undefined) return respuesta;
+      return enviar(respuesta, await asistencia.grilla(contextoDe(pedido), filtro), 200);
+    });
     listo();
   };
 }

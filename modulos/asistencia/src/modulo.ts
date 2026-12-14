@@ -8,6 +8,7 @@ import type { Asistencia, ConsultaAbonoVigente } from "./aplicacion/puertos.ts";
 import * as recuperaciones from "./aplicacion/recuperaciones.ts";
 import * as reglas from "./aplicacion/reglas.ts";
 import { leerDelDia } from "./infraestructura/del-dia.ts";
+import { leerGrilla } from "./infraestructura/grilla.ts";
 import { repositorioAsistencia } from "./infraestructura/repositorio.ts";
 
 export interface OpcionesAsistencia {
@@ -63,5 +64,7 @@ export function crearAsistencia(base: Base, opciones: OpcionesAsistencia = {}): 
       enContexto(base, quien, (tx) => reglas.fijar(repositorioAsistencia(tx), quien, cambio)),
     delDia: (quien, filtro) =>
       enContexto(base, quien, (tx) => dia.delDia((f) => leerDelDia(tx, f), quien, filtro)),
+    grilla: (quien, filtro) =>
+      enContexto(base, quien, (tx) => dia.delDia((f) => leerGrilla(tx, f), quien, filtro)),
   };
 }

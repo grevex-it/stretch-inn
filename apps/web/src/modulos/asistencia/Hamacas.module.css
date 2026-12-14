@@ -1,0 +1,132 @@
+/* Hamacas (0028): una fila por horario y, al lado, sus hamacas en una grilla que se acomoda al
+   ancho. Pares de color controlados por el test de @app/ui; el estado también va escrito. */
+.hamacas {
+  display: grid;
+  gap: var(--si-espacio-4);
+}
+
+.titulo {
+  margin: 0;
+  font-size: var(--si-letra-titulo);
+  font-weight: 700;
+  color: var(--si-texto);
+}
+
+.dia {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--si-espacio-2);
+  align-items: flex-end;
+  justify-self: start;
+}
+
+.vacio {
+  margin: 0;
+  color: var(--si-texto-medio);
+}
+
+.clases {
+  display: grid;
+  gap: var(--si-espacio-3);
+}
+
+/* Compu: el horario a la izquierda y las hamacas al lado. Celular: el horario arriba. */
+.clase {
+  display: grid;
+  gap: var(--si-espacio-3);
+  min-inline-size: 0;
+  padding: var(--si-espacio-3) var(--si-espacio-4);
+  background: var(--si-superficie);
+  border: 1px solid var(--si-borde);
+  border-radius: var(--si-radio-lg);
+}
+
+@media (min-width: 768px) {
+  .clase {
+    grid-template-columns: 10rem minmax(0, 1fr);
+    align-items: start;
+  }
+}
+
+.horario {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--si-espacio-1) var(--si-espacio-2);
+  align-items: baseline;
+  color: var(--si-texto);
+}
+
+@media (min-width: 768px) {
+  .horario {
+    display: grid;
+  }
+}
+
+.horario strong {
+  font-size: var(--si-letra-grande);
+  font-variant-numeric: tabular-nums;
+}
+
+.cuenta {
+  font-size: var(--si-letra-chica);
+  color: var(--si-texto-medio);
+}
+
+.grilla {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr));
+  gap: var(--si-espacio-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.hamaca {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 0 var(--si-espacio-2);
+  align-content: center;
+  min-block-size: 56px;
+  padding: var(--si-espacio-2) var(--si-espacio-3);
+  border: 1px solid transparent;
+  border-radius: var(--si-radio-md);
+}
+
+.numero {
+  grid-row: span 2;
+  align-self: center;
+  font-weight: var(--si-peso-fuerte);
+  font-variant-numeric: tabular-nums;
+}
+
+.nombre {
+  overflow: hidden;
+  font-weight: var(--si-peso-medio);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.estado {
+  font-size: var(--si-letra-chica);
+}
+
+.viene {
+  color: var(--si-ok-texto);
+  background: var(--si-ok-fondo);
+}
+
+.aviso {
+  color: var(--si-ausencia-texto);
+  background: var(--si-ausencia-fondo);
+}
+
+.recupera {
+  color: var(--si-alerta-texto);
+  background: var(--si-alerta-fondo);
+}
+
+.libre {
+  color: var(--si-texto-medio);
+  background: var(--si-superficie);
+  border: 1px dashed var(--si-borde-control);
+}

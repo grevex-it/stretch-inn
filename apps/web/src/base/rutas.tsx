@@ -9,6 +9,7 @@ import {
 import { z } from "zod";
 import { Agenda } from "../modulos/agenda/Agenda.tsx";
 import { Asistencia } from "../modulos/asistencia/Asistencia.tsx";
+import { Hamacas } from "../modulos/asistencia/Hamacas.tsx";
 import { Abonos } from "../modulos/abonos/Abonos.tsx";
 import { Caja } from "../modulos/caja/Caja.tsx";
 import { Gastos } from "../modulos/gastos/Gastos.tsx";
@@ -36,6 +37,7 @@ const asistencia = createRoute({
   validateSearch: (busqueda) => destinoDePlanilla.parse(busqueda),
   component: Asistencia,
 });
+const hamacas = createRoute({ getParentRoute: () => raiz, path: "/hamacas", component: Hamacas });
 const abonos = createRoute({ getParentRoute: () => raiz, path: "/abonos", component: Abonos });
 const reportes = createRoute({
   getParentRoute: () => raiz,
@@ -55,6 +57,7 @@ export function crearRouter(historial?: RouterHistory) {
       roles,
       agenda,
       asistencia,
+      hamacas,
       abonos,
       caja,
       gastos,

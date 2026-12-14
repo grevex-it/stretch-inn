@@ -177,6 +177,28 @@ export interface DiaDeAsistencia {
   recuperan: { elementos: AlumnoDelDia[]; total: number };
 }
 
+/** Un lugar ocupado de una clase: un fijo que viene o avisó, o alguien que recupera. */
+export interface LugarDeHamaca {
+  alumnoId: string;
+  nombre: string;
+  apellido: string;
+  estado: "viene" | "aviso" | "recupera";
+}
+
+/** Las clases del día por hora, cada una con su cupo y sus lugares ocupados (0028, Hamacas). */
+export interface GrillaDeHamacas {
+  clases: {
+    fechaId: string;
+    nombre: string;
+    cupo: number;
+    empiezaEn: Date;
+    terminaEn: Date;
+    cancelada: boolean;
+    /** Los fijos por orden de inscripción y después los que recuperan. */
+    lugares: LugarDeHamaca[];
+  }[];
+}
+
 export type ErrorDeAsistencia =
   | ErrorDePlanilla
   | ErrorDeAviso
@@ -251,4 +273,9 @@ export interface Asistencia {
     quien: ContextoCentro,
     filtro: { sedeId: string; fecha: string },
   ): Promise<Resultado<DiaDeAsistencia, ErrorDeAsistencia>>;
+  /** La grilla de hamacas de ese día en la sede (asistencia.ver). */
+  grilla(
+    quien: ContextoCentro,
+    filtro: { sedeId: string; fecha: string },
+  ): Promise<Resultado<GrillaDeHamacas, ErrorDeAsistencia>>;
 }
