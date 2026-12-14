@@ -85,7 +85,6 @@ it("se arma sin el aviso de React por claves repetidas", async () => {
 it("después de avisar la ausencia se cierra, sin «Confirmar» a la vista", async () => {
   const { servidor, usuario } = abrirAsistencia(["asistencia.avisar"]);
   await usuario.click(await screen.findByRole("link", { name: "Asistencia" }));
-  await usuario.click(await screen.findByRole("button", { name: "Ver planilla" }));
   await usuario.click(await screen.findByText("Avisar ausencia"));
   servidor.responder(`GET ${PLANILLA}?pagina=1`, planilla(AVISO));
   await usuario.click(screen.getByRole("button", { name: "Confirmar" }));

@@ -12,14 +12,6 @@
   color: var(--si-texto);
 }
 
-.dia {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--si-espacio-2);
-  align-items: flex-end;
-  justify-self: start;
-}
-
 .vacio {
   margin: 0;
   color: var(--si-texto-medio);

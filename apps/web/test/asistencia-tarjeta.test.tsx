@@ -1,4 +1,4 @@
-// La planilla aparece dentro de la tarjeta de su fecha y toma el foco; las fechas se leen en
+// La planilla aparece en el panel de su pestaña; las fechas se leen en
 // dd/mm/aaaa y cada estado se nombra con una palabra y su par de color (0018).
 import { screen, within } from "@testing-library/react";
 import { readFileSync } from "node:fs";
@@ -19,28 +19,26 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-it("la planilla aparece dentro de la tarjeta tocada, con el foco en su título", async () => {
+it("la planilla aparece en el panel de la pestaña tocada y el foco queda en la pestaña", async () => {
   const { usuario } = await abrirAsistencia(TOMA, planilla(alumnos(1)));
   await usuario.click(verPlanilla("Stretching"));
   const alumno = await fila("Alumno 1");
 
-  expect(tarjeta("Stretching").contains(alumno)).toBe(true);
-  expect(tarjeta("Flexibilidad").contains(alumno)).toBe(false);
-  const titulo = within(tarjeta("Stretching")).getByRole("heading", { level: 2 });
+  const panel = screen.getByRole("tabpanel");
+  expect(panel.contains(alumno)).toBe(true);
+  expect(panel.getAttribute("aria-labelledby")).toBe(tarjeta("Stretching").id);
+  const titulo = within(panel).getByRole("heading", { level: 2 });
   expect(titulo.textContent).toContain("Planilla de Stretching");
-  expect(document.activeElement).toBe(titulo);
+  expect(document.activeElement).toBe(tarjeta("Stretching"));
 });
 
-it("las fechas se leen en dd/mm/aaaa, en la tarjeta y en la planilla", async () => {
-  const { usuario } = await abrirAsistencia(TOMA, planilla(alumnos(1)));
-  await usuario.click(verPlanilla());
+it("la fecha de la planilla se lee en dd/mm/aaaa", async () => {
+  await abrirAsistencia(TOMA, planilla(alumnos(1)));
   await fila("Alumno 1");
 
   const titulo = screen.getByRole("heading", { level: 2 });
   expect(titulo.textContent).toBe("Planilla de Stretching · 02/12/2026");
-  expect(tarjeta("Stretching").textContent).toContain("02/12/2026");
-  expect(tarjeta("Flexibilidad").textContent).toContain("03/12/2026");
-  expect(document.body.textContent).not.toMatch(/2026-12-0[23]/);
+  expect(document.body.textContent).not.toMatch(/\d{4}-\d{2}-\d{2}/);
 });
 
 const ESTILOS = readFileSync(

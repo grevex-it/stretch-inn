@@ -1,14 +1,13 @@
-import { fechaLegible } from "./fecha-legible.ts";
 import { useLotes, type Marcas } from "./lotes.ts";
 import { Planilla } from "./Planilla.tsx";
 import { AvisarViaje } from "./AvisarViaje.tsx";
 import { ReglasDeLaSede } from "./ReglasDeLaSede.tsx";
-import { paginaDeOcurrencias, type PaginaDeOcurrencias } from "@app/contratos";
+import { ClasesDelDia } from "./ClasesDelDia.tsx";
+import { ElegirDia } from "./ElegirDia.tsx";
+import { paginaDeOcurrencias } from "@app/contratos";
 import { getRouteApi, Link } from "@tanstack/react-router";
 import { useState } from "react";
-import { Campo } from "../../base/controles/Campo.tsx";
 import { fechaLocal, ListaRemota } from "../../base/controles/ListaRemota.tsx";
-import { Paginacion } from "../../base/controles/Paginacion.tsx";
 import { usePermiso, useSesion } from "../../base/sesion.ts";
 import estilos from "./Asistencia.module.css";
 
@@ -67,22 +66,13 @@ function AsistenciaDeSede({ centro, sede, zona }: { centro: string; sede: string
         <AvisarViaje sede={sede} />
         <ReglasDeLaSede sede={sede} />
       </div>
-      <Fechas sede={sede} zona={zona} marcasDe={marcasDe} />
+      <DiaDeAsistencia sede={sede} zona={zona} marcasDe={marcasDe} />
     </>
   );
 }
 
-function horaLocal(instante: string, zona: string) {
-  const hora = new Intl.DateTimeFormat("es-AR", {
-    timeZone: zona,
-    hour: "2-digit",
-    minute: "2-digit",
-    hourCycle: "h23",
-  });
-  return hora.format(new Date(instante));
-}
-
-function Fechas({
+/** El día elegido (hoy, de entrada) y sus clases como pestañas. */
+function DiaDeAsistencia({
   sede,
   zona,
   marcasDe,
@@ -91,124 +81,25 @@ function Fechas({
   zona: string;
   marcasDe: (fecha: string) => Marcas;
 }) {
-  const [desde, cambiarFecha] = useState(() => fechaLocal(zona));
-  const [fecha, elegir] = useState<string>();
-  const ruta = `/agenda/ocurrencias?sede=${sede}&desde=${desde}`;
+  const [dia, cambiarDia] = useState(() => fechaLocal(zona));
+  const ruta = `/agenda/ocurrencias?sede=${sede}&desde=${dia}`;
   return (
     <>
-      <div className={estilos.semana}>
-        <Campo
-          etiqueta="Semana desde"
-          tipo="date"
-          valor={desde}
-          alCambiar={(valor) => {
-            cambiarFecha(valor);
-            elegir(undefined);
-          }}
-        />
-      </div>
-      {desde && (
+      <ElegirDia dia={dia} alCambiar={cambiarDia} />
+      {dia && (
         <ListaRemota
           key={ruta}
           ruta={ruta}
           esquema={paginaDeOcurrencias}
-          mostrar={(datos, alIrA) => (
-            <ClasesDeSemana
-              datos={datos}
-              alIrA={alIrA}
+          mostrar={(datos) => (
+            <ClasesDelDia
+              clases={datos.elementos.filter((clase) => clase.fecha === dia)}
               zona={zona}
               marcasDe={marcasDe}
-              elegida={fecha}
-              alElegir={elegir}
             />
           )}
         />
       )}
     </>
   );
-}
-
-function ClasesDeSemana({
-  datos,
-  alIrA,
-  zona,
-  marcasDe,
-  elegida,
-  alElegir,
-}: {
-  datos: PaginaDeOcurrencias;
-  alIrA: (pagina: number) => void;
-  zona: string;
-  marcasDe: (fecha: string) => Marcas;
-  elegida: string | undefined;
-  alElegir: (id: string) => void;
-}) {
-  if (datos.elementos.length === 0 && datos.total === 0) return <p>No hay clases en esa semana.</p>;
-  return (
-    <>
-      <ul className={estilos.lista} aria-label="Clases de la semana">
-        {datos.elementos.map((item) => (
-          <FichaDeFecha
-            key={item.id}
-            item={item}
-            zona={zona}
-            marcas={marcasDe(item.id)}
-            elegida={elegida === item.id}
-            alElegir={alElegir}
-          />
-        ))}
-      </ul>
-      <Paginacion pagina={datos} alIrA={alIrA} />
-    </>
-  );
-}
-
-type Ocurrencia = PaginaDeOcurrencias["elementos"][number];
-
-/** Una fila por clase, con la planilla debajo cuando está abierta. */
-function FichaDeFecha({
-  item,
-  zona,
-  marcas,
-  elegida,
-  alElegir,
-}: {
-  item: Ocurrencia;
-  zona: string;
-  marcas: Marcas;
-  elegida: boolean;
-  alElegir: (id: string) => void;
-}) {
-  return (
-    <li className={estilos.fecha}>
-      <div>
-        <strong className={estilos.nombre}>{item.nombre}</strong>
-        <p className={estilos.detalle}>
-          {fechaLegible(item.fecha)} · {horaLocal(item.empiezaEn, zona)}
-          {item.cancelada && " · Cancelada"}
-        </p>
-        {!elegida && <SinGuardar marcas={marcas} />}
-      </div>
-      <button
-        type="button"
-        className={estilos.ver}
-        aria-pressed={elegida}
-        onClick={() => {
-          alElegir(item.id);
-        }}
-      >
-        Ver planilla
-      </button>
-      {elegida && (
-        <Planilla fecha={item.id} nombre={item.nombre} dia={item.fecha} marcas={marcas} />
-      )}
-    </li>
-  );
-}
-
-/** Una clase cerrada sigue mostrando si quedó algo sin guardar. */
-function SinGuardar({ marcas: { pendientes, guardando } }: { marcas: Marcas }) {
-  if (guardando || pendientes.size === 0) return null;
-  const cuantas = pendientes.size === 1 ? "1 marca" : `${String(pendientes.size)} marcas`;
-  return <p className={estilos.detalle}>{cuantas} sin guardar</p>;
 }

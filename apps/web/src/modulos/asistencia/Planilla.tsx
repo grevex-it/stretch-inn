@@ -13,12 +13,15 @@ import { sinMarcar, type Marcas } from "./lotes.ts";
 import estilos from "./Asistencia.module.css";
 import { ResumenDePlanilla } from "./ResumenDePlanilla.tsx";
 
-/** El título está desde el principio y toma el foco: así queda a la vista lo que se pidió. */
-function Titulo({ texto }: { texto: string }) {
+/**
+ * El título está desde el principio y toma el foco: así queda a la vista lo que se pidió. Desde
+ * las pestañas no lo toma: el foco queda en la pestaña, para seguir con las flechas.
+ */
+function Titulo({ texto, enfocar }: { texto: string; enfocar: boolean }) {
   const titulo = useRef<HTMLHeadingElement>(null);
   useEffect(() => {
-    titulo.current?.focus();
-  }, []);
+    if (enfocar) titulo.current?.focus();
+  }, [enfocar]);
   return (
     <h2 ref={titulo} tabIndex={-1} className={estilos.subtitulo}>
       {texto}
@@ -32,12 +35,14 @@ export function Planilla({
   dia,
   sede,
   marcas,
+  enfocar = true,
 }: {
   fecha: string;
   nombre?: string;
   dia?: string;
   sede?: string;
   marcas: Marcas;
+  enfocar?: boolean;
 }) {
   const { planilla, otraSede, error, cargando, cambiandoDePagina, alIrA } = usePlanilla(
     fecha,
@@ -47,7 +52,7 @@ export function Planilla({
   const permitido = usePermiso("asistencia.tomar");
   return (
     <section className={estilos.planilla}>
-      <Titulo texto={tituloDePlanilla(planilla?.fecha, nombre, dia)} />
+      <Titulo texto={tituloDePlanilla(planilla?.fecha, nombre, dia)} enfocar={enfocar} />
       {cargando && <p role="status">Cargando…</p>}
       {error && <Aviso tono="error">{mensajeDe(error)}</Aviso>}
       {otraSede && <Aviso tono="alerta">Esta clase es de otra sede.</Aviso>}

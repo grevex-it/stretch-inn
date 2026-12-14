@@ -61,9 +61,9 @@ it("si el guardado responde 401, la planilla no vuelve a la caché", async () =>
   api.responder(401, SIN_SESION.cuerpo);
   await screen.findByLabelText("Email");
 
-  await entraOtraPersona(usuario, servidor);
   // Sin respuesta de la API, lo único que podría verse es lo que haya quedado en la caché.
   servidor.responder(GET, { estado: 500 });
+  await entraOtraPersona(usuario, servidor);
   await usuario.click(verPlanilla());
 
   expect(await screen.findByText(ALGO_FALLO)).toBeDefined();
@@ -79,8 +79,8 @@ it.each([
     const { servidor, usuario, api } = await guardandoUnaMarca();
     servidor.responder("DELETE /api/sesion", { estado: 204 });
     await usuario.click(screen.getByRole("button", { name: "Salir" }));
-    await entraOtraPersona(usuario, servidor);
     servidor.responder(GET, planilla(alumnos(1, "ausente")));
+    await entraOtraPersona(usuario, servidor);
     await usuario.click(verPlanilla());
     expect(pastilla(await fila("Alumno 1")).textContent).toBe("Ausente");
 

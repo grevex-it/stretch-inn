@@ -50,6 +50,6 @@ it("sin asistencia.configurar no aparecen las reglas", async () => {
   });
   const usuario = montarPanel();
   await usuario.click(await screen.findByRole("link", { name: "Asistencia" }));
-  expect(await screen.findByText(/Semana desde/)).toBeDefined();
+  expect(await screen.findByRole("button", { name: "Día siguiente" })).toBeDefined();
   expect(screen.queryByText("Reglas de recuperación de la sede")).toBeNull();
 });

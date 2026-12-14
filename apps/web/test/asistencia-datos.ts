@@ -67,8 +67,19 @@ export function planilla(
   };
 }
 
+/** Hoy en la zona del centro de prueba: las clases de prueba son de hoy, a la misma hora. */
+function hoy() {
+  return fechaLocal("America/Argentina/Buenos_Aires");
+}
+
+/** Las clases de `dias` días después de hoy (desde ese día, primera página). */
+export function rutaDelDia(dias: number) {
+  const dia = new Date(Date.parse(`${hoy()}T00:00:00Z`) + dias * 86_400_000);
+  return `/api/agenda/ocurrencias?sede=${NORTE}&desde=${dia.toISOString().slice(0, 10)}&pagina=1`;
+}
+
 export function rutaDeFechas(pagina = 1) {
-  const desde = fechaLocal("America/Argentina/Buenos_Aires");
+  const desde = hoy();
   return `/api/agenda/ocurrencias?sede=${NORTE}&desde=${desde}&pagina=${String(pagina)}`;
 }
 
@@ -80,26 +91,17 @@ export function sesionDeAsistencia(permisos: string[], sesionId?: string) {
   });
 }
 
-/** Panel en Asistencia, con dos fechas en la semana y la planilla de la primera. */
+/** Panel en Asistencia, con dos clases hoy y la planilla de la primera, que se abre sola. */
 export async function abrirAsistencia(
   permisos: string[],
   respuesta: Respuesta,
-  {
-    cancelada = false,
-    unaFechaPorPagina = false,
-    cliente = undefined as QueryClient | undefined,
-  } = {},
+  { cancelada = false, cliente = undefined as QueryClient | undefined } = {},
 ) {
   const fechas = [
-    ocurrencia(FECHA, "Stretching", "2026-12-02", cancelada),
-    ocurrencia(OTRA_FECHA, "Flexibilidad", "2026-12-03", false),
+    ocurrencia(FECHA, "Stretching", hoy(), cancelada),
+    ocurrencia(OTRA_FECHA, "Flexibilidad", hoy(), false),
   ];
-  const paginas = unaFechaPorPagina
-    ? fechas.map((fecha, i) => ({
-        estado: 200,
-        cuerpo: { pagina: i + 1, porPagina: 1, total: 2, elementos: [fecha] },
-      }))
-    : [pagina(fechas)];
+  const paginas = [pagina(fechas)];
   const servidor = servidorFalso({
     "GET /api/sesion": sesionDeAsistencia(permisos),
     ...Object.fromEntries(paginas.map((cuerpo, i) => [`GET ${rutaDeFechas(i + 1)}`, cuerpo])),
@@ -111,14 +113,14 @@ export async function abrirAsistencia(
   return { servidor, usuario };
 }
 
+/** La pestaña de una clase del día. */
 export function tarjeta(nombreDeClase: string) {
-  const li = screen.getByText(nombreDeClase, { selector: "strong" }).closest("li");
-  if (!li) throw new Error(`Falta la tarjeta de ${nombreDeClase}.`);
-  return li;
+  return screen.getByRole("tab", { name: new RegExp(` · ${nombreDeClase} · `) });
 }
 
+/** Abrir la planilla de una clase es elegir su pestaña. */
 export function verPlanilla(nombreDeClase = "Stretching") {
-  return within(tarjeta(nombreDeClase)).getByRole("button", { name: "Ver planilla" });
+  return tarjeta(nombreDeClase);
 }
 
 export async function fila(alumno: string) {
