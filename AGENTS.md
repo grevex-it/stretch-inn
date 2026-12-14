@@ -84,8 +84,12 @@ verificarlos a mano. Cuando se sume un comando, agregalo acá.
 
 El hook `pre-push` (lefthook) corre solo la parte liviana: formato, lint, tipos, tamaños,
 instrucciones y arquitectura. Tests y código muerto (knip) quedan para el CI, que corre
-`pnpm check` completo, porque en algunas máquinas se quedan sin memoria. El hook no
+todo lo de `pnpm check`, porque en algunas máquinas se quedan sin memoria. El hook no
 reemplaza a `pnpm check`: antes de dar algo por terminado, corrélo igual.
+
+El CI (`.github/workflows/check.yml`) corre en paralelo los controles livianos y los tipos con
+los tests, y guarda entre corridas el caché de turbo (`.turbo/cache`) y de ESLint
+(`.cache/eslint/`): un paquete que no cambió, ni sus dependencias, no se vuelve a probar.
 
 ## Estructura y negocio
 
