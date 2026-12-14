@@ -73,6 +73,8 @@ export const vencimientos = pgTable(
   },
   (tabla) => [
     index("vencimientos_centro_sede_vence").on(tabla.centroId, tabla.sedeId, tabla.venceEl),
+    // Un gasto paga un solo vencimiento.
+    uniqueIndex("vencimientos_gasto").on(tabla.gastoId),
     check("vencimientos_monto", sql`${tabla.monto} > 0`),
     check("vencimientos_registrado_por", sql`${tabla.registradoPorTipo} in ('usuario', 'soporte')`),
     check("vencimientos_pago", sql`(${tabla.pagadoEn} is null) = (${tabla.gastoId} is null)`),

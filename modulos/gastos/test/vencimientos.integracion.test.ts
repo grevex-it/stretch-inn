@@ -101,6 +101,44 @@ describe("para pagar", () => {
     expect(lista.ok && lista.valor.total).toBe(0);
   });
 
+  it("una clave ya usada en otro gasto no paga el vencimiento", async () => {
+    const { ctx, norte } = await centroConDosSedes(base);
+    const agua = await cargar(vencimiento(norte), ctx);
+    const claveIdempotencia = randomUUID();
+    const otroGasto = await gastos.cargar(ctx, {
+      sedeId: norte,
+      fecha: "2026-12-09",
+      monto: 5_000,
+      categoria: "insumos",
+      medio: "efectivo",
+      descripcion: "Lavandina",
+      claveIdempotencia,
+    });
+    expect(otroGasto.ok).toBe(true);
+
+    const pagado = await gastos.pagarVencimiento(ctx, { id: agua, ...pago({ claveIdempotencia }) });
+
+    expect(pagado).toMatchObject({ ok: false, error: { codigo: "clave-usada" } });
+    const lista = await gastos.paraPagar(ctx, { ...PRIMERA, sedeId: norte });
+    expect(lista.ok && lista.valor.total).toBe(1);
+  });
+
+  it("anular el gasto de un vencimiento lo vuelve a poner para pagar", async () => {
+    const { ctx, norte } = await centroConDosSedes(base);
+    const agua = await cargar(vencimiento(norte), ctx);
+    const pagado = await gastos.pagarVencimiento(ctx, { id: agua, ...pago() });
+    if (!pagado.ok) throw new Error(pagado.error.mensaje);
+
+    expect((await gastos.anular(ctx, { id: pagado.valor.gastoId, motivo: "Mal cargado" })).ok).toBe(
+      true,
+    );
+
+    const lista = await gastos.paraPagar(ctx, { ...PRIMERA, sedeId: norte });
+    expect(lista.ok && lista.valor.elementos.map((v) => v.id)).toEqual([agua]);
+    const deNuevo = await gastos.pagarVencimiento(ctx, { id: agua, ...pago() });
+    expect(deNuevo.ok && deNuevo.valor.repetido).toBe(false);
+  });
+
   it("revisa los datos y el permiso en la sede", async () => {
     const { ctx, norte, otra } = await centroConDosSedes(base);
     expect(

@@ -66,6 +66,10 @@ export async function pagarVencimiento(
     claveIdempotencia,
   });
   if (!gasto.ok) return gasto;
+  // El vencimiento no estaba pagado: un gasto «repetido» es de otra carga con esa misma clave.
+  if (gasto.valor.repetido) {
+    return falla("clave-usada", "Esa clave ya se usó en otro gasto: volvé a intentarlo.");
+  }
   await repos.vencimientos.marcarPagado(vencimientoId, gasto.valor.id, ahora);
   return ok({ gastoId: gasto.valor.id, repetido: false });
 }

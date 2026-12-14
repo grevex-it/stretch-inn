@@ -4,7 +4,7 @@ import { pesos } from "@app/nucleo";
 import type { Transaccion } from "@app/plataforma";
 import { and, between, count, desc, eq, isNull, sql, sum } from "drizzle-orm";
 import type { RepositorioGastos } from "../aplicacion/puertos.ts";
-import { gastos } from "./esquema.ts";
+import { gastos, vencimientos } from "./esquema.ts";
 
 const columnas = {
   id: gastos.id,
@@ -58,6 +58,11 @@ export function repositorioGastos(tx: Transaccion): RepositorioGastos {
           motivoAnulacion: motivo,
         })
         .where(and(eq(gastos.id, id), isNull(gastos.anuladoEn)));
+      // Si pagaba un vencimiento, vuelve a «Para pagar» (en la misma transacción).
+      await tx
+        .update(vencimientos)
+        .set({ gastoId: null, pagadoEn: null })
+        .where(eq(vencimientos.gastoId, id));
     },
     delPeriodo: (filtro) => delPeriodo(tx, filtro),
   };
