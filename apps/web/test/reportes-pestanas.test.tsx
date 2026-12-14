@@ -38,12 +38,12 @@ it("abre en el resumen y muestra cada tema en su pestaña", async () => {
   const nombres = within(pestanas)
     .getAllByRole("tab")
     .map((pestana) => pestana.textContent);
-  expect(nombres).toEqual(["Resumen", "Finanzas", "Alumnos", "Clases por profe"]);
+  expect(nombres).toEqual(["Resumen", "Alumnos", "Balance", "Clases por profe"]);
   const resumen = screen.getByRole("tabpanel", { name: "Resumen" });
-  expect(within(resumen).getByText("Saldo")).toBeDefined();
+  expect(within(resumen).getByText("Balance del mes")).toBeDefined();
   expect(within(resumen).getByText(/400/)).toBeDefined();
   expect(within(resumen).getByText("40")).toBeDefined();
-  await usuario.click(within(pestanas).getByRole("tab", { name: "Finanzas" }));
-  const finanzas = screen.getByRole("tabpanel", { name: "Finanzas" });
+  await usuario.click(within(pestanas).getByRole("tab", { name: "Balance" }));
+  const finanzas = screen.getByRole("tabpanel", { name: "Balance" });
   expect(within(finanzas).getByText(/Norte:.*500/)).toBeDefined();
 });

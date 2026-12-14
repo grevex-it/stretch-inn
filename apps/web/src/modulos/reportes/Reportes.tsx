@@ -3,10 +3,12 @@ import { PestanasDeReportes } from "./PestanasDeReportes.tsx";
 import { reporte } from "@app/contratos";
 import { useState } from "react";
 import { consultar } from "../../base/api.ts";
-import { Campo } from "../../base/controles/Campo.tsx";
 import { fechaLocal } from "../../base/controles/ListaRemota.tsx";
 import { usePermiso, useSesion } from "../../base/sesion.ts";
+import { mesDe, parametrosDelMes, periodoDelMes } from "./periodo.ts";
 import estilos from "./Reportes.module.css";
+import { SelectorDeMes } from "./SelectorDeMes.tsx";
+import { claveDeReporte, type Alcance } from "./serie.ts";
 
 export function Reportes() {
   const permitido = usePermiso("reportes.ver");
@@ -27,35 +29,25 @@ export function Reportes() {
 type Centro = NonNullable<NonNullable<ReturnType<typeof useSesion>["data"]>["centroActivo"]>;
 function Tablero({ centro }: { centro: Centro }) {
   const hoy = fechaLocal(centro.zonaHoraria);
-  const [desde, cambiarDesde] = useState(hoy.slice(0, 8) + "01");
-  const [hasta, cambiarHasta] = useState(hoy);
+  const [mes, cambiarMes] = useState(mesDe(hoy));
   const [sede, cambiarSede] = useState(centro.sedeActiva);
   const sedes = sede === "todas" ? centro.sedes.map((s) => s.id) : [sede];
-  const valido =
-    desde !== "" &&
-    hasta !== "" &&
-    desde <= hasta &&
-    (Date.parse(hasta) - Date.parse(desde)) / 86400000 < 62 &&
-    sedes.length > 0;
-  const params = new URLSearchParams({ desde, hasta, sedes: sedes.join(",") });
+  const { desde, hasta } = periodoDelMes(mes, hoy);
+  const alcance: Alcance = { centro: centro.id, sedeActiva: centro.sedeActiva, sedes, hoy };
+  const parametros = parametrosDelMes(mes, hoy, sedes);
   const consulta = useConsultaDelOrigen({
-    queryKey: ["reportes", centro.id, centro.sedeActiva, params.toString()],
-    queryFn: (origen) => consultar(`/reportes?${params}`, reporte, origen),
-    enabled: valido,
+    queryKey: claveDeReporte(alcance, parametros),
+    queryFn: (origen) => consultar(`/reportes?${parametros}`, reporte, origen),
+    enabled: sedes.length > 0,
   });
   return (
     <>
-      <Filtros
-        centro={centro}
-        sede={sede}
-        cambiarSede={cambiarSede}
-        desde={desde}
-        hasta={hasta}
-        cambiarDesde={cambiarDesde}
-        cambiarHasta={cambiarHasta}
-      />
-      {!valido ? (
-        <p>Elegí un período válido de hasta 62 días.</p>
+      <div className={estilos.filtros}>
+        <SelectorDeMes mes={mes} actual={mesDe(hoy)} alCambiar={cambiarMes} />
+        <ElegirSede centro={centro} sede={sede} cambiarSede={cambiarSede} />
+      </div>
+      {sedes.length === 0 ? (
+        <p>Elegí una sede.</p>
       ) : consulta.isPending ? (
         <p role="status">Cargando…</p>
       ) : consulta.isError ? (
@@ -64,58 +56,41 @@ function Tablero({ centro }: { centro: Centro }) {
         <PestanasDeReportes
           datos={consulta.data}
           nombres={centro.sedes}
-          sede={sede}
-          desde={desde}
-          hasta={hasta}
+          periodo={{ sede, desde, hasta, mes }}
+          alcance={alcance}
         />
       )}
     </>
   );
 }
 
-function Filtros({
+function ElegirSede({
   centro,
   sede,
   cambiarSede,
-  desde,
-  hasta,
-  cambiarDesde,
-  cambiarHasta,
 }: {
   centro: Centro;
   sede: string;
   cambiarSede: (sede: string) => void;
-  desde: string;
-  hasta: string;
-  cambiarDesde: (dia: string) => void;
-  cambiarHasta: (dia: string) => void;
 }) {
   return (
-    <div className={estilos.filtros}>
-      <p className={estilos.ayuda}>
-        Consultá los resultados de hasta 62 días. Cada sección incluye solo las sedes para las que
-        tenés permiso.
-      </p>
-      <label>
-        Sede
-        <select
-          value={sede}
-          onChange={(e) => {
-            cambiarSede(e.target.value);
-          }}
-        >
-          {centro.sedeActiva === "todas" && <option value="todas">Todas mis sedes</option>}
-          {centro.sedes
-            .filter((s) => centro.sedeActiva === "todas" || s.id === centro.sedeActiva)
-            .map((s) => (
-              <option key={s.id} value={s.id}>
-                {s.nombre}
-              </option>
-            ))}
-        </select>
-      </label>
-      <Campo etiqueta="Desde" tipo="date" valor={desde} alCambiar={cambiarDesde} />
-      <Campo etiqueta="Hasta" tipo="date" valor={hasta} alCambiar={cambiarHasta} />
-    </div>
+    <label className={estilos.sede}>
+      Sede
+      <select
+        value={sede}
+        onChange={(e) => {
+          cambiarSede(e.target.value);
+        }}
+      >
+        {centro.sedeActiva === "todas" && <option value="todas">Todas mis sedes</option>}
+        {centro.sedes
+          .filter((s) => centro.sedeActiva === "todas" || s.id === centro.sedeActiva)
+          .map((s) => (
+            <option key={s.id} value={s.id}>
+              {s.nombre}
+            </option>
+          ))}
+      </select>
+    </label>
   );
 }

@@ -113,9 +113,13 @@ El panel del centro: React + TypeScript + Vite + TanStack Router y Query (ver
     `ciclo.ts` muestra la cuota con su inicio y sus clases («Desde el 30/11/2026 · 4 clases»).
     Ofrece `CuotasDelAlumno`: la lista paginada de cuotas de un alumno, con una acción por cuota
     pagada que decide quien la usa.
-  - `reportes/`: tablero por período y sede, en pestañas (`PestanasDeReportes.tsx`): Resumen con
-    un número por tema (`ResumenDeReportes.tsx`), una pestaña por tema que trae el reporte y Clases
-    por profe. Cada sección solo con las sedes permitidas y alumnos solo del centro.
+  - `reportes/`: tablero por mes y sede (0028): el mes se elige con flechas (`SelectorDeMes.tsx`,
+    `periodo.ts`: el actual hasta hoy, los anteriores enteros; no hay mes siguiente al actual). En
+    pestañas (`PestanasDeReportes.tsx`), las del diseño: Resumen con una tarjeta por tema que abre su pestaña
+    (`ResumenDeReportes.tsx`), Cobranza, Alumnos, Balance, Asistencia (cada una si el reporte la
+    trae) y Clases por profe. Balance suma la serie de los últimos seis meses
+    (`SerieDeBalance.tsx`, una consulta por mes con `serie.ts`): barras de ingresos y gastos con
+    `--si-serie-1` y `--si-serie-2`, y la tabla con el resultado de cada mes. Cada sección solo con las sedes permitidas y alumnos solo del centro.
   - `caja/`: el día de caja de una sede (flechas para pasar de día; el total y lo cobrado por medio
     en tarjetas con su parte del total, `TotalesDeCaja.tsx`; y los movimientos en una tabla con quién
     pagó, `MovimientosDeCaja.tsx`), cobrar una cuota (efectivo o transferencia;

@@ -5,46 +5,67 @@ import { ClasesPorProfe } from "./ClasesPorProfe.tsx";
 import estilos from "./Reportes.module.css";
 import { AlumnosDelCentro, Asistencia, Cuotas, Finanzas, type Props } from "./Resultados.tsx";
 import { ResumenDeReportes } from "./ResumenDeReportes.tsx";
+import { SerieDeBalance } from "./SerieDeBalance.tsx";
+import type { Alcance } from "./serie.ts";
 
 type Pestana = { nombre: string; contenido: ReactNode };
+type Periodo = { sede: string; desde: string; hasta: string; mes: string };
 
+/** Las del diseño, en su orden; cada tema solo si el reporte lo trae. */
 function pestanasDe(
   { datos, nombres }: Props,
-  periodo: { sede: string; desde: string; hasta: string },
+  periodo: Periodo,
+  alcance: Alcance,
+  irA: (pestana: string) => void,
 ): Pestana[] {
+  const { sede, desde, hasta, mes } = periodo;
   const temas: (Pestana | false)[] = [
-    { nombre: "Resumen", contenido: <ResumenDeReportes datos={datos} /> },
-    datos.caja.length + datos.gastos.length > 0 && {
-      nombre: "Finanzas",
-      contenido: <Finanzas datos={datos} nombres={nombres} />,
-    },
+    { nombre: "Resumen", contenido: <ResumenDeReportes datos={datos} irA={irA} /> },
     datos.cuotas.length > 0 && {
-      nombre: "Cuotas",
+      nombre: "Cobranza",
       contenido: <Cuotas datos={datos} nombres={nombres} />,
-    },
-    datos.asistencia.length > 0 && {
-      nombre: "Asistencia",
-      contenido: <Asistencia datos={datos} nombres={nombres} />,
     },
     datos.alumnos !== null && {
       nombre: "Alumnos",
       contenido: <AlumnosDelCentro alumnos={datos.alumnos} />,
     },
-    { nombre: "Clases por profe", contenido: <ClasesPorProfe {...periodo} /> },
+    datos.caja.length + datos.gastos.length > 0 && {
+      nombre: "Balance",
+      contenido: (
+        <>
+          <SerieDeBalance mes={mes} alcance={alcance} />
+          <Finanzas datos={datos} nombres={nombres} />
+        </>
+      ),
+    },
+    datos.asistencia.length > 0 && {
+      nombre: "Asistencia",
+      contenido: <Asistencia datos={datos} nombres={nombres} />,
+    },
+    {
+      nombre: "Clases por profe",
+      contenido: <ClasesPorProfe sede={sede} desde={desde} hasta={hasta} />,
+    },
   ];
   return temas.filter((tema) => tema !== false);
 }
 
 interface PropsDePestanas extends Props {
-  sede: string;
-  desde: string;
-  hasta: string;
+  periodo: Periodo;
+  alcance: Alcance;
 }
 
-export function PestanasDeReportes({ datos, nombres, sede, desde, hasta }: PropsDePestanas) {
+export function PestanasDeReportes({ datos, nombres, periodo, alcance }: PropsDePestanas) {
   const base = useId();
-  const pestanas = pestanasDe({ datos, nombres }, { sede, desde, hasta });
   const [elegida, elegir] = useState(0);
+  const pestanas = pestanasDe({ datos, nombres }, periodo, alcance, (nombre) => {
+    elegir(
+      Math.max(
+        0,
+        pestanas.findIndex((p) => p.nombre === nombre),
+      ),
+    );
+  });
   const actual = Math.min(elegida, pestanas.length - 1);
   const alTeclear = (evento: KeyboardEvent) => {
     const paso = evento.key === "ArrowRight" ? 1 : evento.key === "ArrowLeft" ? -1 : 0;
@@ -55,30 +76,13 @@ export function PestanasDeReportes({ datos, nombres, sede, desde, hasta }: Props
   };
   return (
     <div className={estilos.resultados}>
-      <div
-        className={estilos.pestanas}
-        role="tablist"
-        aria-label="Secciones de reportes"
-        onKeyDown={alTeclear}
-      >
-        {pestanas.map((pestana, i) => (
-          <button
-            key={pestana.nombre}
-            id={`${base}-pestana-${String(i)}`}
-            type="button"
-            role="tab"
-            className={estilos.pestana}
-            aria-selected={i === actual}
-            aria-controls={`${base}-panel`}
-            tabIndex={i === actual ? 0 : -1}
-            onClick={() => {
-              elegir(i);
-            }}
-          >
-            {pestana.nombre}
-          </button>
-        ))}
-      </div>
+      <FilaDePestanas
+        base={base}
+        nombres={pestanas.map((p) => p.nombre)}
+        actual={actual}
+        elegir={elegir}
+        alTeclear={alTeclear}
+      />
       <div
         id={`${base}-panel`}
         className={estilos.panel}
@@ -87,6 +91,43 @@ export function PestanasDeReportes({ datos, nombres, sede, desde, hasta }: Props
       >
         {pestanas[actual]?.contenido}
       </div>
+    </div>
+  );
+}
+
+interface PropsDeFila {
+  base: string;
+  nombres: string[];
+  actual: number;
+  elegir: (i: number) => void;
+  alTeclear: (evento: KeyboardEvent) => void;
+}
+
+function FilaDePestanas({ base, nombres, actual, elegir, alTeclear }: PropsDeFila) {
+  return (
+    <div
+      className={estilos.pestanas}
+      role="tablist"
+      aria-label="Secciones de reportes"
+      onKeyDown={alTeclear}
+    >
+      {nombres.map((nombre, i) => (
+        <button
+          key={nombre}
+          id={`${base}-pestana-${String(i)}`}
+          type="button"
+          role="tab"
+          className={estilos.pestana}
+          aria-selected={i === actual}
+          aria-controls={`${base}-panel`}
+          tabIndex={i === actual ? 0 : -1}
+          onClick={() => {
+            elegir(i);
+          }}
+        >
+          {nombre}
+        </button>
+      ))}
     </div>
   );
 }

@@ -1,0 +1,119 @@
+/* Pares de color controlados por el test de @app/ui; series con --si-serie-1 y --si-serie-2. */
+.serie {
+  display: grid;
+  min-inline-size: 0;
+  gap: var(--si-espacio-3);
+  padding: var(--si-espacio-4);
+  background: var(--si-superficie);
+  border: 1px solid var(--si-borde);
+  border-radius: var(--si-radio-md);
+}
+
+.serie h2 {
+  margin: 0;
+  font-size: var(--si-letra-media);
+}
+
+.leyenda {
+  display: flex;
+  gap: var(--si-espacio-4);
+  margin: 0;
+  padding: 0;
+  font-size: var(--si-letra-chica);
+  color: var(--si-texto-suave);
+  list-style: none;
+}
+
+.leyenda li {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--si-espacio-2);
+}
+
+.leyenda li::before {
+  content: "";
+  inline-size: 12px;
+  block-size: 12px;
+  border-radius: 4px;
+  background: var(--color-de-serie);
+}
+
+.ingresos {
+  --color-de-serie: var(--si-serie-1);
+}
+
+.gastos {
+  --color-de-serie: var(--si-serie-2);
+}
+
+.grafico {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: var(--si-espacio-2);
+  block-size: 12rem;
+  border-block-end: 1px solid var(--si-borde);
+}
+
+.columna {
+  display: grid;
+  grid-template-rows: 1fr auto;
+  gap: var(--si-espacio-1);
+  min-block-size: 0;
+}
+
+.barras {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 2px;
+  min-block-size: 0;
+}
+
+.barra {
+  inline-size: min(1.25rem, 40%);
+  min-block-size: 2px;
+  background: var(--color-de-serie);
+  border-radius: 4px 4px 0 0;
+}
+
+.eje {
+  font-size: var(--si-letra-chica);
+  text-align: center;
+  color: var(--si-texto-suave);
+}
+
+.tabla {
+  inline-size: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+
+.tabla :is(th, td) {
+  padding: var(--si-espacio-2);
+  text-align: end;
+  border-block-end: 1px solid var(--si-borde);
+}
+
+.tabla th:first-child {
+  text-align: start;
+}
+
+.tabla thead th {
+  font-size: var(--si-letra-chica);
+  font-weight: var(--si-peso-medio);
+  color: var(--si-texto-suave);
+}
+
+/* En el celular la tabla se desplaza sola, sin correr la página. */
+.desborde {
+  min-inline-size: 0;
+  overflow-x: auto;
+}
+
+.tabla abbr {
+  text-decoration: none;
+}
+
+.tabla th[scope="row"] {
+  white-space: nowrap;
+}
