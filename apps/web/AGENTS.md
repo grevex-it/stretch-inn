@@ -106,15 +106,18 @@ El panel del centro: React + TypeScript + Vite + TanStack Router y Query (ver
     recuperación de la sede (`ReglasDeLaSede.tsx`, con `asistencia.configurar`, 0020), en una hoja.
     Al lado, «Avisar un viaje» (`AvisarViaje.tsx`, con `asistencia.avisar`, 0022): se busca el
     alumno y se eligen Desde y Hasta; avisa cada clase de su horario fijo en la sede y dice cuántas.
-    Avisar o anular la ausencia y anular una recuperación también: al confirmar, la hoja se cierra. La planilla
-    (`Planilla.tsx`) se abre desde Hoy o dentro de su fila en Asistencia, con el foco en su título.
+    Avisar o anular la ausencia y anular una recuperación también: al confirmar, la hoja se cierra. Como el diseño
+    (0028), arriba se elige el día (`ElegirDia.tsx`: flechas y calendario, el mismo de Hamacas) y
+    cada clase de ese día es una pestaña (`ClasesDelDia.tsx`: hora, nombre y «7/8», o «Cancelada»);
+    arranca en la clase en curso o en la que sigue, y las flechas del teclado pasan de pestaña. La
+    planilla (`Planilla.tsx`) se abre en el panel de la pestaña, con el foco en la pestaña, o desde
+    Hoy, con el foco en su título.
     Arriba de la lista, `ResumenDePlanilla.tsx` cuenta presentes, ausentes y sin marcar de la página,
     con lo marcado sin guardar, y lo muestra en una barra (0028). Cada alumno (`AlumnoDePlanilla.tsx`)
     lleva sus iniciales y presente y ausente a la vista, como dos botones; el elegido queda apretado. «Marcar todos presentes» completa los estados vacíos, por página si hay varias. Las ausencias
     se pueden marcar por alumno y un solo «Guardar planilla» manda lo que cambió. Lo sin guardar
-    se señala, se puede quitar y vive por fecha (`lotes.ts`): no se pierde al ver otra fecha, al
-    paginar ni si falla una
-    recarga (sí al salir de Asistencia, cambiar de sede o de centro, o si cambia la sesión). Hasta
+    se señala, se puede quitar y vive por fecha (`lotes.ts`): no se pierde al ver otra clase u otro
+    día ni si falla una recarga; la pestaña dice «1 marca sin guardar» (sí al salir de Asistencia, cambiar de sede o de centro, o si cambia la sesión). Hasta
     100 marcas por pedido.
     El guardado es optimista (0013): lo que viaja se muestra encima de la planilla sin tocar la
     caché (reabrir no lo pisa); si falla, se ven los estados anteriores con el motivo y lo elegido
@@ -124,7 +127,7 @@ El panel del centro: React + TypeScript + Vite + TanStack Router y Query (ver
     hamacas del alcance, la que reemplaza la planilla. Las clases del día de la sede por hora, cada
     una con «2 de 4 · 2 libres» y sus hamacas numeradas hasta el cupo: quién viene, «Avisó ·
     libre», «Recupera» o «Libre» (el color acompaña al texto). La cancelada lo dice, sin
-    hamacas. Flechas para pasar de día (`GET /asistencia/grilla`).
+    hamacas. Flechas para pasar de día (`ElegirDia.tsx`, `GET /asistencia/grilla`).
   - `abonos/`: planes (con las clases del paquete), precio por sede y generar la cuota (0020).
     «+ Nuevo plan» es la acción principal; editar y generar la cuota se abren en hojas.
     `ciclo.ts` muestra la cuota con su inicio y sus clases («Desde el 30/11/2026 · 4 clases»).

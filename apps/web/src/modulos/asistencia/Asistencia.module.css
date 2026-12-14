@@ -20,10 +20,6 @@
   font-size: var(--si-letra-grande);
 }
 
-.semana {
-  justify-self: start;
-}
-
 .lista {
   padding: 0;
   margin: 0;
@@ -31,7 +27,6 @@
   border-top: 1px solid var(--si-borde);
 }
 
-.fecha,
 .alumno {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
@@ -40,10 +35,6 @@
   padding: var(--si-espacio-3) 0;
   border-bottom: 1px solid var(--si-borde);
   overflow-wrap: anywhere;
-}
-
-.fecha > .planilla {
-  grid-column: 1 / -1;
 }
 
 .nombre {
@@ -58,7 +49,6 @@
   color: var(--si-texto-suave);
 }
 
-.ver,
 .accionSuave,
 .volver a {
   display: inline-flex;
@@ -89,19 +79,11 @@
   padding-inline: 0;
 }
 
-.ver:hover,
-.ver[aria-pressed="true"] {
-  background: var(--si-crema-200);
-  border-color: var(--si-texto);
-}
-
-.ver:disabled,
 .accionSuave:disabled {
   cursor: not-allowed;
   opacity: 0.7;
 }
 
-.ver:focus-visible,
 .subtitulo:focus-visible,
 .accionSuave:focus-visible,
 .volver a:focus-visible {
@@ -250,10 +232,6 @@
 }
 
 @media (max-width: 600px) {
-  .fecha {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
   .alumno {
     grid-template-columns: minmax(0, 1fr) auto;
     gap: 0 var(--si-espacio-2);
@@ -266,12 +244,6 @@
   .marca {
     align-items: flex-end;
     gap: 0;
-  }
-
-  .marca > .ver {
-    min-height: var(--si-alto-control-min);
-    padding-inline: var(--si-espacio-3);
-    font-size: var(--si-letra-chica);
   }
 
   .guardado {

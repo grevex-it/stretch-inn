@@ -1,0 +1,7 @@
+.dia {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--si-espacio-2);
+  align-items: flex-end;
+  justify-self: start;
+}

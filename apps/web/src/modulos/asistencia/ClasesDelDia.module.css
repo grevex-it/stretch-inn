@@ -1,0 +1,76 @@
+/* Las pestañas como un control segmentado, como el diseño: bajan de línea si no entran. */
+.pestanas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--si-espacio-1);
+  padding: var(--si-espacio-1);
+  background: var(--si-crema-200);
+  border-radius: var(--si-radio-lg);
+}
+
+.pestana {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  min-width: 96px;
+  min-height: var(--si-alto-control);
+  padding: var(--si-espacio-2) var(--si-espacio-3);
+  font: inherit;
+  font-size: var(--si-letra-normal);
+  color: var(--si-texto);
+  text-align: start;
+  cursor: pointer;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: var(--si-radio-md);
+}
+
+.pestana:hover {
+  background: var(--si-crema-100);
+}
+
+.pestana[aria-selected="true"] {
+  background: var(--si-superficie);
+  border-color: var(--si-borde-control);
+}
+
+.pestana:focus-visible {
+  outline: 2px solid var(--si-foco);
+  outline-offset: 2px;
+}
+
+.hora {
+  font-weight: var(--si-peso-fuerte);
+  font-variant-numeric: tabular-nums;
+}
+
+.detalle {
+  font-size: var(--si-letra-chica);
+  font-variant-numeric: tabular-nums;
+  color: var(--si-texto-suave);
+}
+
+.sinGuardar {
+  padding: 0 var(--si-espacio-2);
+  font-size: var(--si-letra-chica);
+  font-weight: var(--si-peso-medio);
+  color: var(--si-alerta-texto);
+  background: var(--si-alerta-fondo);
+  border-radius: var(--si-radio-pildora);
+}
+
+.panel {
+  min-width: 0;
+}
+
+@media (max-width: 600px) {
+  .pestanas {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+  }
+
+  .pestana {
+    flex: 0 0 auto;
+  }
+}

@@ -6,6 +6,7 @@ import type { UserEvent } from "@testing-library/user-event";
 import { afterEach, expect, it, vi } from "vitest";
 import { CLAVE_DE_SESION, crearClienteDeConsultas } from "../src/base/consultas.ts";
 import {
+  rutaDelDia,
   abrirAsistencia,
   alumnos,
   demorarElGuardado,
@@ -21,6 +22,7 @@ import {
   TOMA,
   verPlanilla,
 } from "./asistencia-datos.ts";
+import { pagina } from "./alumnos-datos.ts";
 import { SESION } from "./render.tsx";
 import { retener } from "./retener.ts";
 import type { Respuesta } from "./servidor-falso.ts";
@@ -86,15 +88,14 @@ it("no se pierde al ver otra fecha y volver, y la tarjeta avisa que falta guarda
   await sigueMarcadoSinGuardar();
 });
 
-it("no se pierde al paginar las fechas", async () => {
-  const { usuario } = await abrirAsistencia(TOMA, planilla(alumnos(1)), {
-    unaFechaPorPagina: true,
-  });
+it("no se pierde al pasar de día y volver", async () => {
+  const { servidor, usuario } = await abrirAsistencia(TOMA, planilla(alumnos(1)));
+  servidor.responder(`GET ${rutaDelDia(1)}`, pagina([]));
   await marcarPresente(usuario);
 
-  await usuario.click(screen.getByRole("button", { name: "Siguiente" }));
-  await screen.findByText("Flexibilidad");
-  await usuario.click(screen.getByRole("button", { name: "Anterior" }));
+  await usuario.click(screen.getByRole("button", { name: "Día siguiente" }));
+  await screen.findByText("No hay clases este día.");
+  await usuario.click(screen.getByRole("button", { name: "Día anterior" }));
 
   await sigueMarcadoSinGuardar();
 });

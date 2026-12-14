@@ -4,12 +4,11 @@
 // «Libre». Flechas para pasar de día. Se ve con asistencia.ver.
 import { grillaDeHamacas, type GrillaDeHamacas } from "@app/contratos";
 import { useState } from "react";
-import { Boton } from "../../base/controles/Boton.tsx";
-import { Campo } from "../../base/controles/Campo.tsx";
 import { consultar } from "../../base/api.ts";
 import { fechaLocal } from "../../base/controles/ListaRemota.tsx";
 import { useConsultaDelOrigen } from "../../base/origen.ts";
 import { usePermiso, useSesion } from "../../base/sesion.ts";
+import { ElegirDia } from "./ElegirDia.tsx";
 import estilos from "./Hamacas.module.css";
 
 type Clase = GrillaDeHamacas["clases"][number];
@@ -41,36 +40,6 @@ export function Hamacas() {
         />
       )}
     </section>
-  );
-}
-
-/** Suma días a una fecha AAAA-MM-DD, sin pasar por la zona del navegador. */
-const moverDia = (dia: string, dias: number) =>
-  new Date(Date.parse(`${dia}T00:00:00Z`) + dias * 86_400_000).toISOString().slice(0, 10);
-
-function ElegirDia({ dia, alCambiar }: { dia: string; alCambiar: (dia: string) => void }) {
-  return (
-    <div className={estilos.dia}>
-      <Boton
-        variante="secundario"
-        etiqueta="Día anterior"
-        alHacerClic={() => {
-          alCambiar(moverDia(dia, -1));
-        }}
-      >
-        ‹
-      </Boton>
-      <Campo etiqueta="Día" tipo="date" valor={dia} alCambiar={alCambiar} />
-      <Boton
-        variante="secundario"
-        etiqueta="Día siguiente"
-        alHacerClic={() => {
-          alCambiar(moverDia(dia, 1));
-        }}
-      >
-        ›
-      </Boton>
-    </div>
   );
 }
 
