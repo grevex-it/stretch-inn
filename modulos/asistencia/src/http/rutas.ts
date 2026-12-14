@@ -4,6 +4,7 @@ import {
   pedidoDeAusencias,
   pedidoDeAviso,
   pedidoDePagina,
+  pedidoDelDiaDeAsistencia,
   pedidoDeRecuperacion,
   reglasDeRecuperacion,
 } from "@app/contratos";
@@ -30,6 +31,11 @@ export function rutasDeAsistencia(asistencia: Asistencia): FastifyPluginCallback
     rutasDeAvisos(app, asistencia);
     rutasDeRecuperaciones(app, asistencia);
     rutasDeReglas(app, asistencia);
+    app.get("/asistencia/dia", { config: ver }, async (pedido, respuesta) => {
+      const filtro = leer(pedidoDelDiaDeAsistencia, pedido.query, respuesta);
+      if (filtro === undefined) return respuesta;
+      return enviar(respuesta, await asistencia.delDia(contextoDe(pedido), filtro), 200);
+    });
     listo();
   };
 }

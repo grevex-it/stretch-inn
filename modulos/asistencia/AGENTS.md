@@ -50,13 +50,17 @@ sede (0020).
   - `reglas(quien, { sedeId })` y `fijarReglas(quien, { sedeId, … })` (anticipación en minutos,
     máximo por abono y si se puede sin abono): las reglas de recuperación de la sede; sin
     configurar, las de por defecto (las de Río Tercero: 0 minutos, 4 por abono, sin abono no).
+  - `delDia(quien, { sedeId, fecha })` (`asistencia.ver`), para la pantalla Hoy: quién avisó que
+    falta y quién recupera ese día en la sede, sin anulados ni fechas canceladas. Los primeros 50
+    de cada lista, por hora, con nombre y apellido, y el total. Cuatro consultas
+    (`infraestructura/del-dia.ts`).
 - `rutasDeAsistencia(asistencia)`: `GET /asistencia/fechas/:id?pagina` (`asistencia.ver`),
   `PUT /asistencia/fechas/:id` (`asistencia.tomar`), `POST /asistencia/fechas/:id/avisos` y
   `DELETE /asistencia/avisos/:id` y `POST /asistencia/alumnos/:id/ausencias` (`asistencia.avisar`),
   `POST /asistencia/fechas/:id/recuperaciones` y `DELETE /asistencia/recuperaciones/:id`
   (`asistencia.recuperar`), y
   `GET /asistencia/sedes/:id/reglas` (`asistencia.ver`) y `PUT /asistencia/sedes/:id/reglas`
-  (`asistencia.configurar`).
+  (`asistencia.configurar`), y `GET /asistencia/dia?sede&fecha` (`asistencia.ver`).
 - Para otros módulos (`agenda`), con la `Transaccion` de `enContexto`:
   - `ocupadasDeMas(tx, { ocurrenciaIds })`: hasta 100 fechas; cuántos lugares ocupan de más las
     recuperaciones en cada una (recuperaciones menos avisos vigentes), solo donde sobran. Toma

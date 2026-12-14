@@ -104,6 +104,9 @@ export {
 export {
   ausenciasAvisadas,
   avisoHecho,
+  diaDeAsistencia,
+  pedidoDelDiaDeAsistencia,
+  type DiaDeAsistencia,
   pedidoDeAsistencia,
   pedidoDeAusencias,
   pedidoDeAviso,

@@ -2,10 +2,12 @@
 // en su transacción con el contexto de quien la pide.
 import { enContexto, type Base, type Transaccion } from "@app/plataforma";
 import * as avisos from "./aplicacion/avisos.ts";
+import * as dia from "./aplicacion/dia.ts";
 import * as planillas from "./aplicacion/planilla.ts";
 import type { Asistencia, ConsultaAbonoVigente } from "./aplicacion/puertos.ts";
 import * as recuperaciones from "./aplicacion/recuperaciones.ts";
 import * as reglas from "./aplicacion/reglas.ts";
+import { leerDelDia } from "./infraestructura/del-dia.ts";
 import { repositorioAsistencia } from "./infraestructura/repositorio.ts";
 
 export interface OpcionesAsistencia {
@@ -59,5 +61,7 @@ export function crearAsistencia(base: Base, opciones: OpcionesAsistencia = {}): 
       enContexto(base, quien, (tx) => reglas.reglas(repositorioAsistencia(tx), quien, filtro)),
     fijarReglas: (quien, cambio) =>
       enContexto(base, quien, (tx) => reglas.fijar(repositorioAsistencia(tx), quien, cambio)),
+    delDia: (quien, filtro) =>
+      enContexto(base, quien, (tx) => dia.delDia((f) => leerDelDia(tx, f), quien, filtro)),
   };
 }
