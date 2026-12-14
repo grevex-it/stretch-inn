@@ -128,16 +128,32 @@
   background: var(--si-superficie);
   border: 1px solid var(--si-borde);
   border-radius: var(--si-radio-md);
+  font: inherit;
+  text-align: start;
+  color: var(--si-texto);
+  cursor: pointer;
 }
 
-.numero dt {
+.numero:hover {
+  border-color: var(--si-borde-control);
+}
+
+.numero:focus-visible {
+  outline: 2px solid var(--si-foco);
+  outline-offset: 2px;
+}
+
+.nombreDelNumero,
+.detalleDelNumero {
   font-size: var(--si-letra-chica);
-  font-weight: var(--si-peso-medio);
   color: var(--si-texto-suave);
 }
 
-.numero dd {
-  margin: 0;
+.nombreDelNumero {
+  font-weight: var(--si-peso-medio);
+}
+
+.valor {
   font-size: var(--si-letra-titulo);
   font-weight: var(--si-peso-fuerte);
   font-variant-numeric: tabular-nums;

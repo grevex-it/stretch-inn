@@ -109,4 +109,21 @@ describe("Reportes como el diseño", () => {
       .map((c) => c.textContent);
     expect(actual.join(" ").replace(/\s/g, " ")).toMatch(/\$ 1\.000 .*\$ 100 .*\$ 900/);
   });
+
+  it("el resumen son tarjetas que llevan a su pestaña, como en el diseño", async () => {
+    const { usuario } = montar();
+    await usuario.click(await screen.findByRole("link", { name: "Reportes" }));
+    const resumen = await screen.findByRole("tabpanel", { name: "Resumen" });
+    const tarjeta = (nombre: string) =>
+      within(resumen).getByRole("button", { name: `${nombre}: ver reporte` });
+    expect(tarjeta("Alumnos activos").textContent).toContain("40");
+    expect(tarjeta("Alumnos activos").textContent).toContain("2 nuevos este mes");
+    // Las impagas son al cierre y pueden ser de otros meses: no se restan de las generadas.
+    expect(tarjeta("Deudores").textContent).toContain("1");
+    expect(tarjeta("Deudores").textContent.replace(/\s/g, " ")).toContain("$ 30 adeudado");
+    expect(tarjeta("Balance del mes").textContent.replace(/\s/g, " ")).toContain("$ 900");
+    expect(tarjeta("Recuperaciones").textContent).toContain("1");
+    await usuario.click(tarjeta("Balance del mes"));
+    expect(screen.getByRole("tab", { name: "Balance" }).getAttribute("aria-selected")).toBe("true");
+  });
 });

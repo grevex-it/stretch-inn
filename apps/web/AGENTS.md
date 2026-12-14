@@ -115,7 +115,7 @@ El panel del centro: React + TypeScript + Vite + TanStack Router y Query (ver
     pagada que decide quien la usa.
   - `reportes/`: tablero por mes y sede (0028): el mes se elige con flechas (`SelectorDeMes.tsx`,
     `periodo.ts`: el actual hasta hoy, los anteriores enteros; no hay mes siguiente al actual). En
-    pestañas (`PestanasDeReportes.tsx`), las del diseño: Resumen con un número por tema
+    pestañas (`PestanasDeReportes.tsx`), las del diseño: Resumen con una tarjeta por tema que abre su pestaña
     (`ResumenDeReportes.tsx`), Cobranza, Alumnos, Balance, Asistencia (cada una si el reporte la
     trae) y Clases por profe. Balance suma la serie de los últimos seis meses
     (`SerieDeBalance.tsx`, una consulta por mes con `serie.ts`): barras de ingresos y gastos con
