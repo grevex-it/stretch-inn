@@ -106,6 +106,12 @@ Para otros módulos (asistencia, abonos y reportes). Reciben la `Transaccion` de
   canceladas (`{ id, sedeId, fecha, cancelada }`). Una sola consulta y solo lectura: no arma las
   que falten (una fecha sin armar no tiene asistencia). No controla permisos; falla con un
   período inválido.
+- `cuposEnPeriodo(tx, { sedes, desde, hasta, ahora })`: para la ocupación de `asistencia`.
+  Entre dos días (inclusive, hasta 62), devuelve el cupo vigente y la cantidad de fijos de cada
+  fecha no cancelada. Usa las inscripciones al inicio de las fechas armadas y proyecta las futuras
+  que faltan desde las clases activas y sus inscriptos vigentes. Es de solo lectura.
+- `contarInscriptosPorFecha(tx, alumnos)`: para los avisos de `asistencia`. Recibe los pares
+  `{ fechaId, alumnoId }` y cuenta, por fecha, cuántos de esos alumnos eran fijos al inicio.
 - `liberarLugares(tx, { alumnoId, ahora })`: la baja del alumno (0019). Da de baja sus
   inscripciones vigentes con fecha `ahora`, descuenta cada lugar de su clase y devuelve cuántas
   liberó; repetirla no tiene efecto doble. Escribe en las tablas de agenda, desde agenda: la

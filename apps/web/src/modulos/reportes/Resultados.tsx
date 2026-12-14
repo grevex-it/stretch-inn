@@ -4,6 +4,7 @@ import { pesos } from "../../base/controles/ListaRemota.tsx";
 export type Props = { datos: Reporte; nombres: { id: string; nombre: string }[] };
 const nombre = (nombres: Props["nombres"], id: string) =>
   nombres.find((s) => s.id === id)?.nombre ?? "Sede";
+const porcentaje = new Intl.NumberFormat("es-AR", { style: "percent", maximumFractionDigits: 1 });
 
 /** Alumnos del centro: altas, bajas y activos al cierre del período. */
 export function AlumnosDelCentro({ alumnos }: { alumnos: NonNullable<Reporte["alumnos"]> }) {
@@ -131,4 +132,42 @@ function TotalesCuotas({ cuotas }: { cuotas: Reporte["cuotas"] }) {
       {pesos.format(adeudado)}).
     </p>
   );
+}
+
+/** Cupos, ocupados y libres del período, en total y por sede. */
+export function OcupacionDelPeriodo({ datos, nombres }: Props) {
+  if (datos.ocupacion.length === 0) return null;
+  const total = datos.ocupacion.reduce(
+    (suma, fila) => ({
+      cupos: suma.cupos + fila.cupos,
+      ocupados: suma.ocupados + fila.ocupados,
+      libres: suma.libres + fila.libres,
+    }),
+    { cupos: 0, ocupados: 0, libres: 0 },
+  );
+  return (
+    <section>
+      <h2>Ocupación y cupos</h2>
+      <p>
+        Se usa el cupo vigente. Para horarios que ya empezaron, se cuentan solo las fechas armadas.
+        También se incluyen los horarios futuros programados. Los avisos de ausencia liberan cupos y
+        las recuperaciones los ocupan.
+      </p>
+      <p>Total: {resumenOcupacion(total)}</p>
+      {datos.ocupacion.map((fila) => (
+        <p key={fila.sedeId}>
+          {nombre(nombres, fila.sedeId)}: {resumenOcupacion(fila)}
+        </p>
+      ))}
+    </section>
+  );
+}
+
+function resumenOcupacion({
+  cupos,
+  ocupados,
+  libres,
+}: Pick<Reporte["ocupacion"][number], "cupos" | "ocupados" | "libres">) {
+  if (cupos === 0) return "Sin clases computables en el período.";
+  return `${cupos} ${cupos === 1 ? "cupo" : "cupos"} · ${ocupados} ${ocupados === 1 ? "ocupado" : "ocupados"} · ${libres} ${libres === 1 ? "libre" : "libres"} · ${porcentaje.format(ocupados / cupos)}`;
 }

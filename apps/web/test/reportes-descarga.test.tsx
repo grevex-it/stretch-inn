@@ -43,6 +43,7 @@ it("descarga el reporte del mes como CSV", async () => {
           },
         ],
         asistencia: [],
+        ocupacion: [],
         alumnos: { altas: 4, bajas: 1, activos: 86 },
       },
     },

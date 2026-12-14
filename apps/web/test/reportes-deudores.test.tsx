@@ -46,6 +46,7 @@ function montar(permisos: string[]) {
           },
         ],
         asistencia: [],
+        ocupacion: [],
         alumnos: null,
       },
     },

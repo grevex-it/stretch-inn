@@ -49,6 +49,7 @@ function reporte(cobrado: number, gastado: number): Respuesta {
           recuperaciones: 1,
         },
       ],
+      ocupacion: [],
       alumnos: { altas: 2, bajas: 1, activos: 40 },
     },
   };

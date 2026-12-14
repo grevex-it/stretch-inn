@@ -6,13 +6,39 @@ import { ClasesPorProfe } from "./ClasesPorProfe.tsx";
 import { Ocupacion } from "./Ocupacion.tsx";
 import { Deudores } from "./Deudores.tsx";
 import estilos from "./Reportes.module.css";
-import { AlumnosDelCentro, Asistencia, Cuotas, Finanzas, type Props } from "./Resultados.tsx";
+import {
+  AlumnosDelCentro,
+  Asistencia,
+  Cuotas,
+  Finanzas,
+  OcupacionDelPeriodo,
+  type Props,
+} from "./Resultados.tsx";
 import { ResumenDeReportes } from "./ResumenDeReportes.tsx";
 import { SerieDeBalance } from "./SerieDeBalance.tsx";
 import type { Alcance } from "./serie.ts";
 
 type Pestana = { nombre: string; contenido: ReactNode };
 type Periodo = { sede: string; desde: string; hasta: string; mes: string };
+
+/** Ocupación: la del período si el reporte la trae y, con una sede y agenda, la grilla. */
+function pestanaDeOcupacion(
+  { datos, nombres }: Props,
+  sede: string,
+  veAgenda: boolean,
+): Pestana | false {
+  const grilla = veAgenda && sede !== "todas";
+  if (datos.ocupacion.length === 0 && !grilla) return false;
+  return {
+    nombre: "Ocupación",
+    contenido: (
+      <>
+        <OcupacionDelPeriodo datos={datos} nombres={nombres} />
+        {grilla && <Ocupacion sede={sede} />}
+      </>
+    ),
+  };
+}
 
 /** Las del diseño, en su orden; cada tema solo si el reporte lo trae. */
 function pestanasDe(
@@ -51,7 +77,7 @@ function pestanasDe(
       nombre: "Asistencia",
       contenido: <Asistencia datos={datos} nombres={nombres} />,
     },
-    veAgenda && sede !== "todas" && { nombre: "Ocupación", contenido: <Ocupacion sede={sede} /> },
+    pestanaDeOcupacion({ datos, nombres }, sede, veAgenda),
     {
       nombre: "Clases por profe",
       contenido: <ClasesPorProfe sede={sede} desde={desde} hasta={hasta} />,

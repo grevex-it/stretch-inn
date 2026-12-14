@@ -78,6 +78,12 @@ sede (0020).
     entre dos días (inclusive, hasta 62): `fechas` armadas y no canceladas, `canceladas`,
     `presentes`, `ausentes`, `avisos` y `recuperaciones` vigentes. Las fechas salen de
     `fechasEnPeriodo` de `agenda` (solo las ya armadas); después, una consulta por tabla.
+  - `ocupacionEnPeriodo(tx, { sedes, desde, hasta, ahora? })`: por cada sede pedida, suma
+    `cupos`, `ocupados` y `libres` de las fechas no canceladas. Los lugares ocupados son los
+    fijos menos los avisos de quienes seguían inscriptos al inicio más las recuperaciones vigentes.
+    Los libres se calculan por fecha.
+    Usa el cupo vigente, ya que agenda no guarda el cupo anterior, e incluye las fechas futuras
+    proyectadas por agenda sin guardar ocurrencias. Para fechas pasadas usa las que ya existen.
 - `PERMISOS_ASISTENCIA`: la sección «Asistencia» del catálogo (`asistencia.ver`,
   `asistencia.tomar`, `asistencia.avisar`, `asistencia.recuperar`, `asistencia.configurar`).
 

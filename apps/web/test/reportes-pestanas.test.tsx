@@ -28,6 +28,7 @@ it("abre en el resumen y muestra cada tema en su pestaña", async () => {
         ],
         cuotas: [],
         asistencia: [],
+        ocupacion: [],
         alumnos: { altas: 2, bajas: 1, activos: 40 },
       },
     },

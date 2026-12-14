@@ -38,7 +38,7 @@ function montar(permisos: string[]) {
     "GET /api/sesion": enCentro([{ id: NORTE, nombre: "Norte" }], { permisos }),
     [`GET /api/reportes?${parametros}`]: {
       estado: 200,
-      cuerpo: { caja: [], gastos: [], cuotas: [], asistencia: [], alumnos: null },
+      cuerpo: { caja: [], gastos: [], cuotas: [], asistencia: [], ocupacion: [], alumnos: null },
     },
     [`GET /api/agenda/clases?sede=${NORTE}&pagina=1`]: pagina([
       clase(1, "17:00", "Hamacas", 8),

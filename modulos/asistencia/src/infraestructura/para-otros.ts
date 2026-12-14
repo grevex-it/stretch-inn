@@ -1,22 +1,23 @@
 // Lo que asistencia le da a otros módulos (agenda), con la Transaccion de enContexto: RLS limita
 // al centro y a las sedes visibles. Asistencia lee y bloquea lo suyo; nadie escribe sus tablas.
 import type { Transaccion } from "@app/plataforma";
-import { and, count, inArray, isNull, sql } from "drizzle-orm";
+import { and, count, isNull, sql } from "drizzle-orm";
 import { avisosDeAusencia, recuperaciones } from "./esquema.ts";
 
 const MAXIMO_POR_CONSULTA = 100;
 
 /** Cuántas filas vigentes tiene cada fecha en una tabla, en una sola consulta. */
-async function porFecha(
+export async function porFecha(
   tx: Transaccion,
   tabla: typeof recuperaciones | typeof avisosDeAusencia,
   anulada: typeof recuperaciones.anuladaEn | typeof avisosDeAusencia.anuladoEn,
   ids: string[],
 ): Promise<Map<string, number>> {
+  if (ids.length === 0) return new Map();
   const filas = await tx
     .select({ id: tabla.ocurrenciaId, total: count() })
     .from(tabla)
-    .where(and(inArray(tabla.ocurrenciaId, ids), isNull(anulada)))
+    .where(and(sql`${tabla.ocurrenciaId} = any(${`{${ids.join(",")}}`}::uuid[])`, isNull(anulada)))
     .groupBy(tabla.ocurrenciaId);
   return new Map(filas.map((f) => [f.id, f.total]));
 }

@@ -35,6 +35,10 @@ permiso se representa con una sección vacía o `alumnos: null`, nunca como cero
 ## Glosario
 
 - **Saldo:** cobrado menos gastado, únicamente para iguales conjuntos de sedes.
+- **Ocupación:** lugares reservados en fechas no canceladas. Un aviso vigente libera el lugar
+  y una recuperación vigente lo ocupa. Se usa el cupo vigente de la clase. Para el pasado se
+  cuentan las fechas armadas y para el futuro también las previstas en la agenda semanal.
+  El porcentaje consolidado se calcula sobre la suma de cupos de las sedes autorizadas.
 
 ## Configuración por centro
 
@@ -42,5 +46,4 @@ Ninguna por ahora.
 
 ## Pendientes
 
-- Ocupación necesita un agregado de cupos y ocupación con definición temporal aprobada.
 - Las fuentes de asistencia cuentan fechas ya armadas; los alumnos reactivados no conservan su baja anterior.

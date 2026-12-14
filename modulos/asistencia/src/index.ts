@@ -12,3 +12,7 @@ export { PERMISOS_ASISTENCIA } from "./dominio/permisos.ts";
 export { rutasDeAsistencia } from "./http/rutas.ts";
 export { ocupadasDeMas } from "./infraestructura/para-otros.ts";
 export { asistenciaEnPeriodo, type AsistenciaDeSede } from "./infraestructura/en-periodo.ts";
+export {
+  ocupacionEnPeriodo,
+  type OcupacionDeSede,
+} from "./infraestructura/ocupacion-en-periodo.ts";

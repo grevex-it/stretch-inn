@@ -46,6 +46,7 @@ describe("reporte", () => {
     expect(resultado.gastos).toHaveLength(1);
     expect(resultado.gastos[0]).toMatchObject({ sedeId: centro.norte, gastado: 100 });
     expect(resultado.caja).toEqual([]);
+    expect(resultado.ocupacion).toEqual([]);
   });
   it("entrega el agregado de alumnos cuando tiene permiso en cada sede del centro", async () => {
     const centro = await centroConDosSedes(base);
@@ -57,5 +58,20 @@ describe("reporte", () => {
       hasta: "2026-11-30",
     });
     expect(resultado.alumnos).toEqual({ altas: 0, bajas: 0, activos: 0 });
+  });
+  it("entrega cupos solo donde coinciden los permisos de reportes, agenda y asistencia", async () => {
+    const centro = await centroConDosSedes(base);
+    const ctx = await centro.otra({
+      norte: ["reportes.ver", "agenda.ver", "asistencia.ver"],
+      sur: ["reportes.ver", "agenda.ver"],
+    });
+    const resultado = await consultarReporte(base, ctx, {
+      sedes: [centro.norte, centro.sur],
+      desde: "2026-11-01",
+      hasta: "2026-11-30",
+    });
+    expect(resultado.ocupacion).toEqual([
+      { sedeId: centro.norte, cupos: 0, ocupados: 0, libres: 0 },
+    ]);
   });
 });

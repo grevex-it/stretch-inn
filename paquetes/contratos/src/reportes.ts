@@ -42,6 +42,14 @@ export const reporte = z.object({
       alumnosConDeuda: numero,
     }),
   ),
+  ocupacion: z.array(
+    z.object({
+      ...porSede,
+      cupos: numero.nonnegative(),
+      ocupados: numero.nonnegative(),
+      libres: numero.nonnegative(),
+    }),
+  ),
   asistencia: z.array(
     z.object({
       ...porSede,
