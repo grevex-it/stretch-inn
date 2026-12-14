@@ -92,6 +92,10 @@ Para otros módulos (asistencia, abonos y reportes). Reciben la `Transaccion` de
   cada uno con su `desde` y su `cantidad` (`Map` por alumno). Cuesta lo mismo que un alumno: dos
   consultas por tramo de semanas, no una por alumno (regla 8). La usa la renovación de abonos
   (0029); `fechasDeAlumno` es esta con un solo pedido.
+- `inscriptosDelDia(tx, { sedeId, fecha })`: para la grilla de hamacas de asistencia (0028).
+  Las clases del día de la sede, por hora (con las canceladas), cada una con `inscriptos`: los
+  alumnos con la inscripción vigente al empezar, por orden de inscripción. Arma las fechas del
+  día que falten. Dos lecturas, sin importar cuántas clases sean.
 - `dictadasPorDia(tx, { sedeId, desde, hasta, ahora })`: para los reportes (0025), no
   para pagar: las clases dictadas de la sede por día y por profe (`{ fecha, profeId, clases }`,
   `profeId` null si la clase no tiene), en orden de fecha: las que ya terminaron y no se cancelaron, con su

@@ -18,7 +18,7 @@ export function periodoValido(desde: string, hasta: string): boolean {
 }
 
 /** Arma las fechas del período que falten, en memoria y en una sola escritura. */
-async function armarFechasDelPeriodo(
+export async function armarFechasDelPeriodo(
   repo: RepositorioAgenda,
   { sedeId, desde, hasta }: { sedeId: string; desde: string; hasta: string },
 ): Promise<void> {
