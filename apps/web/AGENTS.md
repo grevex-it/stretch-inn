@@ -39,7 +39,9 @@ El panel del centro: React + TypeScript + Vite + TanStack Router y Query (ver
     ocupados, sin las canceladas; con `asistencia.ver`, quiénes vienen, faltan y recuperan) y las
     clases de la sede activa (`ClasesDeHoy.tsx`), cada una con su profe, su estado según la hora
     (`estado-de-clase.ts`: terminada, ahora, sigue o cancelada), su ocupación y un enlace directo
-    a Asistencia si tiene permiso para verla. Al costado (`AlumnosDeHoy.tsx`, filas que se
+    a Asistencia si tiene permiso para verla. Debajo, «Ocupación del día» (`OcupacionDelDia.tsx`):
+    una barra por clase no cancelada con «7/8» arriba y la hora abajo; la que está en curso,
+    marcada, y las terminadas, apagadas. Al costado (`AlumnosDeHoy.tsx`, filas que se
     despliegan con `FilaDesplegable.tsx`): «Para hacer hoy» (`ParaHacerHoy.tsx`) con «Cobrar hoy», las cuotas
     sin pagar de quienes vienen a clase hoy (`abonos.ver`) y lo que hay que pagar (`gastos.ver`, con «el agua
     aumentó» y cómo viene cada vencimiento, de `modulos/gastos/index.ts`), y «Alumnos hoy» con
@@ -138,11 +140,7 @@ El panel del centro: React + TypeScript + Vite + TanStack Router y Query (ver
     trae), Ocupación (con una sede y `agenda.ver`, `Ocupacion.tsx` y `ocupacion.ts`: la grilla
     horario × día con los fijos sobre el cupo, en cuatro tonos con el número a la vista, el
     promedio de la semana, los horarios siempre llenos y el de más lugares libres; las clases salen
-    de `todasLasClases` de `modulos/agenda/index.ts`) Ocupación (con una sede y
-    `agenda.ver`, `Ocupacion.tsx` y `ocupacion.ts`: la grilla horario × día con los fijos sobre el
-    cupo, en cuatro tonos con el número a la vista, el promedio de la semana, los horarios siempre
-    llenos y el de más lugares libres; las clases salen de `todasLasClases` de
-    `modulos/agenda/index.ts`) y Clases por profe. Balance suma la serie de los últimos seis meses
+    de `todasLasClases` de `modulos/agenda/index.ts`) y Clases por profe. Balance suma la serie de los últimos seis meses
     (`SerieDeBalance.tsx`, una consulta por mes con `serie.ts`): barras de ingresos y gastos con
     `--si-serie-1` y `--si-serie-2`, y la tabla con el resultado de cada mes. Cada sección solo con las sedes permitidas y alumnos solo del centro.
   - `caja/`: el día de caja de una sede (flechas para pasar de día; el total y lo cobrado por medio
