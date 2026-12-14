@@ -1,6 +1,6 @@
 {
   "id": "d7a0b766-5cf8-4082-985c-8d0bddd6e8b7",
-  "prevId": "1f51def8-440f-4a7f-9d58-d2c831b521cd",
+  "prevId": "ec5b502c-7306-48c6-9252-8d565928e35d",
   "version": "7",
   "dialect": "postgresql",
   "tables": {
@@ -2661,6 +2661,13 @@
           "type": "text",
           "primaryKey": false,
           "notNull": false
+        },
+        "ficha_medica_firmada": {
+          "name": "ficha_medica_firmada",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true,
+          "default": false
         },
         "busqueda": {
           "name": "busqueda",
