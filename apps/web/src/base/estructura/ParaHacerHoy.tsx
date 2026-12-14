@@ -1,4 +1,4 @@
-// «Para hacer hoy» (0028): las cuotas sin pagar de la sede (abonos.ver) y lo que hay que pagar
+// «Para hacer hoy» (0028): «Cobrar hoy», las cuotas sin pagar de quienes vienen hoy (abonos.ver) y lo que hay que pagar
 // (gastos.ver), cada una en una fila que se despliega. La que no se puede ver no aparece.
 import type { PaginaDeImpagas, PaginaParaPagar } from "@app/contratos";
 import { comoViene, diaYMes } from "../../modulos/gastos/index.ts";
@@ -7,13 +7,20 @@ import estilos from "./AlumnosDeHoy.module.css";
 import { FilaDesplegable } from "./FilaDesplegable.tsx";
 import { icono, PLATA, VENCE } from "./iconos-de-hoy.tsx";
 
-function CuotasSinPagar({ cuotas }: { cuotas: PaginaDeImpagas }) {
+/** «3 alumnos vienen a clase y deben», contando alumnos y no cuotas (de la página). */
+function quienesDeben(cuotas: PaginaDeImpagas): string {
+  if (cuotas.total === 0) return "Nadie que viene hoy debe";
+  const alumnos = new Set(cuotas.elementos.map((c) => c.alumnoId)).size;
+  return alumnos === 1
+    ? "1 alumno viene a clase y debe"
+    : `${String(alumnos)} alumnos vienen a clase y deben`;
+}
+
+function CobrarHoy({ cuotas }: { cuotas: PaginaDeImpagas }) {
   return (
     <FilaDesplegable
-      titulo="Cuotas sin pagar"
-      detalle={
-        cuotas.total === 1 ? "1 cuota en la sede" : `${String(cuotas.total)} cuotas en la sede`
-      }
+      titulo="Cobrar hoy"
+      detalle={quienesDeben(cuotas)}
       cantidad={pesos.format(cuotas.adeudado)}
       renglones={cuotas.elementos.map((cuota) => ({
         id: cuota.id,
@@ -69,7 +76,7 @@ export function ParaHacerHoy({
     <section className={estilos.bloque} aria-labelledby="para-hacer-hoy">
       <h2 id="para-hacer-hoy">Para hacer hoy</h2>
       <div className={estilos.tarjeta}>
-        {cuotas && <CuotasSinPagar cuotas={cuotas} />}
+        {cuotas && <CobrarHoy cuotas={cuotas} />}
         {conVencimientos && <ParaPagar vencimientos={vencimientos} />}
       </div>
     </section>

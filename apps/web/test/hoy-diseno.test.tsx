@@ -69,7 +69,7 @@ function montarHoy(permisos: string[] = ["abonos.ver"]) {
         },
       },
     },
-    [`GET /api/abonos/cuotas/impagas?sede=${NORTE}&pagina=1`]: {
+    [`GET /api/abonos/cuotas/impagas?sede=${NORTE}&pagina=1&vienen=${DIA}`]: {
       estado: 200,
       cuerpo: {
         pagina: 1,
@@ -129,8 +129,9 @@ describe("Hoy como el diseño", () => {
   it("con abonos.ver, las cuotas sin pagar de la sede con lo que suman", async () => {
     montarHoy();
     const hacer = await screen.findByRole("region", { name: "Para hacer hoy" });
-    const cobrar = await within(hacer).findByRole("button", { name: /Cuotas sin pagar/ });
+    const cobrar = await within(hacer).findByRole("button", { name: /Cobrar hoy/ });
     expect(cobrar.textContent.replace(/\s/g, " ")).toContain("$ 32.000");
+    expect(cobrar.textContent.replace(/\s/g, " ")).toContain("1 alumno viene a clase y debe");
     fireEvent.click(cobrar);
     expect(within(hacer).getByText("Pérez, Ana")).toBeDefined();
   });

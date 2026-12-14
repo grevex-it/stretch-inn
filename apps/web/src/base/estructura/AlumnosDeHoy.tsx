@@ -4,7 +4,7 @@
 import type { DiaDeAsistencia, PaginaDeAlumnos } from "@app/contratos";
 import estilos from "./AlumnosDeHoy.module.css";
 import { FilaDesplegable, type Renglon } from "./FilaDesplegable.tsx";
-import { FALTA, FICHA, icono, RECUPERA, VIAJE } from "./iconos-de-hoy.tsx";
+import { FALTA, FICHA, icono, RECUPERA, TORTA, VIAJE } from "./iconos-de-hoy.tsx";
 
 type AlumnoDelDia = DiaDeAsistencia["faltan"]["elementos"][number];
 /** Hora y nombre de cada clase de hoy, por id de la fecha. */
@@ -65,6 +65,28 @@ function queFalta(alumno: PaginaDeAlumnos["elementos"][number]): string {
   return falta.join(" y ");
 }
 
+function Cumpleanos({ cumplen }: { cumplen: PaginaDeAlumnos }) {
+  if (cumplen.total === 0) return null;
+  const [primero] = cumplen.elementos;
+  const detalle =
+    cumplen.total === 1 && primero
+      ? `${primero.nombre} ${primero.apellido} cumple hoy`
+      : `${String(cumplen.total)} alumnos cumplen hoy`;
+  return (
+    <FilaDesplegable
+      titulo="Cumpleaños"
+      detalle={detalle}
+      cantidad={String(cumplen.total)}
+      renglones={cumplen.elementos.map((a) => ({
+        id: a.id,
+        principal: `${a.apellido}, ${a.nombre}`,
+        secundario: a.telefono ?? "Sin celular",
+      }))}
+      icono={icono(TORTA)}
+    />
+  );
+}
+
 function FaltanDatos({ incompletos }: { incompletos: PaginaDeAlumnos }) {
   if (incompletos.total === 0) return null;
   return (
@@ -90,10 +112,12 @@ export function AlumnosDeHoy({
   dia,
   clases,
   incompletos,
+  cumplen,
 }: {
   dia: DiaDeAsistencia;
   clases: ClasesPorFecha;
   incompletos: PaginaDeAlumnos | undefined;
+  cumplen: PaginaDeAlumnos | undefined;
 }) {
   const { faltan, recuperan } = dia;
   return (
@@ -115,6 +139,7 @@ export function AlumnosDeHoy({
           icono={icono(RECUPERA)}
         />
         <DeViaje faltan={faltan.elementos} />
+        {cumplen && <Cumpleanos cumplen={cumplen} />}
         {incompletos && <FaltanDatos incompletos={incompletos} />}
       </div>
     </section>
