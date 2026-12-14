@@ -54,6 +54,7 @@ const alumno = (numeroDeSocio: number) => ({
   profeNombre: null,
   emergenciaNombre: null,
   emergenciaTelefono: null,
+  fichaMedicaFirmada: false,
   activo: true,
   bajaEn: null,
   pendienteDeCompletar: true,
