@@ -307,3 +307,10 @@
   outline: 2px solid var(--si-foco);
   outline-offset: 2px;
 }
+
+/* Los ajustes de la sede (viaje y reglas) en una fila de botones, que baja si no entra. */
+.ajustes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--si-espacio-2);
+}

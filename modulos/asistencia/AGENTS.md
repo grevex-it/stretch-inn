@@ -41,8 +41,9 @@ sede (0020).
     `id` del aviso.
   - `avisarPeriodo(quien, { alumnoId, sedeId, desde, hasta })`: el viaje (0022). Avisa cada
     fecha de su horario fijo en la sede entre los dos días (inclusive) que todavía no empezó, en
-    una sola consulta; las ya avisadas no cuentan. Devuelve `{ avisos }`. Falla con
-    `sin-fechas` si no hay ninguna.
+    una sola consulta; las ya avisadas no cuentan. Cada aviso guarda `viajeHasta`, el último día
+    del viaje (en un aviso suelto, null). Devuelve `{ avisos }`. Falla con `sin-fechas` si no hay
+    ninguna.
   - `anularAviso(quien, { id })`: al final viene. No borra el aviso.
   - `recuperar(quien, { fechaId, alumnoId })`: reserva un lugar si hay, según las reglas de la
     sede. No hace falta un aviso previo (0020).
@@ -52,7 +53,8 @@ sede (0020).
     configurar, las de por defecto (las de Río Tercero: 0 minutos, 4 por abono, sin abono no).
   - `delDia(quien, { sedeId, fecha })` (`asistencia.ver`), para la pantalla Hoy: quién avisó que
     falta y quién recupera ese día en la sede, sin anulados ni fechas canceladas. Los primeros 50
-    de cada lista, por hora, con nombre y apellido, y el total. Cuatro consultas
+    de cada lista, por hora, con nombre y apellido, el total y, en quien falta por un viaje,
+    `viajeHasta`. Cuatro consultas
     (`infraestructura/del-dia.ts`).
 - `rutasDeAsistencia(asistencia)`: `GET /asistencia/fechas/:id?pagina` (`asistencia.ver`),
   `PUT /asistencia/fechas/:id` (`asistencia.tomar`), `POST /asistencia/fechas/:id/avisos` y

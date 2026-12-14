@@ -1,0 +1,1 @@
+ALTER TABLE "avisos_de_ausencia" ADD COLUMN "viaje_hasta" date;

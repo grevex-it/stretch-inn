@@ -9,7 +9,7 @@ import { avisosDeAusencia, recuperaciones } from "./esquema.ts";
 
 const PRIMEROS = 50;
 
-type Fila = { alumnoId: string; fechaId: string };
+type Fila = { alumnoId: string; fechaId: string; viajeHasta: string | null };
 
 /** En el orden de las fechas (por hora), que ya vienen ordenadas de agenda. */
 function porHora(ids: string[], columna: AnyColumn) {
@@ -23,7 +23,11 @@ async function avisos(tx: Transaccion, ids: string[]) {
   );
   const [filas, [total]] = await Promise.all([
     tx
-      .select({ alumnoId: avisosDeAusencia.alumnoId, fechaId: avisosDeAusencia.ocurrenciaId })
+      .select({
+        alumnoId: avisosDeAusencia.alumnoId,
+        fechaId: avisosDeAusencia.ocurrenciaId,
+        viajeHasta: avisosDeAusencia.viajeHasta,
+      })
       .from(avisosDeAusencia)
       .where(donde)
       .orderBy(porHora(ids, avisosDeAusencia.ocurrenciaId))
@@ -37,7 +41,11 @@ async function reservas(tx: Transaccion, ids: string[]) {
   const donde = and(inArray(recuperaciones.ocurrenciaId, ids), isNull(recuperaciones.anuladaEn));
   const [filas, [total]] = await Promise.all([
     tx
-      .select({ alumnoId: recuperaciones.alumnoId, fechaId: recuperaciones.ocurrenciaId })
+      .select({
+        alumnoId: recuperaciones.alumnoId,
+        fechaId: recuperaciones.ocurrenciaId,
+        viajeHasta: sql<null>`null`,
+      })
       .from(recuperaciones)
       .where(donde)
       .orderBy(porHora(ids, recuperaciones.ocurrenciaId))

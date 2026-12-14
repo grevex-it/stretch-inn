@@ -1,6 +1,7 @@
 import { fechaLegible } from "./fecha-legible.ts";
 import { useLotes, type Marcas } from "./lotes.ts";
 import { Planilla } from "./Planilla.tsx";
+import { AvisarViaje } from "./AvisarViaje.tsx";
 import { ReglasDeLaSede } from "./ReglasDeLaSede.tsx";
 import { paginaDeOcurrencias, type PaginaDeOcurrencias } from "@app/contratos";
 import { getRouteApi, Link } from "@tanstack/react-router";
@@ -62,7 +63,10 @@ function AsistenciaDeSede({ centro, sede, zona }: { centro: string; sede: string
   }
   return (
     <>
-      <ReglasDeLaSede sede={sede} />
+      <div className={estilos.ajustes}>
+        <AvisarViaje sede={sede} />
+        <ReglasDeLaSede sede={sede} />
+      </div>
       <Fechas sede={sede} zona={zona} marcasDe={marcasDe} />
     </>
   );

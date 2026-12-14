@@ -57,6 +57,29 @@ describe("el día de la sede", () => {
     });
   });
 
+  it("quien falta por un viaje trae hasta cuándo; un aviso suelto, null", async () => {
+    const { ctx, norte, ana, bea, fecha, asistencia } = await preparar();
+    const hasta = new Date(fecha.empiezaEn.getTime() + 8 * DIA).toISOString().slice(0, 10);
+    expect(
+      (
+        await asistencia.avisarPeriodo(ctx, {
+          alumnoId: ana,
+          sedeId: norte,
+          desde: fecha.fecha,
+          hasta,
+        })
+      ).ok,
+    ).toBe(true);
+    expect((await asistencia.avisar(ctx, { fechaId: fecha.id, alumnoId: bea })).ok).toBe(true);
+
+    const dia = await asistencia.delDia(ctx, { sedeId: norte, fecha: fecha.fecha });
+    if (!dia.ok) throw new Error(dia.error.mensaje);
+    const deViaje = Object.fromEntries(
+      dia.valor.faltan.elementos.map((a) => [a.nombre, a.viajeHasta]),
+    );
+    expect(deViaje).toEqual({ Ana: hasta, Bea: null });
+  });
+
   it("pide asistencia.ver en la sede y un día válido", async () => {
     const { norte, fecha, otra, asistencia, ctx } = await preparar();
     const sinPermiso = await otra(["agenda.ver"]);

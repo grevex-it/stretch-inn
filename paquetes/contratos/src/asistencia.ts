@@ -106,6 +106,8 @@ const alumnoDelDia = z.object({
   apellido: z.string(),
   /** La fecha de clase en la que falta o recupera. */
   fechaId: z.uuid(),
+  /** Si falta por un viaje (0022), su último día (AAAA-MM-DD); si no, null. */
+  viajeHasta: z.iso.date().nullable(),
 });
 const primerosDelDia = z.object({ elementos: z.array(alumnoDelDia), total: z.number().int() });
 

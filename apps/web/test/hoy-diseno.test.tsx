@@ -51,11 +51,21 @@ function montarHoy(permisos: string[] = ["abonos.ver"]) {
       cuerpo: {
         faltan: {
           total: 1,
-          elementos: [{ alumnoId: ANA, nombre: "Ana", apellido: "Pérez", fechaId: MOVILIDAD }],
+          elementos: [
+            {
+              alumnoId: ANA,
+              nombre: "Ana",
+              apellido: "Pérez",
+              fechaId: MOVILIDAD,
+              viajeHasta: null,
+            },
+          ],
         },
         recuperan: {
           total: 1,
-          elementos: [{ alumnoId: BEA, nombre: "Bea", apellido: "Gómez", fechaId: HAMACAS }],
+          elementos: [
+            { alumnoId: BEA, nombre: "Bea", apellido: "Gómez", fechaId: HAMACAS, viajeHasta: null },
+          ],
         },
       },
     },
