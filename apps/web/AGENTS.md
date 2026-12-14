@@ -129,7 +129,8 @@ El panel del centro: React + TypeScript + Vite + TanStack Router y Query (ver
     Ofrece `CuotasDelAlumno`: la lista paginada de cuotas de un alumno, con una acción por cuota
     pagada que decide quien la usa.
   - `reportes/`: tablero por mes y sede (0028): el mes se elige con flechas (`SelectorDeMes.tsx`,
-    `periodo.ts`: el actual hasta hoy, los anteriores enteros; no hay mes siguiente al actual). En
+    `periodo.ts`: el actual hasta hoy, los anteriores enteros; no hay mes siguiente al actual). «Descargar reporte» (`Descargar.tsx`, `descarga.ts`) baja el mes elegido
+    como CSV para Excel («;» y BOM), una fila por dato y sede, montos en pesos enteros. En
     pestañas (`PestanasDeReportes.tsx`), las del diseño: Resumen con una tarjeta por tema que abre su pestaña
     (`ResumenDeReportes.tsx`), Cobranza, Alumnos, Balance, Asistencia (cada una si el reporte la
     trae) y Clases por profe. Balance suma la serie de los últimos seis meses

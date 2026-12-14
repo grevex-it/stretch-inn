@@ -19,6 +19,13 @@
   justify-content: space-between;
 }
 
+.acciones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--si-espacio-3);
+  align-items: end;
+}
+
 .sede {
   display: grid;
   gap: var(--si-espacio-2);

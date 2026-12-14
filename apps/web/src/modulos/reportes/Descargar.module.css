@@ -1,0 +1,27 @@
+/* Pares de color controlados por el test de @app/ui. */
+.descargar {
+  display: grid;
+  place-items: center;
+  inline-size: 48px;
+  block-size: 48px;
+  color: var(--si-texto);
+  background: var(--si-superficie);
+  border: 1px solid var(--si-borde-control);
+  border-radius: var(--si-radio-md);
+  cursor: pointer;
+}
+
+.descargar svg {
+  inline-size: 20px;
+  block-size: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.descargar:focus-visible {
+  outline: 2px solid var(--si-foco);
+  outline-offset: 2px;
+}

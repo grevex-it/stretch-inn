@@ -1,4 +1,5 @@
 import { useConsultaDelOrigen } from "../../base/origen.ts";
+import { Descargar } from "./Descargar.tsx";
 import { PestanasDeReportes } from "./PestanasDeReportes.tsx";
 import { reporte } from "@app/contratos";
 import { useState } from "react";
@@ -44,7 +45,10 @@ function Tablero({ centro }: { centro: Centro }) {
     <>
       <div className={estilos.filtros}>
         <SelectorDeMes mes={mes} actual={mesDe(hoy)} alCambiar={cambiarMes} />
-        <ElegirSede centro={centro} sede={sede} cambiarSede={cambiarSede} />
+        <div className={estilos.acciones}>
+          <ElegirSede centro={centro} sede={sede} cambiarSede={cambiarSede} />
+          {consulta.data && <Descargar datos={consulta.data} nombres={centro.sedes} mes={mes} />}
+        </div>
       </div>
       {sedes.length === 0 ? (
         <p>Elegí una sede.</p>
