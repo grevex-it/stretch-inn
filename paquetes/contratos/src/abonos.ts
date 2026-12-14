@@ -75,9 +75,22 @@ export const cuota = z.object({
 export const paginaDeCuotas = paginaDe(cuota);
 
 /** Query de GET /abonos/cuotas/impagas: `?sede&pagina`. */
+/**
+ * Query de GET /abonos/cuotas/impagas: `?sede&pagina&vienen=AAAA-MM-DD`. Con `vienen`, solo las de
+ * los alumnos con clase ese día en la sede («Cobrar hoy», 0028).
+ */
 export const pedidoDeImpagas = z
-  .object({ pagina: numeroDePagina, sede: z.uuid("Esa sede no existe.") })
-  .transform(({ pagina, sede }) => ({ pagina, porPagina: POR_PAGINA, sedeId: sede }));
+  .object({
+    pagina: numeroDePagina,
+    sede: z.uuid("Esa sede no existe."),
+    vienen: z.iso.date("Revisá el día.").optional(),
+  })
+  .transform(({ pagina, sede, vienen }) => ({
+    pagina,
+    porPagina: POR_PAGINA,
+    sedeId: sede,
+    ...(vienen === undefined ? {} : { vienenEl: vienen }),
+  }));
 
 export const cuotaImpaga = cuota.omit({ pagadaEn: true, pagoId: true }).extend({
   /** null si el alumno ya no está en el centro. */

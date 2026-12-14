@@ -1,9 +1,11 @@
 // Adaptador Drizzle de las cuotas de toda una sede: las impagas. Corre dentro de enContexto (RLS).
-// Los alumnos se leen por la API pública de personas (regla 4).
+// Los alumnos se leen por la API pública de personas y quién tiene clase un día, por la de agenda
+// (regla 4).
+import { inscriptosDelDia } from "@app/agenda";
 import { pesos } from "@app/nucleo";
 import { obtenerAlumnos } from "@app/personas";
 import type { Transaccion } from "@app/plataforma";
-import { and, asc, count, eq, isNull, sum } from "drizzle-orm";
+import { and, asc, count, eq, inArray, isNull, sum, type SQL } from "drizzle-orm";
 import type { RepositorioAbonos } from "../aplicacion/puertos.ts";
 import { cuotas } from "./esquema.ts";
 
@@ -23,12 +25,22 @@ const columnas = {
 
 export function repositorioSede(tx: Transaccion): RepositorioSede {
   return {
-    async cuotasImpagas({ sedeId, pagina, porPagina }) {
-      const donde = and(
+    async cuotasImpagas({ sedeId, pagina, porPagina, vienenEl }) {
+      const condiciones: SQL[] = [
         eq(cuotas.sedeId, sedeId),
         isNull(cuotas.pagadaEn),
         isNull(cuotas.anuladaEn),
-      );
+      ];
+      if (vienenEl !== undefined) {
+        const clases = await inscriptosDelDia(tx, { sedeId, fecha: vienenEl });
+        const vienen = [
+          ...new Set(clases.filter((c) => !c.cancelada).flatMap((c) => c.inscriptos)),
+        ];
+        if (vienen.length === 0)
+          return { pagina, porPagina, total: 0, adeudado: pesos(0), elementos: [] };
+        condiciones.push(inArray(cuotas.alumnoId, vienen));
+      }
+      const donde = and(...condiciones);
       const elementos = await tx
         .select(columnas)
         .from(cuotas)

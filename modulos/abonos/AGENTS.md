@@ -55,8 +55,10 @@ congelados al generarla. Cada fecha del horario fijo del alumno gasta una clase.
     clase. No renueva al alumno ni al plan de baja, ni el abono sin todas sus fechas (sin horario
     fijo). De a 100 alumnos (por id, después de `despues`), con las lecturas en lote; devuelve
     `{ renovadas, siguiente }` (null si no hay más). Correrla dos veces no renueva dos veces.
-  - `cuotasImpagas(quien, { sedeId, pagina, porPagina })`: las impagas de la sede, la más vieja
-    primero, con el nombre del alumno y `adeudado` (lo que suman todas, no solo la página).
+  - `cuotasImpagas(quien, { sedeId, pagina, porPagina, vienenEl? })`: las impagas de la sede, la
+    más vieja primero, con el nombre del alumno y `adeudado` (lo que suman todas, no solo la
+    página). Con `vienenEl` (AAAA-MM-DD), solo las de los alumnos con clase ese día en la sede por
+    su horario fijo (`inscriptosDelDia` de agenda, sin las canceladas): «Cobrar hoy» de Hoy.
 - Para otros módulos (`caja`, `asistencia`), con la `Transaccion` de `enContexto`:
   - `obtenerCuota(tx, id)`: la cuota vigente, o undefined.
   - `registrarPago(tx, { cuotaId, pagoId, en })`: la marca pagada una sola vez (la toma con
@@ -72,7 +74,7 @@ congelados al generarla. Cada fecha del horario fijo del alumno gasta una clase.
     centro): `generadas` y `generado` (las que empiezan en el período) e `impagas`, `adeudado` y
     `alumnosConDeuda` al cierre (empezaron hasta el último día y no estaban pagas al terminarlo,
     aunque se pagaran después). Sin las anuladas. Una sola consulta.
-- `rutasDeAbonos(abonos)`: `GET /abonos/planes`, `GET /abonos/cuotas/impagas?sede&pagina`,
+- `rutasDeAbonos(abonos)`: `GET /abonos/planes`, `GET /abonos/cuotas/impagas?sede&pagina&vienen`,
   `GET /alumnos/:id/cuotas` y `GET /alumnos/:id/abono?sede` (`abonos.ver`);
   `POST /abonos/planes`, `PUT /abonos/planes/:id`, `PUT`/`DELETE /abonos/planes/:id/baja` y
   `PUT`/`DELETE /abonos/planes/:id/sedes/:sedeId/precio` (`abonos.gestionar`);

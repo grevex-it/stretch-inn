@@ -54,6 +54,12 @@ interface CuotaImpaga extends Omit<Cuota, "pagadaEn" | "pagoId"> {
   alumno: { nombre: string; apellido: string; activo: boolean } | null;
 }
 
+/**
+ * Las impagas de una sede. Con `vienenEl` (AAAA-MM-DD), solo las de los alumnos con clase ese día
+ * en la sede, por su horario fijo («Cobrar hoy», 0028).
+ */
+export type FiltroDeImpagas = Pagina & { sedeId: string; vienenEl?: string };
+
 /** Una página de impagas y lo que suman todas (no solo la página). */
 export interface PaginaDeImpagas extends PaginaDe<CuotaImpaga> {
   adeudado: Dinero;
@@ -109,9 +115,7 @@ export interface RepositorioAbonos {
     filtro: Pagina & { alumnoId: string; sedeIds: readonly string[] },
   ): Promise<PaginaDe<Cuota>>;
   /** Sin pagar ni anular, la más vieja primero, con el total adeudado. */
-  cuotasImpagas(
-    filtro: Pagina & { sedeId: string },
-  ): Promise<PaginaDe<Cuota> & { adeudado: Dinero }>;
+  cuotasImpagas(filtro: FiltroDeImpagas): Promise<PaginaDe<Cuota> & { adeudado: Dinero }>;
   /** Hasta 100 alumnos del centro (personas), por id. */
   alumnos(ids: readonly string[]): Promise<Map<string, NonNullable<CuotaImpaga["alumno"]>>>;
   /** Los planes del centro con esos ids. */
@@ -206,6 +210,6 @@ export interface Abonos {
   /** Las impagas de la sede, la más vieja primero. */
   cuotasImpagas(
     quien: ContextoCentro,
-    filtro: Pagina & { sedeId: string },
+    filtro: FiltroDeImpagas,
   ): Promise<Resultado<PaginaDeImpagas, ErrorDeAbonos>>;
 }
