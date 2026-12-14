@@ -7,7 +7,8 @@ import estilos from "./Inicio.module.css";
 import { ResumenDelDia } from "./ResumenDelDia.tsx";
 import { AlumnosDeHoy, type ClasesPorFecha } from "./AlumnosDeHoy.tsx";
 import {
-  useCuotasSinPagar,
+  useCobrarHoy,
+  useCumpleanos,
   useDiaDeAsistencia,
   useIncompletos,
   useParaPagar,
@@ -90,8 +91,9 @@ function DelDia({
 }) {
   const turnos = datos.elementos.filter((turno) => turno.fecha === hoy);
   const dia = useDiaDeAsistencia(extras.sede, hoy, extras.veAsistencia).data;
-  const cuotas = useCuotasSinPagar(extras.sede, extras.veAbonos).data;
+  const cuotas = useCobrarHoy(extras.sede, hoy, extras.veAbonos).data;
   const incompletos = useIncompletos(extras.vePersonas).data;
+  const cumplen = useCumpleanos(hoy, extras.vePersonas).data;
   const vencimientos = useParaPagar(extras.sede, extras.veGastos).data;
   const hora = horaEn(zona);
   const clases: ClasesPorFecha = new Map(
@@ -111,7 +113,9 @@ function DelDia({
         {(cuotas || vencimientos || dia) && (
           <div className={estilos.costado}>
             <ParaHacerHoy cuotas={cuotas} vencimientos={vencimientos} />
-            {dia && <AlumnosDeHoy dia={dia} clases={clases} incompletos={incompletos} />}
+            {dia && (
+              <AlumnosDeHoy dia={dia} clases={clases} incompletos={incompletos} cumplen={cumplen} />
+            )}
           </div>
         )}
       </div>

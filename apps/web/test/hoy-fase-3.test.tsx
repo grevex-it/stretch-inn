@@ -1,5 +1,6 @@
 // Hoy con lo de la fase 3 (0028): quién está de viaje y cuándo vuelve, qué alumnos tienen datos
-// incompletos (celular o ficha médica) y lo que hay que pagar. Cada fila solo con su permiso.
+// incompletos (celular o ficha médica), quién cumple años y lo que hay que pagar. Cada fila solo
+// con su permiso.
 import { fireEvent, screen, within } from "@testing-library/react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { fechaLocal } from "../src/base/controles/ListaRemota.tsx";
@@ -50,6 +51,7 @@ function montarHoy(permisos: string[]) {
         recuperan: { total: 0, elementos: [] },
       },
     },
+    [`GET /api/alumnos?cumplen=${DIA.slice(5)}&pagina=1`]: pagina([alumno(ANA, "Lola", "Campos")]),
     "GET /api/alumnos?incompletos=si&pagina=1": pagina(
       [sinCelular, sinFicha, conTodo].map((a) => ({ ...a, fichaMedicaFirmada: a === sinCelular })),
     ),
@@ -126,4 +128,18 @@ it("con gastos.ver, «Para pagar» con lo que suma y cómo viene cada vencimient
   fireEvent.click(pagar);
   expect(within(hacer).getByText("vence 10/12 · igual que nov.")).toBeDefined();
   expect(within(hacer).getByText("vence 15/12 · ↑ 8% vs nov.")).toBeDefined();
+});
+
+it("con personas.ver, «Cumpleaños» dice quién cumple hoy", async () => {
+  montarHoy(["personas.ver"]);
+  const alumnos = await screen.findByRole("region", { name: "Alumnos hoy" });
+  const cumple = await within(alumnos).findByRole("button", { name: /Cumpleaños/ });
+  expect(texto(cumple)).toContain("Lola Campos cumple hoy");
+});
+
+it("sin personas.ver no muestra «Cumpleaños»", async () => {
+  montarHoy([]);
+  const alumnos = await screen.findByRole("region", { name: "Alumnos hoy" });
+  await within(alumnos).findByRole("button", { name: /De viaje/ });
+  expect(within(alumnos).queryByRole("button", { name: /Cumpleaños/ })).toBeNull();
 });
