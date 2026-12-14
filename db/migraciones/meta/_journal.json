@@ -393,6 +393,20 @@
       "when": 1797215797700,
       "tag": "20261214023637_aviso-de-viaje",
       "breakpoints": true
+    },
+    {
+      "idx": 56,
+      "version": "7",
+      "when": 1797217340093,
+      "tag": "20261214030220_vencimientos",
+      "breakpoints": true
+    },
+    {
+      "idx": 57,
+      "version": "7",
+      "when": 1797217344480,
+      "tag": "20261214030224_rls-vencimientos",
+      "breakpoints": true
     }
   ]
 }

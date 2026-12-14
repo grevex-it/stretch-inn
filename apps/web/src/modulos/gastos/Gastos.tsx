@@ -1,5 +1,5 @@
 // Pantalla Gastos, como en el diseño (0028): a la izquierda cargar un gasto (siempre a la vista)
-// y a la derecha los últimos, agrupados por día, con el total del período y «Filtrar» para
+// y a la derecha lo que hay que pagar (`ParaPagar.tsx`) y los últimos, agrupados por día, con el total del período y «Filtrar» para
 // elegirlo (el mes actual de entrada). En el celular, uno debajo del otro.
 import { paginaDeGastos } from "@app/contratos";
 import { useState } from "react";
@@ -11,6 +11,7 @@ import estilos from "./Gastos.module.css";
 import { GastosPorDia } from "./GastosPorDia.tsx";
 import { Trazo } from "./iconos.tsx";
 import { NuevoGasto } from "./NuevoGasto.tsx";
+import { ParaPagar } from "./ParaPagar.tsx";
 
 export function Gastos() {
   const permitido = usePermiso("gastos.ver");
@@ -28,7 +29,10 @@ export function Gastos() {
       ) : (
         <div className={estilos.columnas} key={centro.id + centro.sedeActiva}>
           <NuevoGasto sede={centro.sedeActiva} zona={centro.zonaHoraria} />
-          <GastosDeSede sede={centro.sedeActiva} zona={centro.zonaHoraria} />
+          <div className={estilos.costado}>
+            <ParaPagar sede={centro.sedeActiva} zona={centro.zonaHoraria} />
+            <GastosDeSede sede={centro.sedeActiva} zona={centro.zonaHoraria} />
+          </div>
         </div>
       )}
     </section>

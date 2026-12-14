@@ -6,7 +6,8 @@ Nivel: completo (`src/dominio/`, `src/aplicacion/`, `src/infraestructura/`, `src
 
 Los gastos de cada sede (0022): cargarlos sin cargar dos veces (clave de idempotencia, regla 7),
 anularlos con un motivo y verlos por período, con lo gastado. Lo que sale de la sede, no lo que
-entra.
+entra. Y lo que la sede tiene que pagar (Para pagar, 0028): vencimientos con concepto, monto,
+día y categoría; pagarlos carga el gasto.
 
 ## Fuera de alcance
 
@@ -32,9 +33,20 @@ entra.
   - `anular(quien, { id, motivo })`: no lo borra.
   - `delPeriodo(quien, { sedeId, desde, hasta, pagina, porPagina })`: los de la sede entre dos
     días (inclusive), el más nuevo primero, y `gastado` (sin los anulados).
+  - `cargarVencimiento(quien, { sedeId, concepto, monto, venceEl, categoria })` (`gastos.cargar`):
+    lo que hay que pagar y cuándo vence. Devuelve `{ id }`.
+  - `paraPagar(quien, { sedeId, pagina, porPagina })` (`gastos.ver`): los pendientes, el más
+    próximo primero, `aPagar` (lo que suman) y, en cada uno, `anterior` (`{ monto, venceEl }` del
+    último del mismo concepto en la sede, sin importar mayúsculas; null si es el primero). Una
+    consulta para la página y otra para el total.
+  - `pagarVencimiento(quien, { id, fecha, medio, claveIdempotencia })` (`gastos.cargar`): carga
+    el gasto (categoría y concepto del vencimiento) y lo marca pagado en la misma transacción.
+    Con la misma clave devuelve `{ gastoId, repetido: true }`; otro pago, `vencimiento-pagado`.
 - `rutasDeGastos(gastos)`: `POST /gastos` (`gastos.cargar`; 201, o 200 si se repite),
   `POST /gastos/:id/anulacion` (`gastos.anular`) y `GET /gastos?sede&desde&hasta&pagina`
-  (`gastos.ver`).
+  (`gastos.ver`). Para pagar: `POST /gastos/vencimientos` (`gastos.cargar`, 201),
+  `GET /gastos/vencimientos?sede&pagina` (`gastos.ver`) y `POST /gastos/vencimientos/:id/pago`
+  (`gastos.cargar`; 201, o 200 si se repite la clave; 409 si ya estaba pagado).
 - `gastadoEnPeriodo(tx, { sedes, desde, hasta })`: para los reportes, con la `Transaccion` de
   `enContexto` (RLS limita a las sedes visibles; el permiso lo controla quien llama). Lo gastado
   en cada sede pedida entre dos días (inclusive), en el orden pedido: `gastado` y `porCategoria`
@@ -66,6 +78,8 @@ entra.
 
 - **Gasto:** plata que sale de la sede (alquiler, luz, insumos, sueldos…).
 - **Lo gastado:** la suma de los gastos de un período, sin los anulados.
+- **Vencimiento:** algo que la sede tiene que pagar (alquiler, agua…) y el día en que vence.
+  Pagado, queda unido a su gasto. No se borra.
 
 ## Configuración por centro
 

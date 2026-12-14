@@ -166,9 +166,18 @@ export {
   paginaDeGastos,
   pedidoDeGasto,
   pedidoDeGastos,
+  pedidoDePagoDeVencimiento,
+  pedidoDeVencimiento,
+  pedidoParaPagar,
+  paginaParaPagar,
+  vencimiento,
+  vencimientoCargado,
+  vencimientoPagado,
   type Gasto,
   type PaginaDeGastos,
+  type PaginaParaPagar,
   type PedidoDeGasto,
+  type Vencimiento,
 } from "./gastos.ts";
 
 export { pedidoDeReporte, reporte, type Reporte } from "./reportes.ts";

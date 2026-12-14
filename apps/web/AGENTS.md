@@ -137,7 +137,11 @@ El panel del centro: React + TypeScript + Vite + TanStack Router y Query (ver
     medio (efectivo de entrada) y la fecha (hoy); queda vacío para cargar otro, con clave estable
     por contenido para reintentos. A la derecha, «Últimos gastos» de un período (mes actual por
     defecto; «Filtrar» abre Desde y Hasta): el total del período sin anulados y la lista paginada,
-    agrupada por día con su total (`GastosPorDia.tsx`). Cada gasto muestra el ícono de su
+    agrupada por día con su total (`GastosPorDia.tsx`). Arriba, «Para pagar» (`ParaPagar.tsx`):
+    los vencimientos pendientes de la sede con lo que suman, cada uno con su día y cómo viene
+    contra el anterior del mismo concepto (`comparar.ts`: «igual que nov.», «↑ 8% vs nov.»). Con
+    `gastos.cargar`, «Sumar vencimiento» y «Pagar» (elige el medio y carga el gasto de hoy, con
+    una clave por pago), cada uno en una hoja. Cada gasto muestra el ícono de su
     categoría y de su medio (`iconos.tsx`); «Más acciones» ofrece anular con motivo
     (`gastos.anular`), conservando el historial. El menú y la consulta requieren `gastos.ver`; en
     «Todas mis sedes» pide elegir una sede. El consolidado queda para reportes.

@@ -260,3 +260,10 @@
     flex-basis: auto;
   }
 }
+
+/* Para pagar arriba de los últimos gastos, en la misma columna. */
+.costado {
+  display: grid;
+  gap: var(--si-espacio-4);
+  min-inline-size: 0;
+}

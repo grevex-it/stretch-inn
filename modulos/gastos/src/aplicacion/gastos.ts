@@ -27,7 +27,7 @@ const CLAVE_USADA = falla("clave-usada", "Esa clave ya se usó en otro gasto: vo
 const enSede = (quien: ContextoCentro, permiso: Permiso, sedeId: string) =>
   puede(quien, permiso, id<"Sede">(sedeId));
 
-function registroDe(quien: ContextoCentro, en: Date): Registro {
+export function registroDe(quien: ContextoCentro, en: Date): Registro {
   const { actor } = quien;
   return actor.tipo === "usuario"
     ? { tipo: "usuario", id: actor.usuarioId, en }

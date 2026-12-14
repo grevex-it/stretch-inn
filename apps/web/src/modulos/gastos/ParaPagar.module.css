@@ -1,0 +1,113 @@
+/* Para pagar (0028): una tarjeta como «Últimos gastos», arriba de ella. */
+.seccion {
+  display: grid;
+  min-inline-size: 0;
+  overflow: hidden;
+  background: var(--si-superficie);
+  border: 1px solid var(--si-borde);
+  border-radius: var(--si-radio-lg);
+}
+
+.cabecera {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--si-espacio-3);
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--si-espacio-2) var(--si-espacio-3) var(--si-espacio-2) var(--si-espacio-5);
+  border-bottom: 1px solid var(--si-borde);
+}
+
+.titulo {
+  margin: 0;
+  font-size: var(--si-letra-media);
+  font-weight: 700;
+  color: var(--si-texto);
+}
+
+.mensaje,
+.total {
+  margin: 0;
+  padding: var(--si-espacio-4) var(--si-espacio-5);
+  color: var(--si-texto-medio);
+}
+
+.total {
+  display: flex;
+  gap: var(--si-espacio-3);
+  justify-content: space-between;
+  padding-block-end: var(--si-espacio-2);
+}
+
+.total strong {
+  font-variant-numeric: tabular-nums;
+  color: var(--si-texto);
+}
+
+.lista {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Concepto y detalle a la izquierda; monto y «Pagar» a la derecha. En el celular el botón baja. */
+.fila {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--si-espacio-2) var(--si-espacio-4);
+  align-items: center;
+  padding: var(--si-espacio-3) var(--si-espacio-5);
+  border-top: 1px solid var(--si-borde);
+}
+
+.concepto {
+  display: grid;
+  flex: 1 1 12rem;
+  min-inline-size: 0;
+  font-weight: var(--si-peso-medio);
+  color: var(--si-texto);
+}
+
+.detalle {
+  font-size: var(--si-letra-chica);
+  font-weight: var(--si-peso-normal);
+  color: var(--si-texto-suave);
+}
+
+.monto {
+  font-weight: var(--si-peso-fuerte);
+  font-variant-numeric: tabular-nums;
+  color: var(--si-texto);
+}
+
+.ayuda {
+  margin: 0;
+  color: var(--si-texto-medio);
+}
+
+.medios {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--si-espacio-2) var(--si-espacio-4);
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.medio {
+  display: flex;
+  gap: var(--si-espacio-2);
+  align-items: center;
+  min-block-size: 44px;
+}
+
+.medio input {
+  accent-color: var(--si-oliva-700);
+}
+
+.campo {
+  display: grid;
+  gap: var(--si-espacio-2);
+  font-weight: var(--si-peso-medio);
+}
