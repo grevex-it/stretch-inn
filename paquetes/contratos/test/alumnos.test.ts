@@ -33,6 +33,14 @@ describe("pedidoDeAlumnos", () => {
     });
   });
 
+  it("incompletos=si pide solo los que no tienen celular o ficha médica firmada", () => {
+    expect(pedidoDeAlumnos.parse({ incompletos: "si" })).toEqual({
+      pagina: 1,
+      porPagina: 50,
+      incompletos: true,
+    });
+  });
+
   it("una búsqueda vacía es como no buscar", () => {
     expect(pedidoDeAlumnos.parse({ buscar: "  " })).toEqual({ pagina: 1, porPagina: 50 });
   });
@@ -86,6 +94,13 @@ describe("fichaDeAlumno", () => {
     ).toBe("El nombre del contacto de emergencia es muy largo.");
   });
 
+  it("la ficha médica firmada es opcional: si viene, es sí o no", () => {
+    expect(fichaDeAlumno.parse({ ...ficha, fichaMedicaFirmada: true }).fichaMedicaFirmada).toBe(
+      true,
+    );
+    expect(fichaDeAlumno.safeParse({ ...ficha, fichaMedicaFirmada: "si" }).success).toBe(false);
+  });
+
   it("la edición lleva la versión que se vio", () => {
     expect(edicionDeAlumno.safeParse(ficha).success).toBe(false);
     expect(edicionDeAlumno.parse({ ...ficha, version: 3 })).toEqual({ ...ficha, version: 3 });
@@ -103,6 +118,7 @@ describe("alumno", () => {
       profeNombre: null,
       emergenciaNombre: null,
       emergenciaTelefono: null,
+      fichaMedicaFirmada: true,
       activo: true,
       bajaEn: null,
       pendienteDeCompletar: false,

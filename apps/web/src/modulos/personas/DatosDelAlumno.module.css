@@ -42,3 +42,30 @@
   outline: 2px solid var(--si-foco);
   outline-offset: 2px;
 }
+
+/* La casilla de la ficha médica: toda la fila se toca, con 48px de alto como los controles. */
+.casilla {
+  display: flex;
+  align-items: center;
+  gap: var(--si-espacio-3);
+  min-block-size: 48px;
+  font-weight: var(--si-peso-medio);
+  color: var(--si-texto);
+  cursor: pointer;
+}
+
+.casilla input {
+  inline-size: 20px;
+  block-size: 20px;
+  accent-color: var(--si-oliva-700);
+}
+
+.casilla > span {
+  display: grid;
+}
+
+.ayuda {
+  font-size: var(--si-letra-chica);
+  font-weight: var(--si-peso-normal);
+  color: var(--si-texto-suave);
+}

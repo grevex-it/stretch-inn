@@ -16,6 +16,8 @@ export interface Formulario {
   emergenciaTelefono: string;
   notas: string;
   email: string;
+  /** "si" si el centro tiene la ficha médica firmada, en papel (0028). */
+  fichaMedicaFirmada: string;
 }
 
 const VACIO: Formulario = {
@@ -31,6 +33,7 @@ const VACIO: Formulario = {
   emergenciaTelefono: "",
   notas: "",
   email: "",
+  fichaMedicaFirmada: "",
 };
 
 export function formularioDe(alumno: Alumno | undefined): Formulario {
@@ -44,10 +47,17 @@ export function formularioDe(alumno: Alumno | undefined): Formulario {
     numeroDeSocio: String(alumno.numeroDeSocio),
     fechaDeInicio: alumno.fechaDeInicio ?? "",
     profeId: alumno.profeId ?? "",
-    emergenciaNombre: alumno.emergenciaNombre ?? "",
-    emergenciaTelefono: alumno.emergenciaTelefono ?? "",
     notas: alumno.notas,
     email: alumno.email ?? "",
+    ...deEmergenciaYSalud(alumno),
+  };
+}
+
+function deEmergenciaYSalud(alumno: Alumno) {
+  return {
+    emergenciaNombre: alumno.emergenciaNombre ?? "",
+    emergenciaTelefono: alumno.emergenciaTelefono ?? "",
+    fichaMedicaFirmada: alumno.fichaMedicaFirmada ? "si" : "",
   };
 }
 
@@ -57,7 +67,7 @@ export function formularioDe(alumno: Alumno | undefined): Formulario {
  * (el siguiente del centro) y en la edición queda el que tenía.
  */
 export function fichaDe(formulario: Formulario): { ficha: FichaDeAlumno } | { error: string } {
-  const { numeroDeSocio, profeId, ...resto } = formulario;
+  const { numeroDeSocio, profeId, fichaMedicaFirmada, ...resto } = formulario;
   const numero = numeroDeSocio.trim();
   if (numero !== "" && !/^\d+$/.test(numero)) return { error: "Revisá el número de socio." };
   return {
@@ -65,6 +75,7 @@ export function fichaDe(formulario: Formulario): { ficha: FichaDeAlumno } | { er
       ...resto,
       ...(numero === "" ? {} : { numeroDeSocio: Number(numero) }),
       profeId: profeId === "" ? null : profeId,
+      fichaMedicaFirmada: fichaMedicaFirmada === "si",
     },
   };
 }

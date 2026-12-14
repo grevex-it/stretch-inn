@@ -86,6 +86,7 @@ describe("sumar alumno con la ficha completa", () => {
       emergenciaTelefono: "11 4444-5555",
       notas: "",
       email: "",
+      fichaMedicaFirmada: false,
     });
     expect(
       await screen.findByRole("heading", { name: "Observaciones y patologías" }),
@@ -216,5 +217,44 @@ describe("solo lectura", () => {
     expect(within(screen.getByRole("dialog")).getByText("Lore")).toBeDefined();
     expect(screen.queryByRole("button", { name: "Editar" })).toBeNull();
     expect(servidor.pedidos.some((p) => p.clave.startsWith("GET /api/alumnos/profes"))).toBe(false);
+  });
+});
+
+describe("ficha médica firmada (0028)", () => {
+  it("se ve en la ficha y se registra al editar", async () => {
+    const servidor = conAlumnos(EDITA, {
+      [`PUT /api/alumnos/${ANA}`]: { estado: 200, cuerpo: { version: 2 } },
+    });
+    const usuario = montarPanel();
+    await abrirAlumnos(usuario);
+    const ana = await screen.findByRole("row", { name: /Pérez, Ana/ });
+    await usuario.click(within(ana).getByRole("button", { name: /^Abrir la ficha/ }));
+    const ficha = screen.getByRole("dialog");
+    expect(within(ficha).getByText("Ficha médica")).toBeDefined();
+    expect(within(ficha).getByText("Falta firmarla")).toBeDefined();
+
+    await usuario.click(screen.getByRole("button", { name: "Editar" }));
+    const casilla = screen.getByRole("checkbox", { name: /Ficha médica firmada/ });
+    expect((casilla as HTMLInputElement).checked).toBe(false);
+    await usuario.click(casilla);
+    await usuario.click(screen.getByRole("button", { name: "Guardar" }));
+    await vi.waitFor(() => {
+      expect(
+        servidor.pedidos.find((p) => p.clave === `PUT /api/alumnos/${ANA}`)?.cuerpo,
+      ).toMatchObject({ fichaMedicaFirmada: true });
+    });
+  });
+
+  it("firmada, dice que el original está en papel", async () => {
+    conAlumnos(VE, {
+      "GET /api/alumnos?pagina=1": pagina([{ ...COMPLETA, fichaMedicaFirmada: true }]),
+    });
+    const usuario = montarPanel();
+    await abrirAlumnos(usuario);
+    const ana = await screen.findByRole("row", { name: /Pérez, Ana/ });
+    await usuario.click(within(ana).getByRole("button", { name: /^Abrir la ficha/ }));
+    expect(
+      within(screen.getByRole("dialog")).getByText("Firmada · original en papel"),
+    ).toBeDefined();
   });
 });

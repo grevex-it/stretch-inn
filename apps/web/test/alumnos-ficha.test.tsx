@@ -55,6 +55,7 @@ describe("sumar alumno", () => {
       telefono: "11 4444-0000",
       documento: "",
       email: "",
+      fichaMedicaFirmada: false,
       fechaNacimiento: "",
       fechaDeInicio: "",
       profeId: null,

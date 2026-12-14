@@ -54,6 +54,25 @@ function Contacto({ campo }: { campo: CampoDe }) {
   );
 }
 
+/** El original queda en papel: acá se registra que el centro lo tiene (0028). */
+function FichaMedica({ valor, alCambiar }: { valor: string; alCambiar: (valor: string) => void }) {
+  return (
+    <label className={estilos.casilla}>
+      <input
+        type="checkbox"
+        checked={valor === "si"}
+        onChange={(evento) => {
+          alCambiar(evento.target.checked ? "si" : "");
+        }}
+      />
+      <span>
+        Ficha médica firmada
+        <span className={estilos.ayuda}>El original queda en papel.</span>
+      </span>
+    </label>
+  );
+}
+
 interface Props {
   campo: CampoDe;
   alumno: Alumno | undefined;
@@ -84,6 +103,7 @@ export function DatosDelAlumno({ campo, alumno, soloLectura }: Props) {
         />
         <Contacto campo={campo} />
       </div>
+      <FichaMedica {...campo("fichaMedicaFirmada")} />
       <Notas {...campo("notas")} />
       <div className={estilos.columnas}>
         <Campo etiqueta="Email" tipo="email" opcional autoComplete="off" {...campo("email")} />

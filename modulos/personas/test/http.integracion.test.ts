@@ -104,6 +104,7 @@ describe("rutas de alumnos", () => {
       profeNombre: null,
       emergenciaNombre: null,
       emergenciaTelefono: null,
+      fichaMedicaFirmada: false,
       activo: true,
       bajaEn: null,
       pendienteDeCompletar: false,
@@ -156,6 +157,24 @@ describe("rutas de alumnos", () => {
     expect(vieja.statusCode).toBe(409);
     expect(repetido.json()).toMatchObject({ error: { codigo: "documento-repetido" } });
     expect(repetido.statusCode).toBe(409);
+  });
+
+  it("incompletos=si trae a quien le falta la ficha médica firmada, hasta que se registra", async () => {
+    const { servidor } = await app();
+    const id = await crear(servidor);
+    expect((await servidor.inject({ url: "/alumnos?incompletos=si" })).json()).toMatchObject({
+      total: 1,
+      elementos: [{ fichaMedicaFirmada: false }],
+    });
+    const firmada = await servidor.inject({
+      method: "PUT",
+      url: `/alumnos/${id}`,
+      payload: { ...ANA, version: 1, fichaMedicaFirmada: true },
+    });
+    expect(firmada.statusCode).toBe(200);
+    expect((await servidor.inject({ url: "/alumnos?incompletos=si" })).json()).toMatchObject({
+      total: 0,
+    });
   });
 
   it("baja y reactivación con 204; la baja sale de la lista salvo con bajas=si", async () => {
