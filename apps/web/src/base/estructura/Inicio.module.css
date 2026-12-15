@@ -63,10 +63,19 @@
   }
 }
 
+/* En la compu Hoy llena la pantalla: la ocupación del día, abajo, toma el alto que sobra. */
+@media (width >= 1024px) {
+  .inicio {
+    grid-template-rows: auto auto 1fr;
+    min-block-size: calc(100dvh - 2 * var(--si-espacio-8));
+  }
+}
+
 /* Notebook (ancha pero baja): menos aire entre bloques, para que Hoy entre sin bajar. */
 @media (width >= 1024px) and (height <= 800px) {
   .inicio {
     gap: var(--si-espacio-4);
+    min-block-size: calc(100dvh - var(--si-espacio-4) - var(--si-espacio-8));
   }
 
   /* La fecha al lado del título, en un renglón. */

@@ -16,6 +16,7 @@
 }
 
 .barras {
+  flex: 1;
   display: flex;
   gap: var(--si-espacio-2);
   margin: 0;
@@ -43,8 +44,11 @@
   display: flex;
   align-items: flex-end;
   inline-size: 28px;
-  /* Según el alto de la pantalla: en una notebook, Hoy entra entero sin bajar. */
-  block-size: clamp(40px, 6vh, 96px);
+  /* Crece con el alto que le sobra a Hoy, sin pasar de 240px; en una notebook, como mínimo
+     según el alto de la pantalla, para que entre entero sin bajar. */
+  flex: 1;
+  min-block-size: clamp(40px, 6vh, 96px);
+  max-block-size: 240px;
   overflow: hidden;
   background: var(--si-crema-200);
   border-radius: var(--si-radio-sm);
