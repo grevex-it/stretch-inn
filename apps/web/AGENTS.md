@@ -106,6 +106,13 @@ El panel del centro: React + TypeScript + Vite + TanStack Router y Query (ver
     (`CamasDeLaSede.tsx`, con `agenda.gestionar`): obligatorias desde el panel, son el cupo por
     defecto de una clase nueva. Si bajarlas deja afuera a fijos, lista todas las clases que lo
     impiden (`clases-de-la-sede.ts` recorre todas las páginas).
+    En la compu, con una sede, el horario fijo va en grilla (`HorarioFijo.tsx`,
+    `GrillaDeHorario.tsx`, `horario.ts`): un día por columna (el domingo solo si tiene clases) y una
+    hora por fila, cada clase con «8/8 · llena» y su barra (verde con lugar, ámbar llena), y arriba
+    «8 camas · 39 clases · 24 llenas». Tocar una clase abre al costado (debajo, sin ancho) su panel
+    (`PanelDeClase.tsx`): horario, estado, editar, inscribir, los inscriptos fijos (la ✕ saca a uno
+    tras confirmar) y «Dar de baja la clase». Con `agenda.gestionar`, un hueco «+» arma la clase
+    nueva en ese día y hora. En celular y tablet sigue la lista.
   - `asistencia/`: planilla de una fecha, marcar, avisos y recuperaciones, y las reglas de
     recuperación de la sede (`ReglasDeLaSede.tsx`, con `asistencia.configurar`, 0020), en una hoja.
     Al lado, «Avisar un viaje» (`AvisarViaje.tsx`, con `asistencia.avisar`, 0022): se busca el

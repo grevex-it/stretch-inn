@@ -10,6 +10,8 @@ import { useId, useState } from "react";
 import { ListaRemota, Resultados } from "../../base/controles/ListaRemota.tsx";
 import { usePermiso, useSesion } from "../../base/sesion.ts";
 import estilos from "./Agenda.module.css";
+import { useEsAngosta } from "../../base/estructura/pantalla.ts";
+import { HorarioFijo } from "./HorarioFijo.tsx";
 
 const dias = ["Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado", "Domingo"];
 
@@ -39,8 +41,17 @@ function AgendaDeSede({
   sedes: readonly { id: string; nombre: string }[];
 }) {
   const gestionar = usePermiso("agenda.gestionar");
+  const angosta = useEsAngosta();
   const [abierta, abrir] = useState<string>();
   const ruta = sede === "todas" ? "/agenda/clases" : "/agenda/clases?sede=" + sede;
+  // En la compu, con una sede, el horario fijo en grilla; en celular y tablet, la lista.
+  if (!angosta && sede !== "todas")
+    return (
+      <section className={estilos.agenda}>
+        <Encabezado sede={sede} gestionar={gestionar} zona={zona} />
+        <HorarioFijo sede={sede} gestionar={gestionar} />
+      </section>
+    );
   return (
     <section className={estilos.agenda}>
       <Encabezado sede={sede} gestionar={gestionar} zona={zona} />

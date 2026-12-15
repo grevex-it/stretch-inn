@@ -2,27 +2,56 @@ import { edicionDeClase, fichaDeClase, type Clase } from "@app/contratos";
 import { FormularioRemoto } from "../../base/controles/FormularioRemoto.tsx";
 import { useCamasDeSede } from "./CamasDeLaSede.tsx";
 
-export function EditarClase({ clase, sede }: { clase?: Clase; sede: string }) {
-  if (clase) return <Formulario clase={clase} sede={sede} />;
-  return <NuevaClase sede={sede} />;
+/** Sin clase, una nueva; `dia` y `hora` la arrancan en ese hueco del horario. */
+export function EditarClase({
+  clase,
+  sede,
+  dia,
+  hora,
+}: {
+  clase?: Clase;
+  sede: string;
+  dia?: number;
+  hora?: string;
+}) {
+  if (clase)
+    return <Formulario clase={clase} sede={sede} inicio={{ dia: clase.dia, hora: clase.hora }} />;
+  return <NuevaClase sede={sede} dia={dia} hora={hora} />;
 }
 
 /** El cupo de una clase nueva arranca en las camas de la sede; sin camas, vacío. */
-function NuevaClase({ sede }: { sede: string }) {
+function NuevaClase({
+  sede,
+  dia,
+  hora,
+}: {
+  sede: string;
+  dia: number | undefined;
+  hora: string | undefined;
+}) {
   const consulta = useCamasDeSede(sede);
   if (consulta.isPending) return <p role="status">Cargando…</p>;
   const camas = consulta.data?.camas ?? undefined;
-  return <Formulario key={camas ?? "sin-camas"} sede={sede} camas={camas} />;
+  return (
+    <Formulario
+      key={camas ?? "sin-camas"}
+      sede={sede}
+      camas={camas}
+      inicio={{ dia: dia ?? 1, hora: hora ?? "" }}
+    />
+  );
 }
 
 function Formulario({
   clase,
   sede,
   camas,
+  inicio,
 }: {
   clase?: Clase;
   sede: string;
   camas?: number | undefined;
+  inicio?: { dia: number; hora: string };
 }) {
   return (
     <FormularioRemoto
@@ -34,10 +63,10 @@ function Formulario({
         Nombre de la clase
         <input name="nombre" required maxLength={100} defaultValue={clase?.nombre} />
       </label>
-      <Dia dia={clase?.dia} />
+      <Dia dia={inicio?.dia} />
       <label>
         Hora
-        <input name="hora" type="time" required defaultValue={clase?.hora} />
+        <input name="hora" type="time" required defaultValue={inicio?.hora} />
       </label>
       <label>
         Duración en minutos

@@ -1,0 +1,136 @@
+/* Pares de color controlados por el test de @app/ui. */
+.panel {
+  display: grid;
+  gap: var(--si-espacio-4);
+  padding: var(--si-espacio-5);
+  background: var(--si-superficie);
+  border: 1px solid var(--si-borde);
+  border-radius: var(--si-radio-lg);
+}
+
+.cabeza {
+  display: flex;
+  justify-content: space-between;
+  align-items: start;
+  gap: var(--si-espacio-3);
+}
+
+.titulo {
+  margin: 0;
+  font-size: var(--si-letra-titulo);
+  font-weight: var(--si-peso-fuerte);
+}
+
+.cuando {
+  margin: var(--si-espacio-1) 0 0;
+  color: var(--si-texto-suave);
+}
+
+.estado {
+  justify-self: start;
+  margin: 0;
+  padding: var(--si-espacio-1) var(--si-espacio-3);
+  font-size: var(--si-letra-chica);
+  font-weight: var(--si-peso-medio);
+  color: var(--si-ok-texto);
+  background: var(--si-ok-fondo);
+  border-radius: var(--si-radio-pildora);
+}
+
+.llena {
+  color: var(--si-alerta-texto);
+  background: var(--si-alerta-fondo);
+}
+
+.inscriptos {
+  display: grid;
+  gap: var(--si-espacio-2);
+  padding-block-start: var(--si-espacio-4);
+  border-block-start: 1px solid var(--si-borde);
+}
+
+.inscriptos ul {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.subtitulo {
+  margin: 0;
+  font-size: var(--si-letra-chica);
+  font-weight: var(--si-peso-medio);
+  color: var(--si-texto-suave);
+}
+
+.vacio {
+  margin: 0;
+  color: var(--si-texto-suave);
+}
+
+.inscripto {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--si-espacio-3);
+  padding-block: var(--si-espacio-2);
+  border-block-end: 1px solid var(--si-borde);
+}
+
+.iniciales {
+  display: grid;
+  flex: none;
+  place-items: center;
+  inline-size: 32px;
+  block-size: 32px;
+  font-size: var(--si-letra-chica);
+  font-weight: var(--si-peso-fuerte);
+  color: var(--si-ok-texto);
+  background: var(--si-ok-fondo);
+  border-radius: 50%;
+}
+
+.alumno {
+  flex: 1;
+  min-inline-size: 0;
+}
+
+.fijo {
+  font-size: var(--si-letra-chica);
+  color: var(--si-texto-suave);
+}
+
+.quitar {
+  display: grid;
+  place-items: center;
+  inline-size: 36px;
+  block-size: 36px;
+  padding: 0;
+  color: var(--si-texto-suave);
+  cursor: pointer;
+  background: transparent;
+  border: 0;
+  border-radius: var(--si-radio-sm);
+}
+
+.quitar:hover {
+  background: var(--si-crema-50);
+}
+
+.quitar:focus-visible {
+  outline: 2px solid var(--si-foco);
+  outline-offset: 2px;
+}
+
+.confirmar {
+  display: flex;
+  flex-basis: 100%;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--si-espacio-2);
+}
+
+.confirmar p {
+  flex-basis: 100%;
+  margin: 0;
+}

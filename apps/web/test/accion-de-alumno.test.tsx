@@ -2,10 +2,20 @@
 // ni alumno elegido, para no dejar «Confirmar» listo para repetir, y avisa con quién se hizo. Si la
 // API lo rechaza, queda como estaba, con el motivo. Se prueba desde Agenda > Inscribir alumno.
 import { screen } from "@testing-library/react";
-import { afterEach, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { alumno, pagina } from "./alumnos-datos.ts";
 import { enCentro, montarPanel, NORTE } from "./render.tsx";
 import { servidorFalso, type Respuesta } from "./servidor-falso.ts";
+
+// «Ver inscriptos» es de la lista de clases, la vista de celular y tablet.
+beforeEach(() => {
+  vi.stubGlobal("matchMedia", (consulta: string) => ({
+    matches: consulta.includes("max-width"),
+    media: consulta,
+    addEventListener: () => undefined,
+    removeEventListener: () => undefined,
+  }));
+});
 
 afterEach(() => {
   vi.unstubAllGlobals();
@@ -40,6 +50,7 @@ async function abrirInscriptos(alInscribir: Respuesta = { estado: 201, cuerpo: {
     [`POST ${INSCRIPTOS}`]: alInscribir,
   });
   const usuario = montarPanel();
+  await usuario.click(await screen.findByRole("button", { name: "Más" }));
   await usuario.click(await screen.findByRole("link", { name: "Agenda" }));
   await usuario.click(await screen.findByRole("button", { name: "Ver inscriptos" }));
   return { servidor, usuario };

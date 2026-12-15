@@ -2,9 +2,19 @@
 // de la lista: con muchos horarios quedarían lejos de la clase tocada. Una clase abierta a la vez;
 // tocar de nuevo «Ver inscriptos» los cierra.
 import { screen, within } from "@testing-library/react";
-import { afterEach, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { enCentro, montarPanel, NORTE } from "./render.tsx";
 import { servidorFalso } from "./servidor-falso.ts";
+
+// La lista de clases es la vista de celular y tablet: en la compu va el horario en grilla.
+beforeEach(() => {
+  vi.stubGlobal("matchMedia", (consulta: string) => ({
+    matches: consulta.includes("max-width"),
+    media: consulta,
+    addEventListener: () => undefined,
+    removeEventListener: () => undefined,
+  }));
+});
 
 afterEach(() => {
   vi.unstubAllGlobals();
@@ -69,6 +79,7 @@ async function abrirAgenda() {
     [`GET /api/agenda/clases/${TARDE}/inscriptos?pagina=1`]: inscriptos(TARDE, "Beto"),
   });
   const usuario = montarPanel();
+  await usuario.click(await screen.findByRole("button", { name: "Más" }));
   await usuario.click(await screen.findByRole("link", { name: "Agenda" }));
   return usuario;
 }

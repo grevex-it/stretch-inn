@@ -134,7 +134,7 @@ it("sin agenda.gestionar, o con todas las sedes, no aparecen las camas", async (
   });
   const usuario = montarPanel();
   await usuario.click(await screen.findByRole("link", { name: "Agenda" }));
-  expect(await screen.findByText("No hay resultados.")).toBeDefined();
+  expect(await screen.findByText("La sede todavía no tiene clases.")).toBeDefined();
   expect(screen.queryByText("Camas de la sede")).toBeNull();
 });
 

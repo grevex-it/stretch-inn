@@ -1,0 +1,210 @@
+/* Pares de color controlados por el test de @app/ui. */
+.horario {
+  display: grid;
+  gap: var(--si-espacio-4);
+  container: horario / inline-size;
+}
+
+.leyenda {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  align-items: center;
+  gap: var(--si-espacio-2) var(--si-espacio-4);
+  margin: 0;
+  font-size: var(--si-letra-chica);
+  color: var(--si-texto-suave);
+}
+
+.conLugar,
+.conLlena {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--si-espacio-2);
+}
+
+.conLugar::before,
+.conLlena::before {
+  inline-size: 10px;
+  block-size: 10px;
+  content: "";
+  background: var(--si-serie-1);
+  border-radius: 3px;
+}
+
+.conLlena::before {
+  background: var(--si-serie-2);
+}
+
+/* La grilla y el panel lado a lado si hay ancho; si no, el panel debajo. */
+.cuerpo {
+  display: grid;
+  gap: var(--si-espacio-6);
+  align-items: start;
+}
+
+@container horario (inline-size >= 60rem) {
+  .cuerpo {
+    grid-template-columns: minmax(0, 1fr) 20rem;
+  }
+}
+
+/* Al costado, el panel acompaña la grilla al bajar. */
+.lado {
+  position: sticky;
+  inset-block-start: var(--si-espacio-4);
+}
+
+.tarjeta {
+  overflow-x: auto;
+  padding: var(--si-espacio-3);
+  background: var(--si-superficie);
+  border: 1px solid var(--si-borde);
+  border-radius: var(--si-radio-lg);
+}
+
+.grilla {
+  inline-size: 100%;
+  table-layout: fixed;
+  border-collapse: separate;
+  border-spacing: var(--si-espacio-2);
+}
+
+.grilla th {
+  font-size: var(--si-letra-chica);
+  font-weight: var(--si-peso-medio);
+  color: var(--si-texto-suave);
+}
+
+.grilla .esquina {
+  inline-size: 3.5rem;
+}
+
+.grilla tbody th {
+  padding-block-start: var(--si-espacio-3);
+  text-align: start;
+  vertical-align: top;
+  font-variant-numeric: tabular-nums;
+}
+
+.grilla td {
+  vertical-align: top;
+}
+
+.celda {
+  display: grid;
+  gap: var(--si-espacio-1);
+}
+
+.clase,
+.hueco,
+.vacio {
+  inline-size: 100%;
+  min-block-size: 68px;
+  border-radius: var(--si-radio-md);
+}
+
+.clase {
+  display: grid;
+  gap: var(--si-espacio-1);
+  padding: var(--si-espacio-2);
+  font: inherit;
+  font-size: var(--si-letra-chica);
+  color: var(--si-texto);
+  text-align: start;
+  cursor: pointer;
+  background: var(--si-superficie);
+  border: 1px solid var(--si-borde);
+}
+
+.clase:hover {
+  background: var(--si-crema-50);
+}
+
+.clase[aria-pressed="true"] {
+  border-color: var(--si-oliva-700);
+  box-shadow: inset 0 0 0 1px var(--si-oliva-700);
+}
+
+.nombre,
+.cuenta {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.nombre {
+  font-weight: var(--si-peso-fuerte);
+}
+
+.cuenta {
+  font-variant-numeric: tabular-nums;
+  color: var(--si-texto-suave);
+}
+
+.barra {
+  display: block;
+  block-size: 4px;
+  overflow: hidden;
+  background: var(--si-crema-200);
+  border-radius: var(--si-radio-pildora);
+}
+
+.relleno {
+  display: block;
+  block-size: 100%;
+  background: var(--si-serie-1);
+}
+
+.llena {
+  background: var(--si-serie-2);
+}
+
+.hueco {
+  display: grid;
+  place-items: center;
+  color: var(--si-texto-suave);
+  cursor: pointer;
+  background: transparent;
+  border: 1px dashed var(--si-borde-control);
+}
+
+.hueco:hover,
+.hueco[aria-pressed="true"] {
+  background: var(--si-superficie);
+}
+
+.hueco[aria-pressed="true"] {
+  border-style: solid;
+  border-color: var(--si-oliva-700);
+}
+
+.vacio {
+  border: 1px dashed var(--si-borde);
+}
+
+.clase:focus-visible,
+.hueco:focus-visible {
+  outline: 2px solid var(--si-foco);
+  outline-offset: 2px;
+}
+
+.pista {
+  margin: 0;
+  color: var(--si-texto-suave);
+}
+
+.nueva {
+  display: grid;
+  gap: var(--si-espacio-3);
+  padding: var(--si-espacio-5);
+  background: var(--si-superficie);
+  border: 1px solid var(--si-borde);
+  border-radius: var(--si-radio-lg);
+}
+
+.tituloNueva {
+  margin: 0;
+  font-size: var(--si-letra-grande);
+  font-weight: var(--si-peso-fuerte);
+}

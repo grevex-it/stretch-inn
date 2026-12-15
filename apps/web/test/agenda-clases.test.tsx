@@ -1,9 +1,19 @@
 // Cada clase en Agenda: primero el nombre y el dato (día, hora, duración, sede, lugares y estado);
 // después, en una misma fila, «Editar clase» y «Ver inscriptos».
 import { screen } from "@testing-library/react";
-import { afterEach, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { enCentro, montarPanel, NORTE } from "./render.tsx";
 import { servidorFalso } from "./servidor-falso.ts";
+
+// La lista de clases es la vista de celular y tablet: en la compu va el horario en grilla.
+beforeEach(() => {
+  vi.stubGlobal("matchMedia", (consulta: string) => ({
+    matches: consulta.includes("max-width"),
+    media: consulta,
+    addEventListener: () => undefined,
+    removeEventListener: () => undefined,
+  }));
+});
 
 afterEach(() => {
   vi.unstubAllGlobals();
@@ -42,6 +52,7 @@ it("muestra el dato de la clase debajo del nombre y las dos acciones juntas", as
     },
   });
   const usuario = montarPanel();
+  await usuario.click(await screen.findByRole("button", { name: "Más" }));
   await usuario.click(await screen.findByRole("link", { name: "Agenda" }));
   const clase = (await screen.findByText("Stretching")).closest("li");
   expect(clase?.textContent).toMatch(
