@@ -95,6 +95,26 @@
   display: grid;
 }
 
+/* «Ver N más»: un enlace de texto debajo de la lista, alineado con ella, con alto para el dedo. */
+.verMas {
+  min-block-size: 44px;
+  margin: calc(-1 * var(--si-espacio-2)) 0 var(--si-espacio-2)
+    calc(36px + var(--si-espacio-4) + var(--si-espacio-3) - var(--si-espacio-2));
+  padding: 0 var(--si-espacio-2);
+  font: inherit;
+  font-weight: var(--si-peso-fuerte);
+  color: var(--si-oliva-900);
+  background: transparent;
+  border: 0;
+  border-radius: var(--si-radio-md);
+  cursor: pointer;
+}
+
+.verMas:focus-visible {
+  outline: 2px solid var(--si-foco);
+  outline-offset: 2px;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .flecha {
     transition: none;

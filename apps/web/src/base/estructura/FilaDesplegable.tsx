@@ -1,4 +1,5 @@
-// Una fila de Hoy que se despliega (0028): título, detalle y cantidad, y al tocarla, la lista.
+// Una fila de Hoy que se despliega (0028): título, detalle y cantidad, y al tocarla, la lista:
+// tres a la vista y «Ver N más» para el resto.
 import { useId, useState, type ReactNode } from "react";
 import estilos from "./FilaDesplegable.module.css";
 
@@ -7,6 +8,8 @@ export interface Renglon {
   principal: string;
   secundario: string;
 }
+
+const A_LA_VISTA = 3;
 
 interface Props {
   titulo: string;
@@ -42,15 +45,36 @@ export function FilaDesplegable({ titulo, detalle, cantidad, renglones, icono }:
           <path d="m6 9 6 6 6-6" />
         </svg>
       </button>
-      {abierta && (
-        <ul id={lista} className={estilos.lista}>
-          {renglones.map((renglon) => (
-            <li key={renglon.id}>
-              <span>{renglon.principal}</span>
-              <span className={estilos.secundario}>{renglon.secundario}</span>
-            </li>
-          ))}
-        </ul>
+      {abierta && <Lista id={lista} renglones={renglones} />}
+    </div>
+  );
+}
+
+function Lista({ id, renglones }: { id: string; renglones: Renglon[] }) {
+  const [todos, setTodos] = useState(false);
+  const resto = renglones.length - A_LA_VISTA;
+  const visibles = todos ? renglones : renglones.slice(0, A_LA_VISTA);
+  return (
+    <div id={id}>
+      <ul className={estilos.lista}>
+        {visibles.map((renglon) => (
+          <li key={renglon.id}>
+            <span>{renglon.principal}</span>
+            <span className={estilos.secundario}>{renglon.secundario}</span>
+          </li>
+        ))}
+      </ul>
+      {resto > 0 && (
+        <button
+          type="button"
+          className={estilos.verMas}
+          aria-expanded={todos}
+          onClick={() => {
+            setTodos(!todos);
+          }}
+        >
+          {todos ? "Ver menos" : `Ver ${String(resto)} más`}
+        </button>
       )}
     </div>
   );
