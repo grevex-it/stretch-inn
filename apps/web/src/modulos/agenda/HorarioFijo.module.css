@@ -5,37 +5,6 @@
   container: horario / inline-size;
 }
 
-.leyenda {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: flex-end;
-  align-items: center;
-  gap: var(--si-espacio-2) var(--si-espacio-4);
-  margin: 0;
-  font-size: var(--si-letra-chica);
-  color: var(--si-texto-suave);
-}
-
-.conLugar,
-.conLlena {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--si-espacio-2);
-}
-
-.conLugar::before,
-.conLlena::before {
-  inline-size: 10px;
-  block-size: 10px;
-  content: "";
-  background: var(--si-serie-1);
-  border-radius: 3px;
-}
-
-.conLlena::before {
-  background: var(--si-serie-2);
-}
-
 /* La grilla y el panel lado a lado si hay ancho; si no, el panel debajo. */
 .cuerpo {
   display: grid;

@@ -20,6 +20,14 @@
   justify-content: space-between;
 }
 
+/* El título y, en la compu, el resumen del horario a su lado. */
+.cabecera {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--si-espacio-2) var(--si-espacio-6);
+}
+
 /* Los ajustes de la sede (camas, profes), secundarios y en una fila. */
 .ajustes {
   display: flex;

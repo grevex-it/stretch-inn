@@ -2,40 +2,23 @@
 // (debajo si no hay ancho), el panel de lo elegido: una clase o un hueco donde crear una.
 import type { Clase } from "@app/contratos";
 import { useEffect, useRef, useState } from "react";
-import { useConsultaDelOrigen } from "../../base/origen.ts";
-import { useCamasDeSede } from "./CamasDeLaSede.tsx";
-import { todasLasClases } from "./clases-de-la-sede.ts";
+import { useClasesDeLaSede } from "./clases-de-la-sede.ts";
 import { EditarClase } from "./EditarClase.tsx";
 import { GrillaDeHorario, type Eleccion } from "./GrillaDeHorario.tsx";
-import { DIAS, horarioDe, resumenDelHorario } from "./horario.ts";
+import { DIAS, horarioDe } from "./horario.ts";
 import estilos from "./HorarioFijo.module.css";
 import { PanelDeClase } from "./PanelDeClase.tsx";
 
 export function HorarioFijo({ sede, gestionar }: { sede: string; gestionar: boolean }) {
-  const consulta = useConsultaDelOrigen({
-    queryKey: ["/agenda/clases", sede, "todas"],
-    queryFn: (origen) => todasLasClases(sede, origen),
-  });
-  const camas = useCamasDeSede(sede).data?.camas ?? null;
+  const consulta = useClasesDeLaSede(sede);
   const [eleccion, elegir] = useState<Eleccion>();
-  const lado = useRef<HTMLDivElement>(null);
-  // Sin ancho para el costado, el panel queda debajo de la grilla: se lo trae a la vista.
-  useEffect(() => {
-    const caja = lado.current?.getBoundingClientRect();
-    if (eleccion !== undefined && caja !== undefined && caja.top > window.innerHeight)
-      window.scrollBy({ top: caja.top - window.innerHeight / 2, behavior: "smooth" });
-  }, [eleccion]);
+  const lado = useALaVista(eleccion);
   if (consulta.isPending) return <p role="status">Cargando…</p>;
   if (consulta.isError) return <p role="alert">No se pudo cargar el horario.</p>;
   const clases = consulta.data;
   const horario = horarioDe(clases);
   return (
     <div className={estilos.horario}>
-      <p className={estilos.leyenda}>
-        <span className={estilos.conLugar}>Con lugar</span>
-        <span className={estilos.conLlena}>Llena</span>
-        <span>{resumenDelHorario(clases, camas)}</span>
-      </p>
       <div className={estilos.cuerpo}>
         <div className={estilos.tarjeta}>
           {horario.horas.length === 0 && !gestionar ? (
@@ -55,6 +38,17 @@ export function HorarioFijo({ sede, gestionar }: { sede: string; gestionar: bool
       </div>
     </div>
   );
+}
+
+/** Sin ancho para el costado, el panel queda debajo de la grilla: al elegir, se lo trae a la vista. */
+function useALaVista(eleccion: Eleccion | undefined) {
+  const lado = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const caja = lado.current?.getBoundingClientRect();
+    if (eleccion !== undefined && caja !== undefined && caja.top > window.innerHeight)
+      window.scrollBy({ top: caja.top - window.innerHeight / 2, behavior: "smooth" });
+  }, [eleccion]);
+  return lado;
 }
 
 function Elegido({

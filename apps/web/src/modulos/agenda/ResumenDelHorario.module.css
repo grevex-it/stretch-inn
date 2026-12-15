@@ -1,0 +1,43 @@
+/* Una sola línea de datos al lado del título; las cuentas de la grilla llevan su color. Pares de
+   color controlados por el test de @app/ui. */
+.resumen {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--si-espacio-1) var(--si-espacio-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--si-letra-chica);
+  font-variant-numeric: tabular-nums;
+  color: var(--si-texto-suave);
+}
+
+/* Un separador fino entre lo que es leyenda (con color) y el resto de los datos. */
+.llenas {
+  padding-inline-end: var(--si-espacio-4);
+  border-inline-end: 1px solid var(--si-borde);
+}
+
+.color {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--si-espacio-2);
+  font-weight: var(--si-peso-medio);
+  color: var(--si-texto);
+}
+
+.color::before {
+  inline-size: 10px;
+  block-size: 10px;
+  content: "";
+  border-radius: 3px;
+}
+
+.conLugar::before {
+  background: var(--si-serie-1);
+}
+
+.llenas::before {
+  background: var(--si-serie-2);
+}

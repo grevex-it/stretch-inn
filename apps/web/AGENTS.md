@@ -108,8 +108,9 @@ El panel del centro: React + TypeScript + Vite + TanStack Router y Query (ver
     impiden (`clases-de-la-sede.ts` recorre todas las páginas).
     En la compu, con una sede, el horario fijo va en grilla (`HorarioFijo.tsx`,
     `GrillaDeHorario.tsx`, `horario.ts`): un día por columna (el domingo solo si tiene clases) y una
-    hora por fila, cada clase con «8/8 · llena» y su barra (verde con lugar, ámbar llena), y arriba
-    «8 camas · 39 clases · 24 llenas». Tocar una clase abre al costado (debajo, sin ancho) su panel
+    hora por fila, cada clase con «8/8 · llena» y su barra (verde con lugar, ámbar llena). Al lado
+    del título, `ResumenDelHorario.tsx` hace de leyenda: «● 0 con lugar ● 45 llenas | 45 clases
+    8 camas», cada cuenta con el color de la grilla. Tocar una clase abre al costado (debajo, sin ancho) su panel
     (`PanelDeClase.tsx`): horario, estado, editar, inscribir, los inscriptos fijos (la ✕ saca a uno
     tras confirmar) y «Dar de baja la clase». Con `agenda.gestionar`, un hueco «+» arma la clase
     nueva en ese día y hora. En celular y tablet sigue la lista.

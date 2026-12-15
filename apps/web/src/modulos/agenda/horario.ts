@@ -39,18 +39,15 @@ export function estaLlena(clase: Pick<Clase, "inscriptos" | "cupo">): boolean {
   return clase.inscriptos >= clase.cupo;
 }
 
-function contar(cantidad: number, singular: string, plural: string): string {
+export function contar(cantidad: number, singular: string, plural: string): string {
   return `${String(cantidad)} ${cantidad === 1 ? singular : plural}`;
 }
 
-/** «8 camas · 39 clases · 24 llenas»: sin camas cargadas, solo las clases. */
-export function resumenDelHorario(clases: Clase[], camas: number | null): string {
+/** Cuántas clases activas hay, y de ellas cuántas con lugar y cuántas llenas. */
+export function cuentasDelHorario(clases: Clase[]) {
   const activas = clases.filter((clase) => clase.activa);
-  const partes = [
-    contar(activas.length, "clase", "clases"),
-    contar(activas.filter(estaLlena).length, "llena", "llenas"),
-  ];
-  return [...(camas === null ? [] : [contar(camas, "cama", "camas")]), ...partes].join(" · ");
+  const llenas = activas.filter(estaLlena).length;
+  return { clases: activas.length, llenas, conLugar: activas.length - llenas };
 }
 
 /** «Todos los martes · 08:00 · 60 min». */

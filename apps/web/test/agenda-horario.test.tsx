@@ -84,7 +84,14 @@ it("muestra el horario fijo como grilla día × hora con la ocupación de cada c
   expect(
     within(grilla).getByRole("button", { name: "Movilidad, miércoles 08:00: 5 de 8" }),
   ).toBeDefined();
-  expect(await screen.findByText("8 camas · 3 clases · 1 llena")).toBeDefined();
+  // El resumen es la leyenda: cada cuenta con su color, al lado del título de la página.
+  const titulo = screen.getByRole("heading", { level: 1, name: "Agenda" });
+  const resumen = await screen.findByRole("list", { name: "Resumen del horario" });
+  expect(titulo.parentElement?.contains(resumen)).toBe(true);
+  const partes = within(resumen)
+    .getAllByRole("listitem")
+    .map((parte) => parte.textContent);
+  expect(partes).toEqual(["2 con lugar", "1 llena", "3 clases", "8 camas"]);
 });
 
 it("al tocar una clase muestra su panel con el horario, el estado y los inscriptos fijos", async () => {

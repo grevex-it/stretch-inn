@@ -6,12 +6,13 @@ import { AccionEnHoja } from "../../base/controles/Hoja.tsx";
 import { CamasDeLaSede } from "./CamasDeLaSede.tsx";
 import { EditarClase } from "./EditarClase.tsx";
 import { paginaDeClases, paginaDeInscriptos } from "@app/contratos";
-import { useId, useState } from "react";
+import { useId, useState, type ReactNode } from "react";
 import { ListaRemota, Resultados } from "../../base/controles/ListaRemota.tsx";
 import { usePermiso, useSesion } from "../../base/sesion.ts";
 import estilos from "./Agenda.module.css";
 import { useEsAngosta } from "../../base/estructura/pantalla.ts";
 import { HorarioFijo } from "./HorarioFijo.tsx";
+import { ResumenDelHorario } from "./ResumenDelHorario.tsx";
 
 const dias = ["Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado", "Domingo"];
 
@@ -46,12 +47,7 @@ function AgendaDeSede({
   const ruta = sede === "todas" ? "/agenda/clases" : "/agenda/clases?sede=" + sede;
   // En la compu, con una sede, el horario fijo en grilla; en celular y tablet, la lista.
   if (!angosta && sede !== "todas")
-    return (
-      <section className={estilos.agenda}>
-        <Encabezado sede={sede} gestionar={gestionar} zona={zona} />
-        <HorarioFijo sede={sede} gestionar={gestionar} />
-      </section>
-    );
+    return <AgendaEnGrilla sede={sede} gestionar={gestionar} zona={zona} />;
   return (
     <section className={estilos.agenda}>
       <Encabezado sede={sede} gestionar={gestionar} zona={zona} />
@@ -118,24 +114,65 @@ function Inscriptos({ clase, id }: { clase: Clase; id: string }) {
   );
 }
 
+/** La agenda de la compu: el resumen del horario al lado del título y debajo la grilla. */
+function AgendaEnGrilla({
+  sede,
+  gestionar,
+  zona,
+}: {
+  sede: string;
+  gestionar: boolean;
+  zona: string;
+}) {
+  return (
+    <section className={estilos.agenda}>
+      <Titulo sede={sede} gestionar={gestionar} resumen={<ResumenDelHorario sede={sede} />} />
+      {gestionar && <Ajustes sede={sede} zona={zona} />}
+      <HorarioFijo sede={sede} gestionar={gestionar} />
+    </section>
+  );
+}
+
 function Encabezado({ sede, gestionar, zona }: { sede: string; gestionar: boolean; zona: string }) {
   return (
     <>
-      <div className={estilos.encabezado}>
+      <Titulo sede={sede} gestionar={gestionar} />
+      {gestionar && sede !== "todas" && <Ajustes sede={sede} zona={zona} />}
+    </>
+  );
+}
+
+function Titulo({
+  sede,
+  gestionar,
+  resumen,
+}: {
+  sede: string;
+  gestionar: boolean;
+  resumen?: ReactNode;
+}) {
+  return (
+    <div className={estilos.encabezado}>
+      <div className={estilos.cabecera}>
         <h1 className={estilos.titulo}>Agenda</h1>
-        {gestionar && sede !== "todas" && (
-          <AccionEnHoja etiqueta="Nueva clase" principal>
-            <EditarClase sede={sede} />
-          </AccionEnHoja>
-        )}
+        {resumen}
       </div>
       {gestionar && sede !== "todas" && (
-        <div className={estilos.ajustes}>
-          <CamasDeLaSede sede={sede} />
-          <ProfesDeAgenda sede={sede} zona={zona} />
-        </div>
+        <AccionEnHoja etiqueta="Nueva clase" principal>
+          <EditarClase sede={sede} />
+        </AccionEnHoja>
       )}
-    </>
+    </div>
+  );
+}
+
+/** Los ajustes de la sede (camas y profes), en una fila de botones. */
+function Ajustes({ sede, zona }: { sede: string; zona: string }) {
+  return (
+    <div className={estilos.ajustes}>
+      <CamasDeLaSede sede={sede} />
+      <ProfesDeAgenda sede={sede} zona={zona} />
+    </div>
   );
 }
 
