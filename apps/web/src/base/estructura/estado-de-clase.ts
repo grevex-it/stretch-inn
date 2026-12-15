@@ -20,8 +20,8 @@ export function estadosDeClases(turnos: Turno[], ahora: string): Map<string, Est
   return estados;
 }
 
-/** Cuántas clases quedan a la vista: la de ahora (o la que sigue) y las dos siguientes. */
-const A_LA_VISTA = 3;
+/** Cuántas clases quedan a la vista: la de ahora (o la que sigue) y las cuatro siguientes. */
+const A_LA_VISTA = 5;
 
 export interface PartesDelDia {
   anteriores: Turno[];

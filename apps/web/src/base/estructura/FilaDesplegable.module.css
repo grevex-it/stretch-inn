@@ -120,3 +120,11 @@
     transition: none;
   }
 }
+
+/* Notebook (ancha pero baja): filas más bajas, para que Hoy entre entero sin bajar. */
+@media (width >= 1024px) and (height <= 800px) {
+  .boton {
+    min-block-size: 48px;
+    padding-block: var(--si-espacio-1);
+  }
+}

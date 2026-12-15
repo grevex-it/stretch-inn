@@ -1,6 +1,8 @@
 /* Pares de color controlados por el test de @app/ui. */
 .lista {
   display: grid;
+  /* Si la columna es más alta que las clases, cada una crece por igual. */
+  grid-auto-rows: 1fr;
   gap: var(--si-espacio-2);
   padding: 0;
   margin: 0;

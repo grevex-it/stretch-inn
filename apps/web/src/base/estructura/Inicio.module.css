@@ -50,15 +50,34 @@
   gap: var(--si-espacio-6);
 }
 
+/* Con dos columnas, las dos con la misma altura: las clases se reparten el alto del costado. */
 @container hoy (inline-size >= 60rem) {
   .columnas {
     grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+    align-items: stretch;
+  }
+
+  .columnas > .agenda {
+    grid-template-rows: auto 1fr;
+    align-content: stretch;
   }
 }
 
 /* Notebook (ancha pero baja): menos aire entre bloques, para que Hoy entre sin bajar. */
-@media (width >= 1024px) and (height <= 760px) {
+@media (width >= 1024px) and (height <= 800px) {
   .inicio {
+    gap: var(--si-espacio-4);
+  }
+
+  /* La fecha al lado del título, en un renglón. */
+  .cabecera {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    column-gap: var(--si-espacio-3);
+  }
+
+  .costado {
     gap: var(--si-espacio-4);
   }
 

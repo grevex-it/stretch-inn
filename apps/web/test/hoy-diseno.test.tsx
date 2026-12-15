@@ -102,16 +102,6 @@ describe("Hoy como el diseño", () => {
     expect(within(clases).getByText("Mateo Flores")).toBeDefined();
   });
 
-  it("el resumen cuenta quiénes vienen, faltan y recuperan", async () => {
-    montarHoy();
-    const resumen = await screen.findByRole("region", { name: "Resumen del día" });
-    const dato = (nombre: string) => within(resumen).getByText(nombre).nextElementSibling;
-    await within(resumen).findByText("Faltan");
-    expect(dato("Vienen")?.textContent).toBe("12");
-    expect(dato("Faltan")?.textContent).toBe("1");
-    expect(dato("Recuperan")?.textContent).toBe("1");
-  });
-
   it("«Faltan hoy» y «Recuperan hoy» se despliegan con cada alumno y su clase", async () => {
     montarHoy();
     const alumnos = await screen.findByRole("region", { name: "Alumnos hoy" });

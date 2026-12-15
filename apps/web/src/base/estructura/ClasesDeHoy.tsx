@@ -1,11 +1,10 @@
 // Clases de hoy (0028): cada una con su estado (terminada, ahora, sigue, cancelada), su ocupación
 // y el enlace a su planilla. La que está en curso, o si no la que sigue, lleva la acción principal.
-// A la vista quedan esa y las dos siguientes; el resto, plegado (`ProximasDeHoy.tsx`).
+// A la vista quedan esa y las cuatro siguientes; «Ver todas» muestra el resto (`ProximasDeHoy.tsx`).
 import type { PaginaDeOcurrencias } from "@app/contratos";
 import { Link } from "@tanstack/react-router";
 import { Boton } from "../controles/Boton.tsx";
 import estilos from "./ClasesDeHoy.module.css";
-import { OcupacionDelDia } from "./OcupacionDelDia.tsx";
 import { ProximasDeHoy } from "./ProximasDeHoy.tsx";
 import {
   estadosDeClases,
@@ -66,11 +65,6 @@ export function ClasesDeHoy({ datos, turnos, alIrA, zona, destino }: Props) {
           )}
         />
       )}
-      <OcupacionDelDia
-        turnos={turnos}
-        estados={estados}
-        hora={(turno) => hora.format(new Date(turno.empiezaEn))}
-      />
       <PaginasDeHoy pagina={datos.pagina} puedeSeguir={puedeSeguir} alIrA={alIrA} />
     </>
   );

@@ -1,10 +1,10 @@
-// Pantalla Hoy (0028): el resumen del día y las clases de hoy de la sede activa.
+// Pantalla Hoy (0028): las clases de hoy de la sede activa y, al costado, lo que hay que hacer y
+// los alumnos del día; abajo, a todo el ancho, la ocupación del día.
 import { paginaDeOcurrencias, type PaginaDeOcurrencias } from "@app/contratos";
 import { fechaLocal, ListaRemota } from "../controles/ListaRemota.tsx";
 import { usePermiso, useSesion } from "../sesion.ts";
 import { ClasesDeHoy, type Destino } from "./ClasesDeHoy.tsx";
 import estilos from "./Inicio.module.css";
-import { ResumenDelDia } from "./ResumenDelDia.tsx";
 import { AlumnosDeHoy, type ClasesPorFecha } from "./AlumnosDeHoy.tsx";
 import {
   useCobrarHoy,
@@ -13,7 +13,9 @@ import {
   useIncompletos,
   useParaPagar,
 } from "./datos-de-hoy.ts";
+import { OcupacionDelDia } from "./OcupacionDelDia.tsx";
 import { ParaHacerHoy } from "./ParaHacerHoy.tsx";
+import { estadosDeClases } from "./estado-de-clase.ts";
 
 export function Inicio() {
   const centro = useSesion().data?.centroActivo;
@@ -96,15 +98,9 @@ function DelDia({
   const cumplen = useCumpleanos(hoy, extras.vePersonas).data;
   const vencimientos = useParaPagar(extras.sede, extras.veGastos).data;
   const hora = horaEn(zona);
-  const clases: ClasesPorFecha = new Map(
-    turnos.map((turno) => [
-      turno.id,
-      { hora: hora.format(new Date(turno.empiezaEn)), nombre: turno.nombre },
-    ]),
-  );
+  const clases = clasesPorId(turnos, hora);
   return (
     <>
-      <ResumenDelDia turnos={turnos} dia={dia} />
       <div className={estilos.columnas}>
         <section className={estilos.agenda} aria-labelledby="clases-de-hoy">
           <h2 id="clases-de-hoy">Clases de hoy</h2>
@@ -119,8 +115,24 @@ function DelDia({
           </div>
         )}
       </div>
+      <OcupacionDelDia
+        turnos={turnos}
+        estados={estadosDeClases(turnos, new Date().toISOString())}
+        hora={(turno) => hora.format(new Date(turno.empiezaEn))}
+      />
     </>
   );
+}
+
+/** Hora y nombre de cada clase de hoy, para mostrarlas junto a cada alumno. */
+function clasesPorId(turnos: PaginaDeOcurrencias["elementos"], hora: Intl.DateTimeFormat) {
+  const clases: ClasesPorFecha = new Map(
+    turnos.map((turno) => [
+      turno.id,
+      { hora: hora.format(new Date(turno.empiezaEn)), nombre: turno.nombre },
+    ]),
+  );
+  return clases;
 }
 
 function horaEn(zona: string) {

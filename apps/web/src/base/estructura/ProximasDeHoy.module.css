@@ -1,10 +1,12 @@
 /* Pares de color controlados por el test de @app/ui. */
 .proximas {
   display: grid;
+  /* La lista toma el alto que sobra; «Ver todas» queda abajo. */
+  grid-template-rows: 1fr auto;
   gap: var(--si-espacio-2);
 }
 
-/* Una fila fina y punteada, como las horas plegadas de un calendario: se distingue de una clase. */
+/* «Ver todas»: una fila fina y punteada, como las horas plegadas de un calendario. */
 .plegadas {
   display: flex;
   align-items: center;
@@ -43,14 +45,9 @@
   transition: rotate 200ms ease;
 }
 
-/* La flecha apunta hacia donde se abre; abierta, hacia donde se cierra. */
-.abajo,
-.plegadas[aria-expanded="true"] .arriba {
+/* Abierta, la flecha da vuelta: vuelve a plegar. */
+.plegadas[aria-expanded="true"] svg {
   rotate: 180deg;
-}
-
-.plegadas[aria-expanded="true"] .abajo {
-  rotate: 0deg;
 }
 
 .horas {

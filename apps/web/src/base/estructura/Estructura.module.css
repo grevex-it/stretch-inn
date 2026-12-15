@@ -34,3 +34,10 @@
     padding: var(--si-espacio-8);
   }
 }
+
+/* Notebook (ancha pero baja): menos margen arriba, para que cada pantalla entre sin bajar. */
+@media (width >= 1024px) and (height <= 800px) {
+  .contenido {
+    padding-block-start: var(--si-espacio-4);
+  }
+}
