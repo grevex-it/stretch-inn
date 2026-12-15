@@ -1,5 +1,5 @@
-// Clases de hoy a la vista (0028): la de ahora (o la que sigue) y las cuatro siguientes. Un solo
-// botón abajo, con las horas que quedan fuera, muestra todas: también las que ya pasaron.
+// Clases de hoy a la vista (0028): la de ahora (o la que sigue) y todas las que siguen. Un solo
+// botón abajo, con las horas que ya pasaron, muestra también las anteriores.
 import { useState, type ReactNode } from "react";
 import type { PartesDelDia, Turno } from "./estado-de-clase.ts";
 import estilos from "./ProximasDeHoy.module.css";
@@ -17,9 +17,8 @@ interface Props {
 
 export function ProximasDeHoy({ partes, horaDe, clase, claseDeLista }: Props) {
   const [todas, setTodas] = useState(false);
-  const { anteriores, proximas, siguientes } = partes;
-  const fuera = [...anteriores, ...siguientes];
-  const visibles = todas ? [...anteriores, ...proximas, ...siguientes] : proximas;
+  const { anteriores, proximas } = partes;
+  const visibles = todas ? [...anteriores, ...proximas] : proximas;
   return (
     <div className={estilos.proximas}>
       {visibles.length === 0 ? (
@@ -29,7 +28,7 @@ export function ProximasDeHoy({ partes, horaDe, clase, claseDeLista }: Props) {
           {visibles.map(clase)}
         </ul>
       )}
-      {fuera.length > 0 && (
+      {anteriores.length > 0 && (
         <button
           type="button"
           className={estilos.plegadas}
@@ -42,13 +41,11 @@ export function ProximasDeHoy({ partes, horaDe, clase, claseDeLista }: Props) {
             <path d="m6 9 6 6 6-6" />
           </svg>
           {todas ? (
-            <span className={estilos.horas}>Ver solo las próximas</span>
+            <span className={estilos.horas}>Ocultar anteriores</span>
           ) : (
             <>
-              <span className={estilos.horas}>{horasFuera(fuera, horaDe)}</span>
-              <span className={estilos.cuantas}>
-                Ver todas ({String(fuera.length + proximas.length)})
-              </span>
+              <span className={estilos.horas}>{horasFuera(anteriores, horaDe)}</span>
+              <span className={estilos.cuantas}>Ver anteriores ({String(anteriores.length)})</span>
             </>
           )}
         </button>

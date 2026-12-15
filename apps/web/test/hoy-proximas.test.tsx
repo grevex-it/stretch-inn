@@ -1,5 +1,5 @@
-// Clases de hoy: a la vista, la clase en curso (o la que sigue) y las cuatro siguientes. Un solo
-// botón abajo muestra todas, también las que ya pasaron.
+// Clases de hoy: a la vista, la clase en curso (o la que sigue) y todas las que siguen. Un solo
+// botón abajo muestra también las que ya pasaron.
 import { fireEvent, screen, within } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { fechaLocal } from "../src/base/controles/ListaRemota.tsx";
@@ -55,8 +55,8 @@ async function clasesALaVista() {
     .map((titulo) => titulo.textContent);
 }
 
-describe("Clases de hoy: la próxima y las cuatro siguientes, y un botón para verlas todas", () => {
-  it("muestra la clase en curso y las cuatro siguientes", async () => {
+describe("Clases de hoy: la de ahora y las que siguen, y un botón para ver las anteriores", () => {
+  it("muestra la clase en curso y todas las que siguen", async () => {
     montar("15:30:00");
     expect(await clasesALaVista()).toEqual([
       "Clase 12",
@@ -67,13 +67,13 @@ describe("Clases de hoy: la próxima y las cuatro siguientes, y un botón para v
     ]);
   });
 
-  it("un botón abajo, con las horas que faltan, muestra todas y vuelve a las próximas", async () => {
+  it("un botón abajo, con las horas que ya pasaron, muestra las anteriores y las vuelve a ocultar", async () => {
     montar("15:30:00");
     await clasesALaVista();
-    const todas = screen.getByRole("button", { name: /Ver todas \(8\)/ });
-    expect(todas.textContent).toContain("08:00 · 09:00 · 10:00");
-    expect(todas.getAttribute("aria-expanded")).toBe("false");
-    fireEvent.click(todas);
+    const anteriores = screen.getByRole("button", { name: /Ver anteriores \(3\)/ });
+    expect(anteriores.textContent).toContain("08:00 · 09:00 · 10:00");
+    expect(anteriores.getAttribute("aria-expanded")).toBe("false");
+    fireEvent.click(anteriores);
     expect(await clasesALaVista()).toEqual([
       "Clase 08",
       "Clase 09",
@@ -84,29 +84,21 @@ describe("Clases de hoy: la próxima y las cuatro siguientes, y un botón para v
       "Clase 15",
       "Clase 16",
     ]);
-    fireEvent.click(screen.getByRole("button", { name: /Ver solo las próximas/ }));
+    fireEvent.click(screen.getByRole("button", { name: /Ocultar anteriores/ }));
     expect(await clasesALaVista()).toHaveLength(5);
   });
 
-  it("antes de la primera, el botón lista las de más tarde", async () => {
+  it("antes de la primera se ven todas, sin botón", async () => {
     montar("10:00:00");
-    expect(await clasesALaVista()).toEqual([
-      "Clase 08",
-      "Clase 09",
-      "Clase 10",
-      "Clase 12",
-      "Clase 13",
-    ]);
-    const todas = screen.getByRole("button", { name: /Ver todas \(8\)/ });
-    expect(todas.textContent).toContain("14:00 · 15:00 · 16:00");
-    expect(screen.getAllByRole("button", { name: /Ver todas/ })).toHaveLength(1);
+    expect(await clasesALaVista()).toHaveLength(8);
+    expect(screen.queryByRole("button", { name: /anteriores/ })).toBeNull();
   });
 
-  it("si ya terminaron todas, lo dice y ofrece verlas, con las primeras cuatro horas y «…»", async () => {
+  it("si ya terminaron todas, lo dice y ofrece ver las anteriores, con las primeras cuatro horas y «…»", async () => {
     montar("23:30:00");
     await screen.findByText("Ya terminaron las clases de hoy.");
-    const todas = screen.getByRole("button", { name: /Ver todas \(8\)/ });
-    expect(todas.textContent).toContain("08:00 · 09:00 · 10:00 · 12:00 …");
+    const anteriores = screen.getByRole("button", { name: /Ver anteriores \(8\)/ });
+    expect(anteriores.textContent).toContain("08:00 · 09:00 · 10:00 · 12:00 …");
   });
 
   it("no repite arriba en tarjetas lo que ya dicen las clases y los alumnos de hoy", async () => {

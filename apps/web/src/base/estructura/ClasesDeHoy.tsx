@@ -1,6 +1,7 @@
 // Clases de hoy (0028): cada una con su estado (terminada, ahora, sigue, cancelada), su ocupación
 // y el enlace a su planilla. La que está en curso, o si no la que sigue, lleva la acción principal.
-// A la vista quedan esa y las cuatro siguientes; «Ver todas» muestra el resto (`ProximasDeHoy.tsx`).
+// A la vista quedan esa y todas las que siguen; «Ver anteriores» suma las que ya pasaron
+// (`ProximasDeHoy.tsx`).
 import type { PaginaDeOcurrencias } from "@app/contratos";
 import { Link } from "@tanstack/react-router";
 import { Boton } from "../controles/Boton.tsx";

@@ -1,12 +1,12 @@
 /* Pares de color controlados por el test de @app/ui. */
 .proximas {
   display: grid;
-  /* La lista toma el alto que sobra; «Ver todas» queda abajo. */
+  /* La lista toma el alto que sobra; «Ver anteriores» queda abajo. */
   grid-template-rows: 1fr auto;
   gap: var(--si-espacio-2);
 }
 
-/* «Ver todas»: una fila fina y punteada, como las horas plegadas de un calendario. */
+/* «Ver anteriores»: una fila fina y punteada, como las horas plegadas de un calendario. */
 .plegadas {
   display: flex;
   align-items: center;

@@ -20,25 +20,18 @@ export function estadosDeClases(turnos: Turno[], ahora: string): Map<string, Est
   return estados;
 }
 
-/** Cuántas clases quedan a la vista: la de ahora (o la que sigue) y las cuatro siguientes. */
-const A_LA_VISTA = 5;
-
 export interface PartesDelDia {
   anteriores: Turno[];
   proximas: Turno[];
-  siguientes: Turno[];
 }
 
-/** Parte las clases en las que ya pasaron, las próximas a la vista y las que vienen después. */
+/** Parte las clases en las que ya pasaron y las que quedan a la vista: la de ahora (o la que
+ * sigue) y todas las que vienen después. */
 export function partesDelDia(turnos: Turno[], estados: Map<string, EstadoDeClase>): PartesDelDia {
   const primera = turnos.findIndex((turno) => {
     const estado = estados.get(turno.id);
     return estado === "ahora" || estado === "sigue";
   });
   const inicio = primera === -1 ? turnos.length : primera;
-  return {
-    anteriores: turnos.slice(0, inicio),
-    proximas: turnos.slice(inicio, inicio + A_LA_VISTA),
-    siguientes: turnos.slice(inicio + A_LA_VISTA),
-  };
+  return { anteriores: turnos.slice(0, inicio), proximas: turnos.slice(inicio) };
 }
