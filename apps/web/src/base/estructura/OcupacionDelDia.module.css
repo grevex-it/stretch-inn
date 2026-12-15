@@ -43,7 +43,8 @@
   display: flex;
   align-items: flex-end;
   inline-size: 28px;
-  block-size: 96px;
+  /* Según el alto de la pantalla: en una notebook, Hoy entra entero sin bajar. */
+  block-size: clamp(48px, 8vh, 96px);
   overflow: hidden;
   background: var(--si-crema-200);
   border-radius: var(--si-radio-sm);
@@ -81,4 +82,12 @@
 
 .ahora .hora {
   font-weight: var(--si-peso-fuerte);
+}
+
+/* Notebook (ancha pero baja): menos aire arriba del gráfico, para que Hoy entre sin bajar. */
+@media (width >= 1024px) and (height <= 760px) {
+  .grafico {
+    gap: var(--si-espacio-2);
+    padding-block-start: var(--si-espacio-3);
+  }
 }

@@ -1,0 +1,72 @@
+/* Pares de color controlados por el test de @app/ui. */
+.proximas {
+  display: grid;
+  gap: var(--si-espacio-2);
+}
+
+/* Una fila fina y punteada, como las horas plegadas de un calendario: se distingue de una clase. */
+.plegadas {
+  display: flex;
+  align-items: center;
+  gap: var(--si-espacio-2);
+  inline-size: 100%;
+  min-block-size: 44px;
+  padding: var(--si-espacio-1) var(--si-espacio-4);
+  font: inherit;
+  font-size: var(--si-letra-chica);
+  color: var(--si-texto-suave);
+  text-align: start;
+  cursor: pointer;
+  background: transparent;
+  border: 1px dashed var(--si-borde-control);
+  border-radius: var(--si-radio-md);
+}
+
+.plegadas:hover {
+  background: var(--si-crema-50);
+}
+
+.plegadas:focus-visible {
+  outline: 2px solid var(--si-foco);
+  outline-offset: 2px;
+}
+
+.plegadas svg {
+  flex: none;
+  inline-size: 16px;
+  block-size: 16px;
+  fill: none;
+  stroke: currentcolor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: rotate 200ms ease;
+}
+
+/* La flecha apunta hacia donde se abre; abierta, hacia donde se cierra. */
+.abajo,
+.plegadas[aria-expanded="true"] .arriba {
+  rotate: 180deg;
+}
+
+.plegadas[aria-expanded="true"] .abajo {
+  rotate: 0deg;
+}
+
+.horas {
+  flex: 1;
+  min-inline-size: 0;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+.cuantas {
+  flex: none;
+  font-weight: var(--si-peso-fuerte);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .plegadas svg {
+    transition: none;
+  }
+}

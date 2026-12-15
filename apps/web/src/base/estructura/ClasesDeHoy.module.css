@@ -11,10 +11,11 @@
 
 .turno {
   display: grid;
-  grid-template-columns: 4.5em minmax(0, 1fr) minmax(8rem, 12rem) minmax(10rem, auto);
+  /* En la compu, cada clase en una fila: hora, clase, ocupación y botón. */
+  grid-template-columns: 4.5em minmax(0, 3fr) minmax(4rem, 2fr) auto;
   align-items: center;
-  gap: var(--si-espacio-4);
-  padding: var(--si-espacio-3) var(--si-espacio-4);
+  gap: var(--si-espacio-3);
+  padding: var(--si-espacio-2) var(--si-espacio-4);
   background: var(--si-superficie);
   border: 1px solid var(--si-borde);
   border-radius: var(--si-radio-md);
@@ -128,11 +129,6 @@
   outline-offset: 2px;
 }
 
-/* «Ver clases anteriores» arriba de la lista y «Ver N clases más» abajo, a todo el ancho. */
-.desplegar {
-  display: grid;
-}
-
 .paginas {
   display: flex;
   flex-wrap: wrap;
@@ -140,9 +136,9 @@
   gap: var(--si-espacio-2);
 }
 
-/* Columna angosta: la hora a la izquierda y, al lado, la clase arriba y la ocupación con el
-   botón abajo. */
-@container clases (max-width: 44rem) {
+/* Columna angosta (tablet y celular): la hora a la izquierda y, al lado, la clase arriba y la
+   ocupación con el botón abajo. */
+@container clases (max-width: 34rem) {
   .turno {
     grid-template-columns: auto minmax(0, 1fr) auto;
     gap: var(--si-espacio-2) var(--si-espacio-3);

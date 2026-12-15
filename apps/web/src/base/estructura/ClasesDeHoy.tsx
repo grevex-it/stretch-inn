@@ -1,17 +1,16 @@
 // Clases de hoy (0028): cada una con su estado (terminada, ahora, sigue, cancelada), su ocupación
 // y el enlace a su planilla. La que está en curso, o si no la que sigue, lleva la acción principal.
-// A la vista quedan esa y las dos siguientes; las anteriores y las que vienen después, con un botón.
+// A la vista quedan esa y las dos siguientes; el resto, plegado (`ProximasDeHoy.tsx`).
 import type { PaginaDeOcurrencias } from "@app/contratos";
 import { Link } from "@tanstack/react-router";
-import { useState, type ReactNode } from "react";
 import { Boton } from "../controles/Boton.tsx";
 import estilos from "./ClasesDeHoy.module.css";
 import { OcupacionDelDia } from "./OcupacionDelDia.tsx";
+import { ProximasDeHoy } from "./ProximasDeHoy.tsx";
 import {
   estadosDeClases,
   partesDelDia,
   type EstadoDeClase,
-  type PartesDelDia,
   type Turno,
 } from "./estado-de-clase.ts";
 
@@ -53,6 +52,8 @@ export function ClasesDeHoy({ datos, turnos, alIrA, zona, destino }: Props) {
       ) : (
         <ProximasDeHoy
           partes={partesDelDia(turnos, estados)}
+          horaDe={(turno) => hora.format(new Date(turno.empiezaEn))}
+          claseDeLista={estilos.lista ?? ""}
           clase={(turno) => (
             <ClaseDeHoy
               key={turno.id}
@@ -72,73 +73,6 @@ export function ClasesDeHoy({ datos, turnos, alIrA, zona, destino }: Props) {
       />
       <PaginasDeHoy pagina={datos.pagina} puedeSeguir={puedeSeguir} alIrA={alIrA} />
     </>
-  );
-}
-
-/** A la vista, la clase de ahora (o la que sigue) y las dos siguientes; el resto, con un botón. */
-function ProximasDeHoy({
-  partes,
-  clase,
-}: {
-  partes: PartesDelDia;
-  clase: (turno: Turno) => ReactNode;
-}) {
-  const [conAnteriores, setConAnteriores] = useState(false);
-  const [conSiguientes, setConSiguientes] = useState(false);
-  const { anteriores, proximas, siguientes } = partes;
-  const visibles = [
-    ...(conAnteriores ? anteriores : []),
-    ...proximas,
-    ...(conSiguientes ? siguientes : []),
-  ];
-  return (
-    <>
-      {anteriores.length > 0 && (
-        <Desplegar abierto={conAnteriores} alCambiar={setConAnteriores}>
-          {conAnteriores
-            ? "Ocultar clases anteriores"
-            : `Ver clases anteriores (${String(anteriores.length)})`}
-        </Desplegar>
-      )}
-      {visibles.length === 0 ? (
-        <p>Ya terminaron las clases de hoy.</p>
-      ) : (
-        <ul className={estilos.lista} aria-labelledby="clases-de-hoy">
-          {visibles.map(clase)}
-        </ul>
-      )}
-      {siguientes.length > 0 && (
-        <Desplegar abierto={conSiguientes} alCambiar={setConSiguientes}>
-          {conSiguientes
-            ? "Ocultar las siguientes"
-            : `Ver ${String(siguientes.length)} ${siguientes.length === 1 ? "clase" : "clases"} más`}
-        </Desplegar>
-      )}
-    </>
-  );
-}
-
-function Desplegar({
-  abierto,
-  alCambiar,
-  children,
-}: {
-  abierto: boolean;
-  alCambiar: (abierto: boolean) => void;
-  children: ReactNode;
-}) {
-  return (
-    <div className={estilos.desplegar}>
-      <Boton
-        variante="secundario"
-        aria-expanded={abierto}
-        alHacerClic={() => {
-          alCambiar(!abierto);
-        }}
-      >
-        {children}
-      </Boton>
-    </div>
   );
 }
 

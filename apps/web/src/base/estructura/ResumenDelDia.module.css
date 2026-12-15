@@ -32,3 +32,10 @@
   font-variant-numeric: tabular-nums;
   color: var(--si-texto);
 }
+
+/* Notebook (ancha pero baja): tarjetas más bajas, para que Hoy entre sin bajar. */
+@media (width >= 1024px) and (height <= 760px) {
+  .dato {
+    padding-block: var(--si-espacio-3);
+  }
+}

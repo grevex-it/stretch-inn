@@ -55,3 +55,14 @@
     grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
   }
 }
+
+/* Notebook (ancha pero baja): menos aire entre bloques, para que Hoy entre sin bajar. */
+@media (width >= 1024px) and (height <= 760px) {
+  .inicio {
+    gap: var(--si-espacio-4);
+  }
+
+  .agenda {
+    gap: var(--si-espacio-2);
+  }
+}

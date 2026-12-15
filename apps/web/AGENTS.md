@@ -40,8 +40,10 @@ El panel del centro: React + TypeScript + Vite + TanStack Router y Query (ver
     clases de la sede activa (`ClasesDeHoy.tsx`), cada una con su profe, su estado según la hora
     (`estado-de-clase.ts`: terminada, ahora, sigue o cancelada), su ocupación y un enlace directo
     a Asistencia si tiene permiso para verla. A la vista quedan la clase en curso (o la que sigue)
-    y las dos siguientes (`partesDelDia`); «Ver clases anteriores (N)» y «Ver N clases más» muestran
-    el resto, y si ya terminaron todas lo dice. Debajo, «Ocupación del día» (`OcupacionDelDia.tsx`):
+    y las dos siguientes (`partesDelDia`); las anteriores y las de más tarde van plegadas en una
+    fila punteada con sus horas que se abre al tocarla (`ProximasDeHoy.tsx`), y si ya terminaron
+    todas lo dice. En la compu cada clase va en una fila; en una notebook (ancha y de hasta 760px
+    de alto) Hoy achica sus espacios para entrar entero sin bajar, con «Ocupación del día». Debajo, «Ocupación del día» (`OcupacionDelDia.tsx`):
     una barra por clase no cancelada con «7/8» arriba y la hora abajo; la que está en curso,
     marcada, y las terminadas, apagadas. Al costado (`AlumnosDeHoy.tsx`, filas que se
     despliegan con `FilaDesplegable.tsx`, con tres a la vista y «Ver N más» para el resto): «Para hacer hoy» (`ParaHacerHoy.tsx`) con «Cobrar hoy», las cuotas

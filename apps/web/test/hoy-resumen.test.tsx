@@ -72,8 +72,8 @@ describe("clases de hoy", () => {
   it("marca cuál terminó, cuál está ahora, cuál sigue y cuál se canceló", async () => {
     montarHoy();
     await screen.findByRole("list", { name: "Clases de hoy" });
-    // La terminada queda oculta hasta tocar «Ver clases anteriores».
-    fireEvent.click(screen.getByRole("button", { name: /Ver clases anteriores/ }));
+    // La terminada queda plegada hasta tocar la fila de las anteriores.
+    fireEvent.click(screen.getByRole("button", { name: /anterior/ }));
     const clases = screen.getByRole("list", { name: "Clases de hoy" });
     const fila = (nombre: string) => {
       const encontrada = within(clases)
