@@ -128,6 +128,11 @@
   outline-offset: 2px;
 }
 
+/* «Ver clases anteriores» arriba de la lista y «Ver N clases más» abajo, a todo el ancho. */
+.desplegar {
+  display: grid;
+}
+
 .paginas {
   display: flex;
   flex-wrap: wrap;

@@ -1,5 +1,5 @@
 // Hoy con el diseño de 0028: resumen del día, estado de cada clase y ocupación.
-import { screen, within } from "@testing-library/react";
+import { fireEvent, screen, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { fechaLocal } from "../src/base/controles/ListaRemota.tsx";
 import { pagina } from "./alumnos-datos.ts";
@@ -71,7 +71,10 @@ describe("resumen del día", () => {
 describe("clases de hoy", () => {
   it("marca cuál terminó, cuál está ahora, cuál sigue y cuál se canceló", async () => {
     montarHoy();
-    const clases = await screen.findByRole("list", { name: "Clases de hoy" });
+    await screen.findByRole("list", { name: "Clases de hoy" });
+    // La terminada queda oculta hasta tocar «Ver clases anteriores».
+    fireEvent.click(screen.getByRole("button", { name: /Ver clases anteriores/ }));
+    const clases = screen.getByRole("list", { name: "Clases de hoy" });
     const fila = (nombre: string) => {
       const encontrada = within(clases)
         .getAllByRole("listitem")

@@ -144,13 +144,15 @@ export function Resultados<T>({
   );
 }
 
+/** Hoy en la zona del centro, "AAAA-MM-DD". Con `new Date()` y no sin fecha: así sigue el reloj
+ * que fijan los tests (sin fecha, `Intl` toma el reloj real). */
 export function fechaLocal(zona: string) {
   const partes = new Intl.DateTimeFormat("en", {
     timeZone: zona,
     year: "numeric",
     month: "2-digit",
     day: "2-digit",
-  }).formatToParts();
+  }).formatToParts(new Date());
   return ["year", "month", "day"]
     .map((tipo) => partes.find((parte) => parte.type === tipo)?.value)
     .join("-");
