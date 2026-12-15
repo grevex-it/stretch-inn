@@ -1,7 +1,8 @@
+/* En la compu, todo lo de la fila centrado en la misma línea. */
 .fila > * {
-  padding: 12px;
+  padding: var(--si-espacio-2) 12px;
   text-align: left;
-  vertical-align: top;
+  vertical-align: middle;
   border-top: 1px solid var(--si-borde);
 }
 
@@ -80,5 +81,14 @@
   .celdaAcciones {
     grid-column: 1 / -1;
     padding-top: var(--si-espacio-2);
+  }
+}
+
+/* Con mouse, los botones de la fila alcanzan 36px: la fila queda del alto del encabezado. Con el
+   dedo siguen de 48px. */
+@media (min-width: 1024px) and (pointer: fine) {
+  .celdaAcciones button {
+    min-height: 36px;
+    padding-inline: var(--si-espacio-4);
   }
 }

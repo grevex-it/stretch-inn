@@ -227,7 +227,7 @@ inventar un patrón, buscá el de la app conocida equivalente.
 - **Escalas fijas:** espacios de 4 en 4 y la escala tipográfica de `@app/ui`; nada de valores
   sueltos. Más espacio entre grupos que dentro de un grupo.
 - **Tocar con el dedo:** blancos de 44×44px como mínimo (48px los controles) y 8px entre ellos.
-  Con mouse, en el menú lateral, alcanzan 36px.
+  Con mouse, en el menú lateral y en los botones de una fila de tabla, alcanzan 36px.
 - **Lenguaje del centro y verbos concretos:** «Cobrar $35.000», «Debe», «Recupera el jueves»; no
   «Aceptar» ni «estado: pendiente». Montos y fechas siempre con el mismo formato.
 - **Accesibilidad AA:** contraste de 4,5:1 en texto; el color nunca es la única señal; todo se

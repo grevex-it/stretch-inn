@@ -41,3 +41,10 @@
     clip-path: inset(50%);
   }
 }
+
+/* En la compu, la tabla ocupa todo el ancho de su tarjeta. */
+@media (min-width: 1024px) {
+  .tabla {
+    display: table;
+  }
+}
