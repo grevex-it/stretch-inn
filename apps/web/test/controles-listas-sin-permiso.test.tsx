@@ -86,7 +86,7 @@ async function conPrimeraPaginaDePlanes() {
     },
   });
   const usuario = montarPanel();
-  await usuario.click(await screen.findByRole("link", { name: "Abonos" }));
+  await usuario.click(await screen.findByRole("link", { name: "Configuración" }));
   await screen.findByText("Plan uno");
   return { servidor, usuario };
 }

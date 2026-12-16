@@ -2,11 +2,9 @@
 // los accesos más usados a mano del pulgar y «Más» para el resto de las secciones. Cada acceso
 // aparece solo con su permiso (es UX: la API aplica la seguridad).
 import { Link } from "@tanstack/react-router";
-import { usePermiso } from "../sesion.ts";
-import { Icono, type NombreDeIcono } from "./Iconos.tsx";
+import { useSecciones, enMas } from "./secciones.ts";
+import { Icono } from "./Iconos.tsx";
 import estilos from "./Pestanas.module.css";
-
-type Ruta = "/" | "/alumnos" | "/asistencia" | "/caja";
 
 interface Props {
   /** Si el resto de las secciones está a la vista. */
@@ -17,36 +15,26 @@ interface Props {
 }
 
 export function Pestanas({ abierto, idPanel, alAlternar, alElegir }: Props) {
-  const accesos: { ruta: Ruta; texto: string; icono: NombreDeIcono; visible: boolean }[] = [
-    { ruta: "/", texto: "Hoy", icono: "hoy", visible: true },
-    { ruta: "/alumnos", texto: "Alumnos", icono: "alumnos", visible: usePermiso("personas.ver") },
-    {
-      ruta: "/asistencia",
-      texto: "Asistencia",
-      icono: "asistencia",
-      visible: usePermiso("asistencia.ver"),
-    },
-    { ruta: "/caja", texto: "Caja", icono: "caja", visible: usePermiso("caja.ver") },
-  ];
+  const accesos = useSecciones().filter((s) => !enMas(s));
   return (
     <nav className={estilos.pestanas} aria-label="Accesos">
       <ul className={estilos.lista}>
-        {accesos
-          .filter((acceso) => acceso.visible)
-          .map((acceso) => (
-            <li key={acceso.ruta}>
-              <Link
-                to={acceso.ruta}
-                className={estilos.pestana}
-                activeOptions={{ exact: acceso.ruta === "/" }}
-                activeProps={{ "aria-current": "page" }}
-                onClick={alElegir}
-              >
-                <Icono nombre={acceso.icono} />
-                {acceso.texto}
-              </Link>
-            </li>
-          ))}
+        {accesos.map(
+          (acceso) =>
+            acceso.primera && (
+              <li key={acceso.primera.ruta}>
+                <Link
+                  to={acceso.primera.ruta}
+                  className={estilos.pestana}
+                  aria-current={acceso.activa ? "page" : undefined}
+                  onClick={alElegir}
+                >
+                  <Icono nombre={acceso.icono} />
+                  {acceso.texto}
+                </Link>
+              </li>
+            ),
+        )}
       </ul>
       <button
         type="button"

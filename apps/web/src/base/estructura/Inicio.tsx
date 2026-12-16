@@ -1,5 +1,5 @@
 // Pantalla Hoy (0028): las clases de hoy de la sede activa y, al costado, lo que hay que hacer y
-// los alumnos del día; abajo, a todo el ancho, la ocupación del día.
+// los alumnos del día.
 import { paginaDeOcurrencias, type PaginaDeOcurrencias } from "@app/contratos";
 import { fechaLocal, ListaRemota } from "../controles/ListaRemota.tsx";
 import { usePermiso, useSesion } from "../sesion.ts";
@@ -13,9 +13,11 @@ import {
   useIncompletos,
   useParaPagar,
 } from "./datos-de-hoy.ts";
-import { OcupacionDelDia } from "./OcupacionDelDia.tsx";
-import { ParaHacerHoy } from "./ParaHacerHoy.tsx";
 import { estadosDeClases } from "./estado-de-clase.ts";
+import { CabeceraHoy } from "./CabeceraHoy.tsx";
+import { Link } from "@tanstack/react-router";
+import { icono, RELOJ } from "./iconos-de-hoy.tsx";
+import { ParaHacerHoy } from "./ParaHacerHoy.tsx";
 
 export function Inicio() {
   const centro = useSesion().data?.centroActivo;
@@ -29,17 +31,9 @@ export function Inicio() {
 
   const hoy = fechaLocal(centro.zonaHoraria);
   const sede = centro.sedeActiva;
-  const dia = new Intl.DateTimeFormat("es-AR", { dateStyle: "full", timeZone: "UTC" }).format(
-    new Date(`${hoy}T00:00:00Z`),
-  );
   return (
     <section className={estilos.inicio} aria-labelledby="titulo-inicio">
-      <header className={estilos.cabecera}>
-        <h1 id="titulo-inicio">Hoy</h1>
-        <p>
-          <time dateTime={hoy}>{dia}</time>
-        </p>
-      </header>
+      {(!veAgenda || sede === "todas") && <CabeceraHoy hoy={hoy} />}
       {!veAgenda ? (
         <p>{centro.nombre}</p>
       ) : sede === "todas" ? (
@@ -76,21 +70,15 @@ type Extras = {
   veGastos: boolean;
 };
 
-function DelDia({
-  datos,
-  alIrA,
-  hoy,
-  zona,
-  destino,
-  extras,
-}: {
+interface PropsDelDia {
   datos: PaginaDeOcurrencias;
   alIrA: (pagina: number) => void;
   hoy: string;
   zona: string;
   destino: Destino | null;
   extras: Extras;
-}) {
+}
+function DelDia({ datos, alIrA, hoy, zona, destino, extras }: PropsDelDia) {
   const turnos = datos.elementos.filter((turno) => turno.fecha === hoy);
   const dia = useDiaDeAsistencia(extras.sede, hoy, extras.veAsistencia).data;
   const cuotas = useCobrarHoy(extras.sede, hoy, extras.veAbonos).data;
@@ -99,13 +87,24 @@ function DelDia({
   const vencimientos = useParaPagar(extras.sede, extras.veGastos).data;
   const hora = horaEn(zona);
   const clases = clasesPorId(turnos, hora);
+  const estados = estadosDeClases(turnos, new Date().toISOString());
   return (
     <>
+      <CabeceraHoy
+        hoy={hoy}
+        turnos={turnos}
+        dia={dia}
+        cuotas={cuotas}
+        parcial={
+          datos.pagina > 1 || (turnos.length === datos.porPagina && datos.total > datos.porPagina)
+        }
+      />
       <div className={estilos.columnas}>
         <section className={estilos.agenda} aria-labelledby="clases-de-hoy">
-          <h2 id="clases-de-hoy">Clases de hoy</h2>
-          <ClasesDeHoy datos={datos} turnos={turnos} alIrA={alIrA} zona={zona} destino={destino} />
+          <TituloAgenda />
+          <ClasesDeHoy {...{ dia, datos, turnos, alIrA, zona, destino, estados }} />
         </section>
+
         {(cuotas || vencimientos || dia) && (
           <div className={estilos.costado}>
             <ParaHacerHoy cuotas={cuotas} vencimientos={vencimientos} />
@@ -115,11 +114,6 @@ function DelDia({
           </div>
         )}
       </div>
-      <OcupacionDelDia
-        turnos={turnos}
-        estados={estadosDeClases(turnos, new Date().toISOString())}
-        hora={(turno) => hora.format(new Date(turno.empiezaEn))}
-      />
     </>
   );
 }
@@ -142,4 +136,15 @@ function horaEn(zona: string) {
     minute: "2-digit",
     hourCycle: "h23",
   });
+}
+
+function TituloAgenda() {
+  return (
+    <div className={estilos.titulo}>
+      <h2 id="clases-de-hoy">{icono(RELOJ)}Clases de hoy</h2>
+      <Link to="/agenda" aria-label="Abrir agenda">
+        →
+      </Link>
+    </div>
+  );
 }

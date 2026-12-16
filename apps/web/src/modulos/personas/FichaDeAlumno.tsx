@@ -1,3 +1,5 @@
+import { AsistenciaDelAlumno } from "./AsistenciaDelAlumno.tsx";
+import { Secciones } from "./Secciones.tsx";
 // Alta, edición y vista de un alumno, con sus antecedentes de salud y sus cuotas. Lo obligatorio:
 // nombre y apellido; sin celular el alumno queda pendiente de completar (0022). La edición manda la versión que se vio (0013): si alguien la
 // cambió en el medio, la API avisa y no se pisa nada. Sin personas.editar se abre en solo lectura.
@@ -169,22 +171,28 @@ function Extras({
   daDeBaja: boolean;
   alCerrar: () => void;
 }) {
+  const [vista, elegir] = useState("Resumen");
+  const ver = !resumen ? "Resumen" : vista;
   return (
     <>
-      <SaludDelAlumno alumnoId={alumno.id} resumen={resumen} edicionIndependiente={soloLectura} />
-      {resumen && <ResumenDeAlumno alumno={alumno} />}
-      {resumen && alumno.notas && (
-        <section className={estilos.tarjeta}>
-          <h3>Notas</h3>
-          <p>{alumno.notas}</p>
-        </section>
+      {resumen && <Secciones vista={vista} elegir={elegir} />}
+      {["Resumen", "Salud"].includes(ver) && (
+        <SaludDelAlumno alumnoId={alumno.id} resumen={resumen} edicionIndependiente={soloLectura} />
       )}
-      <CuotasDelAlumno alumnoId={alumno.id} accion={(cuota) => <AnularPago id={cuota.pagoId} />} />
-      {resumen && daDeBaja && <BajaDelAlumno alumno={alumno} alTerminar={alCerrar} />}
+      {resumen && <DatosDeResumen alumno={alumno} ver={ver} />}
+      {["Resumen", "Abonos y pagos"].includes(ver) && (
+        <CuotasDelAlumno
+          alumnoId={alumno.id}
+          accion={(cuota) => <AnularPago id={cuota.pagoId} />}
+        />
+      )}
+      {ver === "Asistencia" && <AsistenciaDelAlumno alumno={alumno.id} />}
+      {resumen && ver === "Resumen" && daDeBaja && (
+        <BajaDelAlumno alumno={alumno} alTerminar={alCerrar} />
+      )}
     </>
   );
 }
-
 function useDialogo() {
   const ref = useRef<HTMLDialogElement>(null);
   useEffect(() => {
@@ -284,5 +292,19 @@ export function FichaDeAlumno({
         )}
       </div>
     </dialog>
+  );
+}
+
+function DatosDeResumen({ alumno, ver }: { alumno: Alumno; ver: string }) {
+  return (
+    <>
+      {ver === "Resumen" && <ResumenDeAlumno alumno={alumno} />}
+      {(ver === "Notas" || (ver === "Resumen" && alumno.notas)) && (
+        <section className={estilos.tarjeta}>
+          <h3>Notas</h3>
+          <p>{alumno.notas || "Sin notas."}</p>
+        </section>
+      )}
+    </>
   );
 }

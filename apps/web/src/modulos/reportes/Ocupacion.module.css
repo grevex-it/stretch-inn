@@ -16,7 +16,7 @@
 .desplazable {
   overflow-x: auto;
   padding: var(--si-espacio-4);
-  background: var(--si-superficie);
+  background: var(--si-tarjeta);
   border: 1px solid var(--si-borde);
   border-radius: var(--si-radio-md);
 }
@@ -110,7 +110,7 @@
   display: grid;
   gap: var(--si-espacio-1);
   padding: var(--si-espacio-4);
-  background: var(--si-superficie);
+  background: var(--si-tarjeta);
   border: 1px solid var(--si-borde);
   border-radius: var(--si-radio-md);
 }

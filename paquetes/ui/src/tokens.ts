@@ -17,6 +17,7 @@ export const tokens = {
   "si-crema-200": "#eceee6",
   "si-crema-300": "#e1e3d8",
   "si-superficie": "#ffffff",
+  "si-tarjeta": "#fff9ea",
 
   "si-texto": "#1c261b",
   "si-texto-medio": "#3f473c",
@@ -27,6 +28,8 @@ export const tokens = {
   "si-borde": "#e1e3d8",
   "si-borde-control": "#7a8277",
 
+  "si-info-fondo": "#e8eff8",
+  "si-info-texto": "#275b8c",
   "si-ok-fondo": "#e3ebd9",
   "si-ok-texto": "#2f5a2b",
   "si-neutro-fondo": "#eceee6",

@@ -1,3 +1,4 @@
+import { VistaDeClase } from "./VistaDeClase.tsx";
 // Los inscriptos y quienes recuperan, con un solo guardado para toda la planilla.
 import type { PlanillaDeAsistencia } from "@app/contratos";
 import { useEffect, useRef } from "react";
@@ -90,25 +91,30 @@ function Contenido({
 }) {
   const { cancelada } = datos.fecha;
   const elementos = [...datos.alumnos.elementos, ...datos.recuperan.elementos];
-  const pagina = {
-    pagina: datos.alumnos.pagina,
-    porPagina: datos.alumnos.porPagina,
-    total: Math.max(datos.alumnos.total, datos.recuperan.total),
-  };
+  const pagina = paginaActual(datos);
   return (
     <>
       {marcas && elementos.length > 0 && (
         <MarcadoMasivo
-          alumnos={elementos}
-          marcas={marcas}
-          hayOtrasPaginas={pagina.total > pagina.porPagina}
-          cambiandoDePagina={cambiandoDePagina}
+          {...{
+            alumnos: elementos,
+            marcas,
+            hayOtrasPaginas: pagina.total > pagina.porPagina,
+            cambiandoDePagina,
+          }}
         />
       )}
       {elementos.length > 0 && <ResumenDePlanilla alumnos={elementos} marcas={marcas} />}
-      <AlumnosDePlanilla alumnos={elementos} fecha={fecha} cancelada={cancelada} marcas={marcas} />
+      <VistaDeClase datos={datos} marcas={marcas}>
+        <AlumnosDePlanilla alumnos={elementos} {...{ fecha, cancelada, marcas }} />
+      </VistaDeClase>
       <Paginacion pagina={pagina} alIrA={alIrA} />
-      {marcas && <Guardado marcas={marcas} />}
+      {marcas && (
+        <Guardado
+          marcas={marcas}
+          rapido={puedeCompletar(elementos, marcas, pagina.total <= pagina.porPagina)}
+        />
+      )}
       {!cancelada && datos.lugares > 0 && (
         <aside className={estilos.recuperaciones} aria-label="Recuperaciones">
           <p className={estilos.detalle}>Lugares para recuperar: {datos.lugares}</p>
@@ -146,6 +152,40 @@ function AlumnosDePlanilla({
   );
 }
 
+function hayAvisos(alumnos: PlanillaDeAsistencia["alumnos"]["elementos"], marcas: Marcas) {
+  return alumnos.some((a) => a.avisoId && !a.estado && !marcas.pendientes.has(a.alumnoId));
+}
+function puedeCompletar(
+  alumnos: PlanillaDeAsistencia["alumnos"]["elementos"],
+  marcas: Marcas,
+  unica: boolean,
+) {
+  const cantidad = sinMarcar(alumnos, marcas.pendientes).size;
+  return unica && cantidad > 0 && cantidad <= marcas.espacio && !hayAvisos(alumnos, marcas);
+}
+function guardadoRapido(
+  alumnos: PlanillaDeAsistencia["alumnos"]["elementos"],
+  marcas: Marcas,
+  cantidad: number,
+  cambiandoDePagina: boolean,
+) {
+  if (hayAvisos(alumnos, marcas))
+    return <div className={estilos.masivo}>Revisá las ausencias con aviso.</div>;
+  if (!cantidad) return null;
+  return (
+    <div className={estilos.masivo}>
+      <Boton
+        deshabilitado={cambiandoDePagina || marcas.guardando}
+        alHacerClic={() => {
+          marcas.guardar(alumnos);
+        }}
+      >
+        {cantidad === alumnos.length ? "Guardar todos presentes" : "Guardar con el resto presente"}
+      </Boton>
+    </div>
+  );
+}
+
 function MarcadoMasivo({
   alumnos,
   marcas,
@@ -158,6 +198,9 @@ function MarcadoMasivo({
   cambiandoDePagina: boolean;
 }) {
   const cantidad = sinMarcar(alumnos, marcas.pendientes).size;
+  if (!hayOtrasPaginas && cantidad <= marcas.espacio) {
+    return guardadoRapido(alumnos, marcas, cantidad, cambiandoDePagina);
+  }
   const noEntran = cantidad > marcas.espacio;
   return (
     <div className={estilos.masivo}>
@@ -189,10 +232,12 @@ function MarcadoMasivo({
   );
 }
 
-function Guardado({ marcas }: { marcas: Marcas }) {
+function resumenCambios(cantidad: number) {
+  return cantidad === 1 ? "1 cambio sin guardar" : String(cantidad) + " cambios sin guardar";
+}
+function Guardado({ marcas, rapido }: { marcas: Marcas; rapido: boolean }) {
   const cantidad = marcas.pendientes.size;
-  const resumen =
-    cantidad === 1 ? "1 cambio sin guardar" : `${String(cantidad)} cambios sin guardar`;
+  const resumen = resumenCambios(cantidad);
   return (
     <>
       {marcas.error && <Aviso tono="error">{mensajeDe(marcas.error)}</Aviso>}
@@ -208,16 +253,29 @@ function Guardado({ marcas }: { marcas: Marcas }) {
             ? "Guardando las marcas"
             : cantidad > 0
               ? resumen
-              : "Sin cambios pendientes"}
+              : rapido
+                ? "Marcá solo las faltas y confirmá arriba."
+                : "Sin cambios pendientes"}
         </p>
         <Boton
+          variante={rapido ? "secundario" : "principal"}
           ocupado={marcas.guardando}
           deshabilitado={cantidad === 0}
-          alHacerClic={marcas.guardar}
+          alHacerClic={() => {
+            marcas.guardar();
+          }}
         >
           {marcas.guardando ? "Guardando…" : "Guardar planilla"}
         </Boton>
       </div>
     </>
   );
+}
+
+function paginaActual(datos: PlanillaDeAsistencia) {
+  return {
+    pagina: datos.alumnos.pagina,
+    porPagina: datos.alumnos.porPagina,
+    total: Math.max(datos.alumnos.total, datos.recuperan.total),
+  };
 }

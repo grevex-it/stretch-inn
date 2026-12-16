@@ -18,28 +18,129 @@
   color: var(--si-texto);
 }
 
-.enlaces {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--si-espacio-3);
-  align-items: center;
+.equipo {
+  container: equipo / inline-size;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
 }
-
-/* «Roles» con el aspecto del botón secundario: se ve que se puede tocar. */
-.roles {
-  display: inline-flex;
+.enlaces,
+.buscar,
+.roles,
+.filtro,
+.enlaces > button {
+  display: flex;
   align-items: center;
-  min-height: var(--si-alto-control);
-  padding: 0 var(--si-espacio-4);
-  font-weight: var(--si-peso-medio);
-  color: var(--si-texto);
-  text-decoration: none;
-  background: var(--si-superficie);
-  border: 1px solid var(--si-borde-control);
+  gap: var(--si-espacio-2);
+  font-size: var(--si-letra-chica);
+}
+.enlaces {
+  min-inline-size: 0;
+}
+.buscar,
+.roles,
+.filtro,
+.enlaces > button {
+  justify-content: center;
+  min-height: 40px;
+  min-width: 40px;
+  padding: var(--si-espacio-2);
   border-radius: var(--si-radio-md);
 }
-
-.roles:focus-visible {
+.buscar,
+.roles,
+.filtro {
+  background: var(--si-superficie);
+  border: 1px solid var(--si-borde);
+  color: var(--si-texto-suave);
+}
+.buscar {
+  padding-inline: var(--si-espacio-3);
+  width: clamp(220px, 24cqi, 320px);
+  min-width: 0;
+}
+.buscar input {
+  font: inherit;
+  min-width: 0;
+  width: 100%;
+  border: 0;
+  outline: 0;
+  color: var(--si-texto);
+  background: transparent;
+}
+.buscar input::placeholder {
+  color: var(--si-texto-suave);
+}
+.buscar svg,
+.filtro svg,
+.roles svg {
+  width: 18px;
+  height: 18px;
+  flex: none;
+  fill: none;
+  stroke: currentcolor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.filtro {
+  position: relative;
+}
+.filtro select {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+.filtro span {
+  max-width: 16ch;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.roles:hover,
+.filtro:hover,
+.filtro[data-activo="true"] {
+  color: var(--si-oliva-800);
+  background: var(--si-ok-fondo);
+  border-color: var(--si-oliva-700);
+}
+.roles:focus-visible,
+.buscar:focus-within,
+.filtro:focus-within {
   outline: 2px solid var(--si-foco);
   outline-offset: 2px;
+}
+.equipo dialog::backdrop {
+  backdrop-filter: blur(6px);
+}
+@container equipo (max-width:43rem) {
+  .enlaces {
+    width: 100%;
+    flex-wrap: wrap;
+  }
+  .buscar {
+    flex: 1;
+    min-width: 9rem;
+  }
+  .buscar,
+  .roles,
+  .filtro,
+  .enlaces > button {
+    min-height: 44px;
+  }
+  .roles,
+  .filtro,
+  .enlaces > button {
+    min-width: 44px;
+  }
+}
+@container equipo (max-width:32rem) {
+  .enlaces:has(.filtro[data-activo="true"]) .buscar {
+    flex-basis: 100%;
+  }
+  .filtro span {
+    max-width: 14ch;
+  }
 }

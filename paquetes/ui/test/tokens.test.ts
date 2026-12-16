@@ -86,6 +86,8 @@ describe("contraste (WCAG AA)", () => {
     ["si-texto-medio", "si-crema-50"],
     ["si-texto-suave", "si-crema-50"],
     ["si-texto-suave", "si-superficie"],
+    ["si-texto-suave", "si-tarjeta"],
+    ["si-texto", "si-tarjeta"],
     ["si-texto-suave", "si-crema-200"],
     ["si-crema-50", "si-oliva-700"],
     ["si-texto-sobre-oliva", "si-oliva-900"],

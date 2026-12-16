@@ -1,3 +1,5 @@
+import estilosAgenda from "./Agenda.module.css";
+import { Icono } from "../../base/estructura/Iconos.tsx";
 // Las camas de la sede (pedido del 12/11): el cupo de todos sus horarios. Se cambian con
 // agenda.gestionar y son obligatorias: desde el panel una sede no queda sin tope. Si bajarlas
 // deja afuera a los fijos de alguna clase, se listan todas las que lo impiden.
@@ -29,7 +31,15 @@ export function CamasDeLaSede({ sede }: { sede: string }) {
   const gestionar = usePermiso("agenda.gestionar");
   if (!gestionar) return null;
   return (
-    <AccionEnHoja etiqueta="Camas de la sede">
+    <AccionEnHoja
+      icono={
+        <>
+          <Icono nombre="hamacas" />
+          <span className={estilosAgenda.oculto}>Camas de la sede</span>
+        </>
+      }
+      etiqueta="Camas de la sede"
+    >
       <Camas sede={sede} />
     </AccionEnHoja>
   );

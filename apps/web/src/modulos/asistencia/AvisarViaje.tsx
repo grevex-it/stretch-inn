@@ -1,3 +1,4 @@
+import { IconoAsistencia } from "./IconoAsistencia.tsx";
 // El viaje (0022): avisa de una vez que un alumno no viene entre dos días. La API avisa cada fecha
 // de su horario fijo en la sede que todavía no empezó y libera su lugar para recuperar. Se elige el
 // alumno, después el período; al confirmar bien vuelve a empezar y dice cuántas clases avisó.
@@ -26,7 +27,10 @@ export function AvisarViaje({ sede }: { sede: string }) {
   if (!avisar) return null;
   return (
     <div className={estilos.accion}>
-      <AccionEnHoja etiqueta="Avisar un viaje">
+      <AccionEnHoja
+        etiqueta="Avisar un viaje"
+        icono={<IconoAsistencia tipo="viaje" texto="Avisar un viaje" />}
+      >
         <Eleccion
           key={vuelta}
           sede={sede}

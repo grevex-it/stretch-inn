@@ -1,74 +1,120 @@
-/* La fila del diseño (0028). Pares de color controlados por el test de @app/ui. */
-.datos {
+.datos,
+.texto,
+.marca,
+.opcion {
   display: flex;
+  align-items: center;
+  gap: var(--si-espacio-2);
+}
+.datos {
+  min-width: 0;
+  flex: 1;
   gap: var(--si-espacio-3);
-  align-items: flex-start;
-  min-width: 0;
 }
-
 .texto {
-  display: grid;
-  gap: var(--si-espacio-1);
+  flex: 1;
   min-width: 0;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--si-espacio-1) var(--si-espacio-2);
 }
-
 .avatar {
-  display: inline-grid;
-  flex: none;
+  display: grid;
   place-items: center;
-  width: 36px;
-  height: 36px;
-  font-size: 0.8125rem;
-  font-weight: var(--si-peso-fuerte);
+  flex: none;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--si-ok-fondo);
+  color: var(--si-oliva-800);
+  font-weight: var(--si-peso-medio);
+}
+.marca {
+  flex: none;
+}
+.opcion {
+  min-height: 36px;
+  padding: var(--si-espacio-1) var(--si-espacio-3);
+  border: 1px solid var(--si-borde);
+  border-radius: var(--si-radio-sm);
+  color: var(--si-texto-medio);
+  background: var(--si-superficie);
+  cursor: pointer;
+  font: inherit;
+  justify-content: center;
+}
+.opcion svg {
+  width: 16px;
+  height: 16px;
+}
+.presente svg {
+  color: var(--si-ok-texto);
+}
+.ausente svg {
+  color: var(--si-ausencia-texto);
+}
+.presente:hover,
+.presente[aria-pressed="true"] {
   color: var(--si-ok-texto);
   background: var(--si-ok-fondo);
-  border-radius: 50%;
+  border-color: currentcolor;
 }
-
-/* Presente y ausente juntos, como dos botones de una misma pastilla. */
-.marca {
-  display: inline-flex;
-  gap: var(--si-espacio-1);
-  padding: var(--si-espacio-1);
-  background: var(--si-crema-100);
-  border-radius: var(--si-radio-md);
+.ausente:hover,
+.ausente[aria-pressed="true"] {
+  color: var(--si-ausencia-texto);
+  background: var(--si-ausencia-fondo);
+  border-color: currentcolor;
 }
-
-.opcion {
-  display: inline-grid;
-  place-items: center;
-  width: var(--si-alto-control);
-  height: var(--si-alto-control-min);
-  padding: 0;
-  color: var(--si-texto-suave);
-  cursor: pointer;
-  background: transparent;
-  border: 1px solid transparent;
-  border-radius: 9px;
+.opcion[aria-pressed="true"] {
+  font-weight: var(--si-peso-fuerte);
+  box-shadow: inset 0 0 0 1px currentcolor;
 }
-
-.opcion:hover:not(:disabled) {
-  background: var(--si-superficie);
-}
-
-.opcion:disabled {
-  cursor: not-allowed;
-  opacity: 0.5;
-}
-
 .opcion:focus-visible {
   outline: 2px solid var(--si-foco);
   outline-offset: 2px;
 }
-
-.presente[aria-pressed="true"] {
-  color: var(--si-ok-texto);
-  background: var(--si-ok-fondo);
-  border-color: var(--si-ok-texto);
+.opcion:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+@container planilla (max-width:35rem) {
+  .datos {
+    flex-basis: 100%;
+  }
+  .opcion {
+    min-height: 44px;
+    padding-inline: var(--si-espacio-2);
+  }
+  .marca {
+    flex-wrap: wrap;
+    flex: 1;
+  }
+  .texto {
+    gap: var(--si-espacio-1);
+  }
 }
 
-.ausente[aria-pressed="true"] {
-  color: var(--si-ausencia-texto);
-  background: var(--si-ausencia-fondo);
-  border-color: var(--si-ausencia-texto);
+@container planilla (max-width:35rem) {
+  .datos {
+    flex: 1;
+    gap: var(--si-espacio-2);
+  }
+  .texto {
+    display: grid;
+    justify-content: start;
+  }
+  .marca {
+    flex: none;
+  }
+  .opcion {
+    min-width: 44px;
+  }
+  .opcion svg {
+    width: 20px;
+    height: 20px;
+  }
+  .opcion span,
+  .avatar {
+    display: none;
+  }
 }

@@ -9,6 +9,7 @@ import { fechaLocal } from "../../base/controles/ListaRemota.tsx";
 import { useConsultaDelOrigen } from "../../base/origen.ts";
 import { usePermiso, useSesion } from "../../base/sesion.ts";
 import { ElegirDia } from "./ElegirDia.tsx";
+import { Cama } from "./Cama.tsx";
 import estilos from "./Hamacas.module.css";
 
 type Clase = GrillaDeHamacas["clases"][number];
@@ -59,7 +60,9 @@ function DiaDeHamacas({ sede, zona }: { sede: string; zona: string }) {
   });
   return (
     <>
-      <ElegirDia dia={dia} alCambiar={cambiarDia} />
+      <div className={estilos.fecha}>
+        <ElegirDia dia={dia} alCambiar={cambiarDia} />
+      </div>
       {consulta.isError ? (
         <p role="alert">No pudimos traer las hamacas de este día. Probá de nuevo en un rato.</p>
       ) : consulta.data === undefined ? (
@@ -67,16 +70,40 @@ function DiaDeHamacas({ sede, zona }: { sede: string; zona: string }) {
       ) : consulta.data.clases.length === 0 ? (
         <p className={estilos.vacio}>No hay clases este día.</p>
       ) : (
-        <div className={estilos.clases}>
-          {consulta.data.clases.map((clase) => (
-            <FilaDeClase
-              key={clase.fechaId}
-              clase={clase}
-              hora={hora.format(new Date(clase.empiezaEn))}
-            />
-          ))}
-        </div>
+        <Sala key={dia} clases={consulta.data.clases} hora={hora} />
       )}
+    </>
+  );
+}
+
+function Sala({ clases, hora }: { clases: Clase[]; hora: Intl.DateTimeFormat }) {
+  const [id, elegir] = useState<string>();
+  const [ahora] = useState(() => Date.now());
+  const activa =
+    clases.find((c) => c.fechaId === id) ??
+    clases.find((c) => !c.cancelada && Date.parse(c.terminaEn) > ahora) ??
+    clases.find((c) => !c.cancelada) ??
+    clases[0];
+  if (!activa) return null;
+  return (
+    <>
+      <nav className={estilos.turnos} aria-label="Clases del día">
+        {clases.map((c) => (
+          <button
+            key={c.fechaId}
+            type="button"
+            title={c.nombre}
+            aria-pressed={c === activa}
+            onClick={() => {
+              elegir(c.fechaId);
+            }}
+          >
+            {hora.format(new Date(c.empiezaEn))}{" "}
+            {c.cancelada && c !== activa && <span>Cancelada</span>}
+          </button>
+        ))}
+      </nav>
+      <FilaDeClase clase={activa} hora={hora.format(new Date(activa.empiezaEn))} />
     </>
   );
 }
@@ -98,13 +125,18 @@ function FilaDeClase({ clase, hora }: { clase: Clase; hora: string }) {
         </span>
       </header>
       {!clase.cancelada && (
-        <ol className={estilos.grilla} aria-label={`Hamacas de las ${titulo}`}>
+        <ol
+          data-cupo={clase.cupo}
+          className={estilos.grilla}
+          aria-label={`Hamacas de las ${titulo}`}
+        >
           {clase.lugares.map((lugar, i) => (
             <li
               key={lugar.alumnoId}
               className={`${estilos.hamaca} ${estilos[lugar.estado]}`}
               title={`${lugar.apellido}, ${lugar.nombre}`}
             >
+              <Cama />
               <span className={estilos.numero}>{i + 1}</span>{" "}
               <span className={estilos.nombre}>
                 {lugar.apellido}, {lugar.nombre}
@@ -114,8 +146,9 @@ function FilaDeClase({ clase, hora }: { clase: Clase; hora: string }) {
           ))}
           {Array.from({ length: vacias }, (_, i) => (
             <li key={`libre-${String(i)}`} className={`${estilos.hamaca} ${estilos.libre}`}>
+              <Cama />
               <span className={estilos.numero}>{clase.lugares.length + i + 1}</span>{" "}
-              <span className={estilos.estado}>Libre</span>
+              <span className={estilos.nombre}>Libre</span>
             </li>
           ))}
         </ol>

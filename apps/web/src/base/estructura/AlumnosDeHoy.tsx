@@ -1,3 +1,4 @@
+import { IncompletosHoy } from "./IncompletosHoy.tsx";
 // «Alumnos hoy» (0028): quién falta (y si es por un viaje), quién recupera, quién está de viaje y
 // cuándo vuelve, y, con personas.ver, los alumnos con datos incompletos. Cada lista en una fila que
 // se despliega con los alumnos.
@@ -52,17 +53,10 @@ function DeViaje({ faltan }: { faltan: AlumnoDelDia[] }) {
         principal: `${a.apellido}, ${a.nombre}`,
         secundario: `vuelve el ${diaYMes(a.viajeHasta)}`,
       }))}
+      tono="azul"
       icono={icono(VIAJE)}
     />
   );
-}
-
-function queFalta(alumno: PaginaDeAlumnos["elementos"][number]): string {
-  const falta = [
-    alumno.telefono === null ? "celular" : null,
-    alumno.fichaMedicaFirmada ? null : "ficha médica",
-  ].filter((dato) => dato !== null);
-  return falta.join(" y ");
 }
 
 function Cumpleanos({ cumplen }: { cumplen: PaginaDeAlumnos }) {
@@ -82,6 +76,7 @@ function Cumpleanos({ cumplen }: { cumplen: PaginaDeAlumnos }) {
         principal: `${a.apellido}, ${a.nombre}`,
         secundario: a.telefono ?? "Sin celular",
       }))}
+      tono="aviso"
       icono={icono(TORTA)}
     />
   );
@@ -98,13 +93,11 @@ function FaltanDatos({ incompletos }: { incompletos: PaginaDeAlumnos }) {
           : `${String(incompletos.total)} alumnos con datos incompletos`
       }
       cantidad={String(incompletos.total)}
-      renglones={incompletos.elementos.map((a) => ({
-        id: a.id,
-        principal: `${a.apellido}, ${a.nombre}`,
-        secundario: queFalta(a),
-      }))}
+      tono="aviso"
       icono={icono(FICHA)}
-    />
+    >
+      <IncompletosHoy primera={incompletos} />
+    </FilaDesplegable>
   );
 }
 
@@ -129,6 +122,7 @@ export function AlumnosDeHoy({
           detalle={faltan.total === 0 ? "Nadie avisó que falta" : nombres(faltan.elementos)}
           cantidad={String(faltan.total)}
           renglones={renglones(faltan.elementos, clases)}
+          tono="ausencia"
           icono={icono(FALTA)}
         />
         <FilaDesplegable
@@ -136,10 +130,11 @@ export function AlumnosDeHoy({
           detalle={recuperan.total === 0 ? "Nadie recupera hoy" : nombres(recuperan.elementos)}
           cantidad={String(recuperan.total)}
           renglones={renglones(recuperan.elementos, clases)}
+          tono="azul"
           icono={icono(RECUPERA)}
         />
-        <DeViaje faltan={faltan.elementos} />
         {cumplen && <Cumpleanos cumplen={cumplen} />}
+        <DeViaje faltan={faltan.elementos} />
         {incompletos && <FaltanDatos incompletos={incompletos} />}
       </div>
     </section>

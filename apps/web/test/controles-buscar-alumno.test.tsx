@@ -23,8 +23,9 @@ async function abrirBuscador() {
     "GET /api/alumnos?buscar=Ana&pagina=1": resultado,
   });
   const usuario = montarPanel();
+  await usuario.click(await screen.findByRole("link", { name: "Finanzas" }));
   await usuario.click(await screen.findByRole("link", { name: "Caja" }));
-  await usuario.click(await screen.findByText("Cobrar cuota"));
+  await usuario.click(await screen.findByRole("button", { name: "Cobrar cuota" }));
   const buscador = screen.getByRole("searchbox", { name: "Buscar alumno" });
   const busquedas = () =>
     servidor.pedidos.map((p) => p.clave).filter((c) => c.startsWith("GET /api/alumnos?buscar="));

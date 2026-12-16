@@ -72,8 +72,9 @@ it("muestra el inicio y las clases de la cuota, y cobra con efectivo o transfere
     "POST /api/caja/cobros": { estado: 201, cuerpo: { id: PLAN, monto: 28_000, repetido: false } },
   });
   const usuario = montarPanel();
-  await usuario.click(await screen.findByRole("link", { name: "Caja" }));
+  await usuario.click(await screen.findByRole("link", { name: "Finanzas" }));
   // Cobrar es la acción principal de Caja: arriba, y se completa en una hoja.
+  await usuario.click(await screen.findByRole("link", { name: "Caja" }));
   const cobrar = await screen.findByRole("button", { name: "Cobrar cuota" });
   expect(cobrar.closest("section > div")?.querySelector("h1")?.textContent).toBe("Caja del día");
   await usuario.click(cobrar);
@@ -158,12 +159,15 @@ it("genera la cuota desde el día elegido", async () => {
     },
   });
   const usuario = montarPanel();
-  await usuario.click(await screen.findByRole("link", { name: "Abonos" }));
-  await usuario.click(await screen.findByText("Generar cuota"));
+  await usuario.click(await screen.findByRole("link", { name: "Finanzas" }));
+  await usuario.click(await screen.findByRole("button", { name: "Generar cuota" }));
   await usuario.type(screen.getByLabelText("Buscar alumno"), "Ana");
   await usuario.click(await screen.findByRole("button", { name: "Ana Pérez" }));
+  await usuario.click(await screen.findByRole("button", { name: "Cambiar fecha" }));
   await usuario.type(screen.getByLabelText(/Empieza el/), "2026-11-30");
-  await usuario.click(screen.getByRole("button", { name: "Confirmar cuota" }));
+  await usuario.click(
+    await within(screen.getByRole("dialog")).findByRole("button", { name: "Generar cuota" }),
+  );
   await vi.waitFor(() => {
     expect(
       servidor.pedidos.find((pedido) => pedido.clave === "POST /api/abonos/cuotas")?.cuerpo,

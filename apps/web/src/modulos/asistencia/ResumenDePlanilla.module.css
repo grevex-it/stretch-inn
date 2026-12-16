@@ -1,49 +1,62 @@
 .resumen {
   display: flex;
+  align-items: center;
+  gap: var(--si-espacio-4);
   flex-wrap: wrap;
-  gap: var(--si-espacio-2);
+  padding: var(--si-espacio-3) var(--si-espacio-4);
+  background: var(--si-crema-50);
+  border-block: 1px solid var(--si-borde);
 }
-
-/* Pares de color controlados por el test de @app/ui. */
-.dato {
-  padding: var(--si-espacio-1) var(--si-espacio-3);
-  font-size: var(--si-letra-chica);
-  font-weight: var(--si-peso-fuerte);
-  font-variant-numeric: tabular-nums;
-  color: var(--si-neutro-texto);
-  background: var(--si-neutro-fondo);
-  border-radius: var(--si-radio-pildora);
-}
-
-.presentes {
-  color: var(--si-ok-texto);
-  background: var(--si-ok-fondo);
-}
-
-.ausentes {
-  color: var(--si-ausencia-texto);
-  background: var(--si-ausencia-fondo);
-}
-
-/* La barra del diseño: ocupa la fila entera; cada parte crece según cuántos hay. */
 .barra {
   display: flex;
-  flex: 1 1 100%;
-  gap: 2px;
+  flex: 1;
+  min-width: 4rem;
+  order: 1;
   height: 8px;
+  background: var(--si-crema-300);
   overflow: hidden;
-  background: var(--si-crema-100);
   border-radius: var(--si-radio-pildora);
 }
-
 .parteDePresentes {
-  background: var(--si-ok-texto);
+  background: var(--si-oliva-700);
 }
-
 .parteDeAusentes {
   background: var(--si-ausencia-texto);
 }
-
 .parteSinMarcar {
-  background: var(--si-crema-200);
+  background: var(--si-crema-300);
+}
+.dato {
+  display: flex;
+  align-items: center;
+  gap: var(--si-espacio-2);
+  font-weight: var(--si-peso-medio);
+  color: var(--si-texto-suave);
+  font-variant-numeric: tabular-nums;
+}
+.dato::before {
+  content: "";
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--si-borde-control);
+}
+.presentes::before {
+  background: var(--si-oliva-700);
+}
+.ausentes::before {
+  background: var(--si-ausencia-texto);
+}
+@container planilla (max-width:32rem) {
+  .resumen {
+    gap: var(--si-espacio-2);
+    padding: var(--si-espacio-3);
+    justify-content: space-between;
+  }
+  .dato {
+    gap: var(--si-espacio-1);
+  }
+  .barra {
+    flex-basis: 100%;
+  }
 }

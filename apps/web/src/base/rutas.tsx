@@ -1,3 +1,5 @@
+import { Semana } from "../modulos/agenda/Semana.tsx";
+import { Sedes } from "./estructura/Sedes.tsx";
 import { Reportes } from "../modulos/reportes/Reportes.tsx";
 // Ruteo del panel con TanStack Router. Cada módulo suma sus rutas como hijas de la raíz.
 import {
@@ -25,6 +27,13 @@ const equipo = createRoute({ getParentRoute: () => raiz, path: "/equipo", compon
 const roles = createRoute({ getParentRoute: () => raiz, path: "/equipo/roles", component: Roles });
 const alumnos = createRoute({ getParentRoute: () => raiz, path: "/alumnos", component: Alumnos });
 
+const semana = createRoute({ getParentRoute: () => raiz, path: "/semana", component: Semana });
+const sede = createRoute({ getParentRoute: () => raiz, path: "/sede", component: Sedes });
+const planes = createRoute({
+  getParentRoute: () => raiz,
+  path: "/planes",
+  component: () => <Abonos planes />,
+});
 const agenda = createRoute({ getParentRoute: () => raiz, path: "/agenda", component: Agenda });
 const destinoDePlanilla = z.object({
   planilla: z.uuid().optional().catch(undefined),
@@ -56,6 +65,9 @@ export function crearRouter(historial?: RouterHistory) {
       equipo,
       roles,
       agenda,
+      semana,
+      sede,
+      planes,
       asistencia,
       hamacas,
       abonos,

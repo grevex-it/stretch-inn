@@ -1,3 +1,4 @@
+import { IconoAsistencia } from "./IconoAsistencia.tsx";
 // Las reglas de recuperación de la sede (0020): anticipación para anotarse, máximo por abono y si
 // se puede recuperar sin abono vigente. Se cambian con asistencia.configurar.
 import { useConsultaDelOrigen } from "../../base/origen.ts";
@@ -15,7 +16,10 @@ export function ReglasDeLaSede({ sede }: { sede: string }) {
   return (
     // Un ajuste, no la acción de la pantalla: con su ancho, no a lo ancho de la grilla.
     <div className={estilos.ajuste}>
-      <AccionEnHoja etiqueta="Reglas de recuperación de la sede">
+      <AccionEnHoja
+        etiqueta="Reglas de recuperación de la sede"
+        icono={<IconoAsistencia tipo="reglas" texto="Reglas de recuperación de la sede" />}
+      >
         <Reglas sede={sede} />
       </AccionEnHoja>
     </div>

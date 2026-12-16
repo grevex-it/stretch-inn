@@ -1,5 +1,4 @@
-// Hoy (0028): la ocupación del día, una barra por clase con sus lugares ocupados; la que está en
-// curso, marcada. Las canceladas no cuentan.
+// Los cupos se muestran en cada clase.
 import { screen, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { fechaLocal } from "../src/base/controles/ListaRemota.tsx";
@@ -53,27 +52,11 @@ function montarHoy() {
   return montarPanel();
 }
 
-describe("Hoy: ocupación del día", () => {
-  it("una barra por clase no cancelada, con sus lugares ocupados", async () => {
+describe("Hoy: cupos en las clases", () => {
+  it("muestra los cupos junto al horario sin repetir el gráfico", async () => {
     montarHoy();
-    const grafico = await screen.findByRole("region", { name: "Ocupación del día" });
-    const barras = within(grafico).getAllByRole("listitem");
-    expect(barras.map((barra) => barra.getAttribute("aria-label"))).toEqual([
-      "08:00 · Movilidad: 5 de 8 lugares",
-      "09:00 · Hamacas: 7 de 8 lugares",
-      "17:00 · Movilidad: 8 de 8 lugares",
-    ]);
-    expect(barras.map((barra) => barra.textContent)).toEqual(["5/808:00", "7/809:00", "8/817:00"]);
-  });
-
-  it("marca la clase que está en curso", async () => {
-    montarHoy();
-    const grafico = await screen.findByRole("region", { name: "Ocupación del día" });
-    const actuales = within(grafico)
-      .getAllByRole("listitem")
-      .filter((barra) => barra.getAttribute("aria-current") === "time");
-    expect(actuales.map((barra) => barra.getAttribute("aria-label"))).toEqual([
-      "09:00 · Hamacas: 7 de 8 lugares",
-    ]);
+    const lista = await screen.findByRole("list", { name: "Clases de hoy" });
+    expect(within(lista).getByRole("img", { name: "7 de 8 lugares" })).toBeDefined();
+    expect(screen.queryByRole("region", { name: "Ocupación del día" })).toBeNull();
   });
 });

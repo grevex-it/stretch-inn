@@ -39,6 +39,7 @@ export function AlumnoDePlanilla({
       <div className={estilos.acciones}>
         {item.recuperacionId && (
           <AnularRecuperacion
+            nombre={nombre}
             id={item.recuperacionId}
             alAnular={() => {
               marcas?.quitar(item.alumnoId);
@@ -46,7 +47,12 @@ export function AlumnoDePlanilla({
           />
         )}
         {!cancelada && (
-          <AvisoDeAusencia fecha={fecha} alumnoId={item.alumnoId} avisoId={item.avisoId} />
+          <AvisoDeAusencia
+            nombre={nombre}
+            fecha={fecha}
+            alumnoId={item.alumnoId}
+            avisoId={item.avisoId}
+          />
         )}
       </div>
     </li>
@@ -105,6 +111,7 @@ function EstadosDeAlumno({
         </span>
       )}
       {borrador && <span>Sin guardar</span>}
+      {item.recuperacionId && <span>Recupera</span>}
       {item.avisoId && <span>Avisó ausencia</span>}
     </p>
   );
@@ -160,6 +167,7 @@ function Marca({ item, marcas, nombre, elegido, pendiente }: PropsDeMarca) {
           }}
         >
           <Trazo d={estado === "presente" ? "M20 6 9 17l-5-5" : "M18 6 6 18M6 6l12 12"} />
+          <span aria-hidden="true">{PALABRAS[estado]}</span>
         </button>
       ))}
     </div>

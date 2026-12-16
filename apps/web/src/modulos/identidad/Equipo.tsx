@@ -7,7 +7,8 @@ import { Aviso, mensajeDe } from "../../base/controles/Aviso.tsx";
 import { AccionEnHoja } from "../../base/controles/Hoja.tsx";
 import { usePermiso, useSesion } from "../../base/sesion.ts";
 import { ClaveTemporal } from "./ClaveTemporal.tsx";
-import { useEquipo } from "./consultas.ts";
+import { Icono } from "../../base/estructura/Iconos.tsx";
+import { FiltrosEquipo, useListaEquipo, type Filtros } from "./FiltrosEquipo.tsx";
 import estilos from "./Equipo.module.css";
 import { FormularioDeAlta } from "./FormularioDeAlta.tsx";
 import { PermisosDeIntegrante } from "./PermisosDeIntegrante.tsx";
@@ -31,15 +32,18 @@ function AvisoDeResultado({ resultado, alCerrar }: { resultado: Resultado; alCer
 type Integrante = { id: string; nombre: string };
 
 function Lista(props: {
+  filtros: Filtros;
   gestiona: boolean;
   nombresDeSedes: ReadonlyMap<string, string>;
   alGenerarClave: (nombre: string, clave: string) => void;
   alVerPermisos: (integrante: Integrante) => void;
 }) {
   const [pagina, setPagina] = useState(1);
-  const equipo = useEquipo(pagina);
+  const equipo = useListaEquipo(pagina, props.filtros);
   if (equipo.error !== null) return <Aviso tono="error">{mensajeDe(equipo.error)}</Aviso>;
   if (equipo.data === undefined) return <p role="status">Cargando…</p>;
+  if (equipo.data.total === 0)
+    return <p role="status">No se encontraron personas con esos filtros.</p>;
   return <TablaDeEquipo pagina={equipo.data} alIrA={setPagina} {...props} />;
 }
 
@@ -57,13 +61,15 @@ function Integrantes(props: Omit<Parameters<typeof Lista>[0], "alVerPermisos">) 
           }}
         />
       )}
-      <Lista alVerPermisos={setViendo} {...props} />
+      <Lista key={JSON.stringify(props.filtros)} alVerPermisos={setViendo} {...props} />
     </>
   );
 }
 
 /** El título, «Roles» y la acción principal: «+ Sumar persona», que se completa en una hoja. */
 function Encabezado(props: {
+  filtros: Filtros;
+  cambiar: (f: Filtros) => void;
   gestiona: boolean;
   sedes: { id: string; nombre: string }[];
   alTerminar: (nombre: string, alta: AltaHecha) => void;
@@ -75,13 +81,21 @@ function Encabezado(props: {
         Equipo
       </h1>
       <div className={estilos.enlaces}>
+        <FiltrosEquipo filtros={props.filtros} cambiar={props.cambiar} />
         {gestionaRoles && (
-          <Link to="/equipo/roles" className={estilos.roles}>
-            Roles
+          <Link
+            to="/equipo/roles"
+            className={estilos.roles}
+            title="Administrar roles"
+            aria-label="Roles"
+          >
+            <svg aria-hidden="true" viewBox="0 0 24 24">
+              <path d="M12 2 3.5 5.5V11c0 5 3.5 8.5 8.5 11 5-2.5 8.5-6 8.5-11V5.5L12 2Z M8 12l3 3 5-6" />
+            </svg>
           </Link>
         )}
         {props.gestiona && (
-          <AccionEnHoja etiqueta="Sumar persona" principal>
+          <AccionEnHoja etiqueta="Sumar persona" principal icono={<Icono nombre="mas" />}>
             {(cerrar) => (
               <FormularioDeAlta
                 sedes={props.sedes}
@@ -100,6 +114,7 @@ function Encabezado(props: {
 }
 
 export function Equipo() {
+  const [filtros, cambiar] = useState<Filtros>({ texto: "", rol: "" });
   const [resultado, setResultado] = useState<Resultado>(null);
   const gestiona = usePermiso("usuarios.gestionar");
   const sedes = useSesion().data?.centroActivo?.sedes ?? [];
@@ -108,7 +123,13 @@ export function Equipo() {
   };
   return (
     <section className={estilos.equipo} aria-labelledby="titulo-equipo">
-      <Encabezado gestiona={gestiona} sedes={sedes} alTerminar={alTerminarAlta} />
+      <Encabezado
+        filtros={filtros}
+        cambiar={cambiar}
+        gestiona={gestiona}
+        sedes={sedes}
+        alTerminar={alTerminarAlta}
+      />
       <AvisoDeResultado
         resultado={resultado}
         alCerrar={() => {
@@ -116,6 +137,7 @@ export function Equipo() {
         }}
       />
       <Integrantes
+        filtros={filtros}
         gestiona={gestiona}
         nombresDeSedes={new Map(sedes.map((sede) => [sede.id, sede.nombre]))}
         alGenerarClave={(nombre, clave) => {

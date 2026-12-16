@@ -12,9 +12,17 @@ afterEach(() => {
 });
 
 /** El cliente se pasa cuando el test necesita contarle algo al panel sin pasar por la red. */
-export function montarPanel(clienteDeConsultas = crearClienteDeConsultas({ reintentar: false })) {
+export function montarPanel(
+  clienteDeConsultas = crearClienteDeConsultas({ reintentar: false }),
+  ruta = "/",
+) {
   const usuario = userEvent.setup();
-  render(<Aplicacion clienteDeConsultas={clienteDeConsultas} historial={createMemoryHistory()} />);
+  render(
+    <Aplicacion
+      clienteDeConsultas={clienteDeConsultas}
+      historial={createMemoryHistory({ initialEntries: [ruta] })}
+    />,
+  );
   return usuario;
 }
 

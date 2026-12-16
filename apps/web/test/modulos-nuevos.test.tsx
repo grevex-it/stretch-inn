@@ -59,12 +59,12 @@ it("abre Agenda y muestra los inscriptos de la clase elegida", async () => {
     },
   });
   const usuario = montarPanel();
-  await usuario.click(await screen.findByRole("link", { name: "Agenda" }));
+  await usuario.click(await screen.findByRole("link", { name: "Clases" }));
   await usuario.click(await screen.findByRole("button", { name: "Ver inscriptos" }));
   expect(await screen.findByText("Ana Pérez")).toBeDefined();
 });
 
-it.each(["Asistencia", "Caja"])(
+it.each(["Clases", "Finanzas"])(
   "pide una sede al abrir %s desde todas las sedes",
   async (nombre) => {
     const servidor = servidorFalso({
@@ -74,7 +74,7 @@ it.each(["Asistencia", "Caja"])(
     });
     const usuario = montarPanel();
     await usuario.click(await screen.findByRole("link", { name: nombre }));
-    expect(await screen.findByText(/Elegí una sede en la barra/)).toBeDefined();
+    expect(await screen.findByText(/Elegí una sede/)).toBeDefined();
     expect(servidor.pedidos.every((pedido) => pedido.clave === "GET /api/sesion")).toBe(true);
   },
 );
@@ -89,7 +89,7 @@ it("da de alta un plan de abono y vuelve a consultar la lista", async () => {
     "POST /api/abonos/planes": { estado: 201, cuerpo: { id: SUR } },
   });
   const usuario = montarPanel();
-  await usuario.click(await screen.findByRole("link", { name: "Abonos" }));
+  await usuario.click(await screen.findByRole("link", { name: "Configuración" }));
   await usuario.click(screen.getByText("Nuevo plan"));
   await usuario.type(screen.getByLabelText("Nombre del plan"), "Mensual");
   const clases = screen.getByLabelText("Clases del abono");

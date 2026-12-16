@@ -18,10 +18,10 @@ export function Asistencia() {
   const puedeVerAgenda = usePermiso("agenda.ver");
   return (
     <section className={estilos.asistencia}>
-      <h1 className={estilos.titulo}>Asistencia</h1>
+      {(!puedeVer || !puedeVerAgenda || !centro || centro.sedeActiva === "todas") && <Titulo />}
       {puedeVer && puedeVerAgenda && centro ? (
         centro.sedeActiva === "todas" ? (
-          <p>Elegí una sede en la barra para ver sus clases.</p>
+          <p>Elegí una sede arriba para ver sus clases.</p>
         ) : (
           <AsistenciaDeSede
             key={centro.id + centro.sedeActiva}
@@ -45,6 +45,7 @@ function AsistenciaDeSede({ centro, sede, zona }: { centro: string; sede: string
   if (destino.planilla && destino.centro === centro && destino.sede === sede) {
     return (
       <>
+        <Titulo />
         <nav className={estilos.volver} aria-label="Volver desde la planilla">
           <Link to="/">Volver a Hoy</Link>
           <Link to="/asistencia" search={{}}>
@@ -60,15 +61,7 @@ function AsistenciaDeSede({ centro, sede, zona }: { centro: string; sede: string
       </>
     );
   }
-  return (
-    <>
-      <div className={estilos.ajustes}>
-        <AvisarViaje sede={sede} />
-        <ReglasDeLaSede sede={sede} />
-      </div>
-      <DiaDeAsistencia sede={sede} zona={zona} marcasDe={marcasDe} />
-    </>
-  );
+  return <DiaDeAsistencia sede={sede} zona={zona} marcasDe={marcasDe} />;
 }
 
 /** El día elegido (hoy, de entrada) y sus clases como pestañas. */
@@ -85,7 +78,16 @@ function DiaDeAsistencia({
   const ruta = `/agenda/ocurrencias?sede=${sede}&desde=${dia}`;
   return (
     <>
-      <ElegirDia dia={dia} alCambiar={cambiarDia} />
+      <header className={estilos.encabezado}>
+        <Titulo />
+        <div className={estilos.fecha}>
+          <ElegirDia dia={dia} alCambiar={cambiarDia} />
+        </div>
+        <div className={estilos.ajustes}>
+          <AvisarViaje sede={sede} />
+          <ReglasDeLaSede sede={sede} />
+        </div>
+      </header>
       {dia && (
         <ListaRemota
           key={ruta}
@@ -102,4 +104,8 @@ function DiaDeAsistencia({
       )}
     </>
   );
+}
+
+function Titulo() {
+  return <h1 className={estilos.titulo}>Clases</h1>;
 }

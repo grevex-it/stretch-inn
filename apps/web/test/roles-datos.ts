@@ -71,7 +71,7 @@ export function permisosDeAna(enOtrasSedes = false, esQuienConsulta = false) {
 
 /** Entra a Roles desde Equipo, como lo haría la persona. */
 export async function abrirRoles(usuario: UserEvent) {
-  await usuario.click(await screen.findByRole("link", { name: "Equipo" }));
+  await usuario.click(await screen.findByRole("link", { name: "Configuración" }));
   await usuario.click(await screen.findByRole("link", { name: "Roles" }));
   await screen.findByRole("heading", { level: 1, name: "Roles" });
 }

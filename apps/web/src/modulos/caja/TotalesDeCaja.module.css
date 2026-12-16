@@ -1,90 +1,60 @@
-/* Tarjetas del diseño (0028). Pares de color controlados por el test de @app/ui. */
 .totales {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr));
-  gap: var(--si-espacio-3);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  background: var(--si-tarjeta);
+  border: 1px solid var(--si-borde);
+  border-radius: var(--si-radio-md);
 }
-
 .total,
 .medio {
-  display: grid;
-  gap: var(--si-espacio-1);
-  align-content: start;
-  padding: var(--si-espacio-4) var(--si-espacio-5);
-  border-radius: var(--si-radio-lg);
+  padding: var(--si-espacio-2) var(--si-espacio-4);
 }
-
-.total {
-  color: var(--si-texto-sobre-oliva);
-  background: var(--si-oliva-900);
-}
-
 .medio {
-  color: var(--si-texto);
-  background: var(--si-superficie);
-  border: 1px solid var(--si-borde);
+  border-inline-start: 1px solid var(--si-borde);
 }
-
 .fila {
   display: flex;
+  flex-wrap: wrap;
+  gap: var(--si-espacio-2);
   align-items: center;
   justify-content: space-between;
 }
-
-.etiqueta {
-  margin: 0;
-  font-size: var(--si-letra-chica);
-  font-weight: var(--si-peso-fuerte);
-}
-
-.total .etiqueta,
-.total .detalle {
-  color: var(--si-texto-sobre-oliva-suave);
-}
-
-.medio .etiqueta,
+.etiqueta,
 .porcentaje {
+  font-size: var(--si-letra-chica);
+  font-weight: var(--si-peso-normal);
+  margin: 0;
   color: var(--si-texto-suave);
 }
-
 .porcentaje {
-  font-size: var(--si-letra-chica);
   font-variant-numeric: tabular-nums;
+  color: var(--si-oliva-700);
 }
-
 .monto {
   margin: 0;
-  font-size: var(--si-letra-titulo);
-  font-weight: 700;
+  font-size: var(--si-letra-grande);
+  font-weight: var(--si-peso-fuerte);
   font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
 }
-
-.detalle {
-  margin: 0;
-  font-size: var(--si-letra-chica);
-}
-
-.barra {
-  width: 100%;
-  height: 6px;
-  margin-top: var(--si-espacio-2);
-  overflow: hidden;
-  appearance: none;
-  background: var(--si-crema-100);
-  border: 0;
-  border-radius: var(--si-radio-pildora);
-}
-
-.barra::-webkit-progress-bar {
-  background: var(--si-crema-100);
-}
-
-.barra::-webkit-progress-value {
-  background: var(--si-ok-texto);
-  border-radius: var(--si-radio-pildora);
-}
-
-.barra::-moz-progress-bar {
-  background: var(--si-ok-texto);
-  border-radius: var(--si-radio-pildora);
+@container caja (max-width:40rem) {
+  .totales {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .total {
+    grid-column: 1/-1;
+    border-bottom: 1px solid var(--si-borde);
+  }
+  .medio:nth-child(2) {
+    border: 0;
+  }
+  .medio {
+    padding-inline: var(--si-espacio-3);
+  }
+  .fila {
+    gap: var(--si-espacio-1);
+  }
+  .monto {
+    font-size: var(--si-letra-media);
+  }
 }

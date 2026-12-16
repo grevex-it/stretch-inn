@@ -62,7 +62,7 @@ function montar(permisos = ["agenda.ver", "agenda.gestionar", "agenda.inscribir"
 }
 
 async function abrirAgenda(usuario: ReturnType<typeof montarPanel>) {
-  await usuario.click(await screen.findByRole("link", { name: "Agenda" }));
+  await usuario.click(await screen.findByRole("link", { name: "Clases" }));
   return screen.findByRole("grid", { name: "Horario fijo" });
 }
 
@@ -85,7 +85,7 @@ it("muestra el horario fijo como grilla día × hora con la ocupación de cada c
     within(grilla).getByRole("button", { name: "Movilidad, miércoles 08:00: 5 de 8" }),
   ).toBeDefined();
   // El resumen es la leyenda: cada cuenta con su color, al lado del título de la página.
-  const titulo = screen.getByRole("heading", { level: 1, name: "Agenda" });
+  const titulo = screen.getByRole("heading", { level: 1, name: "Horarios fijos" });
   const resumen = await screen.findByRole("list", { name: "Resumen del horario" });
   expect(titulo.parentElement?.contains(resumen)).toBe(true);
   const partes = within(resumen)

@@ -1,0 +1,78 @@
+.semana header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 14px;
+}
+.semana h1 {
+  font-size: var(--si-letra-titulo);
+  font-weight: var(--si-peso-medio);
+  margin: 0 auto 0 0;
+}
+.semana button {
+  min-width: 42px;
+  min-height: 42px;
+  font: inherit;
+  color: var(--si-oliva-900);
+  background: var(--si-tarjeta);
+  border: 1px solid var(--si-borde);
+  border-radius: 10px;
+  cursor: pointer;
+}
+.dias {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  background: var(--si-tarjeta);
+  border-radius: 14px;
+  overflow: hidden;
+  border: 1px solid var(--si-borde);
+}
+.dias section + section {
+  border-left: 1px solid var(--si-borde);
+}
+.dias h2 {
+  margin: 0;
+  font-size: var(--si-letra-chica);
+  padding: 12px 4px;
+  text-align: center;
+  background: var(--si-crema-100);
+  text-transform: capitalize;
+}
+.dias h2[data-hoy="true"] {
+  color: var(--si-superficie);
+  background: var(--si-oliva-900);
+}
+.dias section > a,
+.dias section > div {
+  display: grid;
+  gap: 4px;
+  margin: 6px;
+  padding: 10px;
+  background: var(--si-ok-fondo);
+  border-radius: 10px;
+  color: var(--si-texto);
+  text-decoration: none;
+  font-size: var(--si-letra-chica);
+  overflow-wrap: anywhere;
+}
+.dias a:hover {
+  outline: 2px solid var(--si-oliva-700);
+}
+.dias small {
+  color: var(--si-texto-suave);
+  font-size: inherit;
+}
+@media (max-width: 1150px) {
+  .dias {
+    grid-template-columns: 1fr;
+  }
+  .dias section > a,
+  .dias section > div {
+    grid-template-columns: auto 1fr 1fr;
+    gap: 12px;
+  }
+  .semana header {
+    font-size: var(--si-letra-chica);
+  }
+}

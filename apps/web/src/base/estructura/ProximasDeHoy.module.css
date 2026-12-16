@@ -1,69 +1,30 @@
-/* Pares de color controlados por el test de @app/ui. */
-.proximas {
-  display: grid;
-  /* La lista toma el alto que sobra; «Ver anteriores» queda abajo. */
-  grid-template-rows: 1fr auto;
-  gap: var(--si-espacio-2);
-}
-
-/* «Ver anteriores»: una fila fina y punteada, como las horas plegadas de un calendario. */
 .plegadas {
   display: flex;
   align-items: center;
+  justify-content: center;
   gap: var(--si-espacio-2);
-  inline-size: 100%;
-  min-block-size: 44px;
-  padding: var(--si-espacio-1) var(--si-espacio-4);
+  width: 100%;
+  min-height: 44px;
   font: inherit;
   font-size: var(--si-letra-chica);
-  color: var(--si-texto-suave);
-  text-align: start;
-  cursor: pointer;
+  font-weight: var(--si-peso-medio);
   background: transparent;
-  border: 1px dashed var(--si-borde-control);
-  border-radius: var(--si-radio-md);
+  border: 0;
+  border-block-start: 1px solid var(--si-borde);
+  color: var(--si-oliva-800);
+  cursor: pointer;
+  border-radius: 0 0 var(--si-radio-lg) var(--si-radio-lg);
 }
-
 .plegadas:hover {
   background: var(--si-crema-50);
 }
-
-.plegadas:focus-visible {
-  outline: 2px solid var(--si-foco);
-  outline-offset: 2px;
-}
-
 .plegadas svg {
-  flex: none;
-  inline-size: 16px;
-  block-size: 16px;
-  fill: none;
+  width: 16px;
+  height: 16px;
   stroke: currentcolor;
   stroke-width: 2;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-  transition: rotate 200ms ease;
+  fill: none;
 }
-
-/* Abierta, la flecha da vuelta: vuelve a plegar. */
 .plegadas[aria-expanded="true"] svg {
   rotate: 180deg;
-}
-
-.horas {
-  flex: 1;
-  min-inline-size: 0;
-  font-variant-numeric: tabular-nums;
-  overflow-wrap: anywhere;
-}
-
-.cuantas {
-  flex: none;
-  font-weight: var(--si-peso-fuerte);
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .plegadas svg {
-    transition: none;
-  }
 }

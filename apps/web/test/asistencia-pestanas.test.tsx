@@ -81,7 +81,7 @@ async function abrir() {
     [`GET /api/asistencia/fechas/${OTRO_DIA}?pagina=1`]: planillaDe(OTRO_DIA, "Stretching", MANANA),
   });
   const usuario = montarPanel();
-  await usuario.click(await screen.findByRole("link", { name: "Asistencia" }));
+  await usuario.click(await screen.findByRole("link", { name: "Clases" }));
   return usuario;
 }
 

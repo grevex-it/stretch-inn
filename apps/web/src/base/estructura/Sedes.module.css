@@ -1,0 +1,41 @@
+.sedes h1 {
+  font-size: var(--si-letra-titulo);
+  font-weight: var(--si-peso-medio);
+  margin: 0 0 16px;
+}
+.opciones {
+  background: var(--si-tarjeta);
+  border: 1px solid var(--si-borde);
+  border-radius: 16px;
+  display: grid;
+  gap: 8px;
+  padding: 18px;
+}
+.opciones h2 {
+  font-size: var(--si-letra-grande);
+  margin: 0 0 6px;
+}
+.opciones > div {
+  display: grid;
+  gap: 8px;
+  width: 100%;
+  justify-items: stretch;
+}
+.opciones > div > button {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  width: 100%;
+  height: auto;
+  min-height: 48px;
+  padding: 10px 16px;
+  gap: 12px;
+  text-align: left;
+}
+.opciones > div > button::after {
+  content: attr(aria-label);
+  font-size: var(--si-letra-normal);
+}
+.opciones dialog::backdrop {
+  backdrop-filter: blur(5px);
+}

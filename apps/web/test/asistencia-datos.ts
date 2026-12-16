@@ -47,7 +47,9 @@ function ocurrencia(id: string, nombre: string, dia: string, cancelada: boolean)
 }
 
 export function planilla(
-  elementos: ReturnType<typeof alumnos>,
+  elementos: Array<
+    Omit<ReturnType<typeof alumnos>[number], "avisoId"> & { avisoId: string | null }
+  >,
   { pagina: numero = 1, porPagina = 50, total = elementos.length, cancelada = false } = {},
 ): Respuesta {
   const { id, claseId, nombre, cupo, fecha, empiezaEn, terminaEn } = ocurrencia(
@@ -108,7 +110,7 @@ export async function abrirAsistencia(
     [`GET ${PLANILLA}?pagina=1`]: respuesta,
   });
   const usuario = montarPanel(cliente);
-  await usuario.click(await screen.findByRole("link", { name: "Asistencia" }));
+  await usuario.click(await screen.findByRole("link", { name: "Clases" }));
   await screen.findByText("Stretching");
   return { servidor, usuario };
 }

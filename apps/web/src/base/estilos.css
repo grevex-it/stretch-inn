@@ -13,5 +13,9 @@ body {
   font-weight: var(--si-peso-normal);
   line-height: 1.5;
   color: var(--si-texto);
-  background: var(--si-crema-50);
+  --piso-madera:
+    linear-gradient(115deg, #fff9, transparent 40%, #ac855614),
+    repeating-linear-gradient(90deg, #b89a6c18 0 1px, transparent 1px 38px, #fff3 38px 76px),
+    #f6eddd;
+  background: linear-gradient(#f4f3ec66, #f4f3ec66), var(--piso-madera);
 }

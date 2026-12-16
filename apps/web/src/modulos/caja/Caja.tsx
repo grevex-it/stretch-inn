@@ -1,10 +1,8 @@
-// Caja del día (0028): el total y lo cobrado por medio en tarjetas, los movimientos en una tabla y flechas para pasar
-// de día. Cobrar una cuota queda arriba, en su desplegable.
-import { diaDeCaja } from "@app/contratos";
+import { diaDeCaja, paginaDeGastos } from "@app/contratos";
 import { useState } from "react";
 import { Boton } from "../../base/controles/Boton.tsx";
-import { Campo } from "../../base/controles/Campo.tsx";
-import { fechaLocal, ListaRemota } from "../../base/controles/ListaRemota.tsx";
+import { FiltrosCaja, type Filtro } from "./FiltrosCaja.tsx";
+import { fechaLocal, ListaRemota, pesos } from "../../base/controles/ListaRemota.tsx";
 import { usePermiso, useSesion } from "../../base/sesion.ts";
 import estilos from "./Caja.module.css";
 import { CobrarCuota } from "./CobrarCuota.tsx";
@@ -17,14 +15,7 @@ export function Caja() {
   const centro = data?.centroActivo;
   return (
     <section className={estilos.caja} aria-labelledby="titulo-caja">
-      <div className={estilos.encabezado}>
-        <h1 id="titulo-caja" className={estilos.titulo}>
-          Caja del día
-        </h1>
-        {permitido && centro && centro.sedeActiva !== "todas" && (
-          <CobrarCuota sede={centro.sedeActiva} />
-        )}
-      </div>
+      {(!permitido || !centro || centro.sedeActiva === "todas") && <Titulo />}
       {permitido && centro ? (
         centro.sedeActiva === "todas" ? (
           <p>Elegí una sede en la barra para consultar su caja.</p>
@@ -59,7 +50,14 @@ function ElegirDia({ dia, alCambiar }: { dia: string; alCambiar: (dia: string) =
       >
         ‹
       </Boton>
-      <Campo etiqueta="Día de caja" tipo="date" valor={dia} alCambiar={alCambiar} />
+      <input
+        type="date"
+        aria-label="Día de caja"
+        value={dia}
+        onChange={(ev) => {
+          if (ev.target.value) alCambiar(ev.target.value);
+        }}
+      />
       <Boton
         variante="secundario"
         etiqueta="Día siguiente"
@@ -75,10 +73,18 @@ function ElegirDia({ dia, alCambiar }: { dia: string; alCambiar: (dia: string) =
 
 function Pagos({ sede, zona }: { sede: string; zona: string }) {
   const [dia, cambiarDia] = useState(() => fechaLocal(zona));
+  const [filtros, cambiar] = useState<Filtro>({ texto: "", tipo: "" });
   const ruta = `/caja/pagos?sede=${sede}&dia=${dia}`;
   return (
     <>
-      <ElegirDia dia={dia} alCambiar={cambiarDia} />
+      <div className={estilos.encabezado}>
+        <Titulo />
+        <ElegirDia dia={dia} alCambiar={cambiarDia} />
+        <div className={estilos.herramientas}>
+          <FiltrosCaja filtros={filtros} cambiar={cambiar} />
+          <CobrarCuota sede={sede} />
+        </div>
+      </div>
       {dia && (
         <ListaRemota
           key={ruta}
@@ -86,12 +92,47 @@ function Pagos({ sede, zona }: { sede: string; zona: string }) {
           esquema={diaDeCaja}
           mostrar={(datos, alIrA) => (
             <>
-              <TotalesDeCaja datos={datos} />
-              <MovimientosDeCaja datos={datos} alIrA={alIrA} zona={zona} />
+              <TotalesDeCaja
+                datos={datos}
+                filtrado={Boolean(filtros.texto.trim() || filtros.tipo)}
+              />
+              <Balance sede={sede} dia={dia} cobrado={datos.cobrado} />
+              <MovimientosDeCaja {...{ datos, alIrA, zona, ruta, filtros }} />
             </>
           )}
         />
       )}
     </>
+  );
+}
+
+function Titulo() {
+  return (
+    <h1 id="titulo-caja" className={estilos.titulo}>
+      Caja del día
+    </h1>
+  );
+}
+
+function Balance({ sede, dia, cobrado }: { sede: string; dia: string; cobrado: number }) {
+  const permitido = usePermiso("gastos.ver");
+  if (!permitido) return null;
+  const ruta = `/gastos?sede=${sede}&desde=${dia}&hasta=${dia}`;
+  return (
+    <ListaRemota
+      key={ruta}
+      ruta={ruta}
+      esquema={paginaDeGastos}
+      mostrar={(datos) => (
+        <div className={estilos.balance}>
+          <span>
+            Gastos del día <strong>{pesos.format(datos.gastado)}</strong>
+          </span>
+          <span title="Total cobrado menos los gastos registrados en el día">
+            Saldo del día <strong>{pesos.format(cobrado - datos.gastado)}</strong>
+          </span>
+        </div>
+      )}
+    />
   );
 }

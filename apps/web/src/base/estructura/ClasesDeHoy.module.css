@@ -1,79 +1,84 @@
-/* Pares de color controlados por el test de @app/ui. */
 .lista {
   display: grid;
-  /* Si la columna es más alta que las clases, cada una crece por igual. */
-  grid-auto-rows: 1fr;
-  gap: var(--si-espacio-2);
-  padding: 0;
-  margin: 0;
   list-style: none;
-  /* Se mide la lista, no la pantalla: en la compu va en una columna angosta. */
+  padding: 8px 10px;
+  margin: 0;
   container: clases / inline-size;
 }
-
 .turno {
+  position: relative;
   display: grid;
-  /* En la compu, cada clase en una fila: hora, clase, ocupación y botón. */
-  grid-template-columns: 4.5em minmax(0, 3fr) minmax(4rem, 2fr) auto;
+  grid-template-columns: 6.7rem minmax(0, 1fr) minmax(5rem, 22%);
   align-items: center;
-  gap: var(--si-espacio-3);
-  padding: var(--si-espacio-2) var(--si-espacio-4);
-  background: var(--si-superficie);
-  border: 1px solid var(--si-borde);
+  gap: var(--si-espacio-2);
+  padding: 16px 12px;
+  border: 1px solid transparent;
   border-radius: var(--si-radio-md);
 }
-
 .destacada {
-  border-color: var(--si-oliva-700);
-  box-shadow: inset 4px 0 var(--si-oliva-700);
+  background: var(--si-ok-fondo);
+  border-color: var(--si-oliva-500);
+  border-radius: var(--si-radio-md);
 }
-
-.terminada,
-.cancelada {
-  background: var(--si-crema-100);
+.cuando {
+  position: relative;
+  padding-left: 24px;
+  display: grid;
 }
-
 .hora {
   font-size: var(--si-letra-grande);
-  font-variant-numeric: tabular-nums;
   font-weight: var(--si-peso-fuerte);
+  font-variant-numeric: tabular-nums;
 }
-
+.destacada .iniciales {
+  background: var(--si-oliva-700);
+  color: var(--si-superficie);
+}
+.estado {
+  font-size: var(--si-letra-chica);
+  color: var(--si-texto-suave);
+  line-height: 1.35;
+}
+.estado-ahora {
+  color: var(--si-ok-texto);
+}
 .clase {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: var(--si-espacio-1) var(--si-espacio-3);
+  gap: var(--si-espacio-1) var(--si-espacio-2);
   overflow-wrap: anywhere;
 }
-
 .clase h3 {
   margin: 0;
-  font-size: var(--si-letra-media);
+  flex-basis: 100%;
+  font-size: var(--si-letra-normal);
   font-weight: var(--si-peso-fuerte);
 }
-
-.estado {
-  display: inline-flex;
-  align-items: center;
-  padding: var(--si-espacio-1) var(--si-espacio-2);
+.falta,
+.recupera {
+  padding: 0 var(--si-espacio-2);
   font-size: var(--si-letra-chica);
-  font-weight: var(--si-peso-fuerte);
   border-radius: var(--si-radio-pildora);
-  color: var(--si-neutro-texto);
-  background: var(--si-neutro-fondo);
 }
-
-.estado-ahora {
-  color: var(--si-ok-texto);
-  background: var(--si-ok-fondo);
+.falta {
+  background: var(--si-ausencia-fondo);
+  color: var(--si-ausencia-texto);
 }
-
-.estado-sigue {
-  color: var(--si-alerta-texto);
-  background: var(--si-alerta-fondo);
+.recupera {
+  background: var(--si-info-fondo);
+  color: var(--si-info-texto);
 }
-
+.accion {
+  position: absolute;
+  inset: 0;
+  border-radius: var(--si-radio-md);
+}
+.accion:hover,
+.accion:focus-visible {
+  outline: 2px solid var(--si-foco);
+  outline-offset: -2px;
+}
 .ocupacion {
   display: flex;
   align-items: center;
@@ -85,7 +90,7 @@
 
 .barra {
   flex: 1;
-  height: 8px;
+  height: 6px;
   overflow: hidden;
   background: var(--si-crema-300);
   border-radius: var(--si-radio-pildora);
@@ -96,89 +101,14 @@
   background: var(--si-oliva-700);
 }
 
-.accion {
-  display: inline-flex;
-  justify-content: center;
-  align-items: center;
-  min-height: var(--si-alto-control-min);
-  padding: var(--si-espacio-2) var(--si-espacio-4);
-  font-weight: var(--si-peso-medio);
-  color: var(--si-texto);
-  text-align: center;
-  text-decoration: none;
-  background: var(--si-superficie);
-  border: 1px solid var(--si-borde-control);
-  border-radius: var(--si-radio-sm);
-}
-
-.accion:hover {
-  background: var(--si-crema-50);
-}
-
-.principal,
-.principal:hover {
-  color: var(--si-crema-50);
-  background: var(--si-oliva-700);
-  border-color: var(--si-oliva-700);
-}
-
-.principal:hover {
-  background: var(--si-oliva-900);
-}
-
-.accion:focus-visible {
-  outline: 2px solid var(--si-foco);
-  outline-offset: 2px;
-}
-
 .paginas {
   display: flex;
-  flex-wrap: wrap;
   justify-content: flex-end;
   gap: var(--si-espacio-2);
 }
-
-/* Columna angosta (tablet y celular): la hora a la izquierda y, al lado, la clase arriba y la
-   ocupación con el botón abajo. */
-@container clases (max-width: 34rem) {
-  .turno {
-    grid-template-columns: auto minmax(0, 1fr) auto;
-    gap: var(--si-espacio-2) var(--si-espacio-3);
-  }
-
-  .clase {
-    grid-column: 2 / -1;
-  }
-
-  .ocupacion {
-    grid-column: 2;
-  }
-
-  .accion {
-    grid-column: 3;
-  }
-}
-
-/* Celular: el botón baja debajo de la ocupación. */
-@container clases (max-width: 26rem) {
-  .turno {
-    grid-template-columns: auto minmax(0, 1fr);
-  }
-
-  .ocupacion,
-  .accion {
-    grid-column: 2;
-  }
-
-  .accion {
-    justify-self: start;
-  }
-}
-
-/* Quién da la clase (0028): sus iniciales en un punto y su nombre. */
 .profe {
   display: inline-flex;
-  flex-basis: 100%;
+
   align-items: center;
   gap: var(--si-espacio-2);
   font-size: var(--si-letra-chica);
@@ -188,11 +118,102 @@
 .iniciales {
   display: inline-grid;
   place-items: center;
-  inline-size: 28px;
-  block-size: 28px;
+  white-space: nowrap;
+  flex: none;
+  inline-size: 24px;
+  block-size: 24px;
   font-size: var(--si-letra-chica);
   font-weight: var(--si-peso-fuerte);
-  color: var(--si-ok-texto);
+
   background: var(--si-ok-fondo);
+  color: var(--si-oliva-900);
   border-radius: 50%;
+}
+
+@media (min-width: 1144px) and (max-height: 740px) {
+  .lista:has(li:nth-child(5)) .turno {
+    padding-block: var(--si-espacio-1);
+    line-height: 1.2;
+  }
+  .lista:has(li:nth-child(5)) .clase {
+    row-gap: 0;
+  }
+}
+
+.turno:not(:last-child, .destacada)::after {
+  content: "";
+  position: absolute;
+  bottom: 0;
+  left: 8rem;
+  right: 12px;
+  height: 1px;
+  background: var(--si-borde);
+}
+.cuando::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 7px;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  border: 2px solid var(--si-oliva-400);
+  background: var(--si-tarjeta);
+  z-index: 1;
+}
+.terminada .cuando::before {
+  background: var(--si-oliva-500);
+  border-color: var(--si-oliva-500);
+}
+.destacada .cuando::before {
+  background: var(--si-oliva-700);
+  box-shadow: 0 0 0 4px #62974b2b;
+}
+.cancelada .cuando::before {
+  border-color: var(--si-ausencia-texto);
+}
+.turno:not(:last-child)::before {
+  content: "";
+  position: absolute;
+  left: 17px;
+  top: calc(50% - 10px);
+  height: calc(100% + 2px);
+  width: 2px;
+  background: var(--si-crema-300);
+}
+.turno:has(.accion):hover {
+  background: var(--si-ok-fondo);
+}
+.ocupacion {
+  flex-direction: column-reverse;
+  align-items: flex-end;
+  gap: 5px;
+  font-weight: var(--si-peso-fuerte);
+  color: var(--si-oliva-900);
+}
+.barra {
+  width: 100%;
+  flex: none;
+}
+@container clases (max-width:24rem) {
+  .turno {
+    grid-template-columns: 5rem minmax(0, 1fr) auto;
+    padding: 10px 5px;
+  }
+  .turno:not(:last-child)::before {
+    display: none;
+  }
+  .cuando {
+    padding-left: 0;
+  }
+  .cuando::before {
+    display: none;
+  }
+  .ocupacion {
+    flex-direction: row;
+    align-items: center;
+  }
+  .barra {
+    display: none;
+  }
 }

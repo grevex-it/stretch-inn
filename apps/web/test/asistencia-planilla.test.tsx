@@ -72,7 +72,7 @@ function abrirAsistencia(permisos: string[]) {
 it("se arma sin el aviso de React por claves repetidas", async () => {
   const errores = vi.spyOn(console, "error").mockImplementation(() => undefined);
   const { usuario } = abrirAsistencia(["asistencia.configurar"]);
-  await usuario.click(await screen.findByRole("link", { name: "Asistencia" }));
+  await usuario.click(await screen.findByRole("link", { name: "Clases" }));
   await screen.findByText("Reglas de recuperación de la sede");
   await screen.findByText("Stretching");
 
@@ -84,7 +84,7 @@ it("se arma sin el aviso de React por claves repetidas", async () => {
 
 it("después de avisar la ausencia se cierra, sin «Confirmar» a la vista", async () => {
   const { servidor, usuario } = abrirAsistencia(["asistencia.avisar"]);
-  await usuario.click(await screen.findByRole("link", { name: "Asistencia" }));
+  await usuario.click(await screen.findByRole("link", { name: "Clases" }));
   await usuario.click(await screen.findByText("Avisar ausencia"));
   servidor.responder(`GET ${PLANILLA}?pagina=1`, planilla(AVISO));
   await usuario.click(screen.getByRole("button", { name: "Confirmar" }));

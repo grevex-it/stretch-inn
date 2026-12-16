@@ -1,3 +1,4 @@
+import { Vistas } from "./Navegacion.tsx";
 // Estructura del panel con un centro elegido: el menú lateral (en pantalla angosta, pestañas abajo
 // y «Más»), avisos de la sesión y la pantalla actual.
 import type { EstadoDeSesion } from "@app/contratos";
@@ -5,7 +6,7 @@ import { Outlet } from "@tanstack/react-router";
 import { useId, useState } from "react";
 import { Aviso } from "../controles/Aviso.tsx";
 import { useSesion } from "../sesion.ts";
-import { Barra } from "./Barra.tsx";
+import { Barra, SelectorDeSede } from "./Barra.tsx";
 import estilos from "./Estructura.module.css";
 import { useEsAngosta } from "./pantalla.ts";
 import { Pestanas } from "./Pestanas.tsx";
@@ -47,6 +48,14 @@ function ConCentro({
       />
       {angosta && abierto && <div className={estilos.fondo} aria-hidden="true" onClick={cerrar} />}
       <main className={estilos.contenido}>
+        <div className={estilos.superior}>
+          <Vistas />
+          {!angosta && (
+            <div className={estilos.ubicacion}>
+              <SelectorDeSede centro={centro} />
+            </div>
+          )}
+        </div>{" "}
         <SedeCambiada centro={centro} />
         <Outlet />
       </main>

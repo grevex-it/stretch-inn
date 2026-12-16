@@ -52,8 +52,8 @@ it("muestra el dato de la clase debajo del nombre y las dos acciones juntas", as
     },
   });
   const usuario = montarPanel();
-  await usuario.click(await screen.findByRole("button", { name: "Más" }));
-  await usuario.click(await screen.findByRole("link", { name: "Agenda" }));
+
+  await usuario.click(await screen.findByRole("link", { name: "Clases" }));
   const clase = (await screen.findByText("Stretching")).closest("li");
   expect(clase?.textContent).toMatch(
     /^StretchingLunes · 18:30 · 60 min · Norte.*3 de 10 lugares ocupados · Activa.*Editar clase.*Ver inscriptos$/,

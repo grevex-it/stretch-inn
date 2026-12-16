@@ -43,8 +43,8 @@ it("sin inscriptos dice «Todavía no hay inscriptos.»", async () => {
     [`GET /api/agenda/clases/${CLASE}/inscriptos?pagina=1`]: pagina([]),
   });
   const usuario = montarPanel();
-  await usuario.click(await screen.findByRole("button", { name: "Más" }));
-  await usuario.click(await screen.findByRole("link", { name: "Agenda" }));
+
+  await usuario.click(await screen.findByRole("link", { name: "Clases" }));
   await usuario.click(await screen.findByRole("button", { name: "Ver inscriptos" }));
   const tarjeta = (await screen.findByText("Stretching", { selector: "strong" })).closest("li");
   if (!(tarjeta instanceof HTMLElement)) throw new Error("No está la clase");

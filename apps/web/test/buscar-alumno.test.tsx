@@ -53,8 +53,9 @@ it("el buscador se lee como búsqueda y cada resultado se elige con un botón", 
     },
   });
   const usuario = montarPanel();
+  await usuario.click(await screen.findByRole("link", { name: "Finanzas" }));
   await usuario.click(await screen.findByRole("link", { name: "Caja" }));
-  await usuario.click(await screen.findByText("Cobrar cuota"));
+  await usuario.click(await screen.findByRole("button", { name: "Cobrar cuota" }));
 
   const buscador = screen.getByRole("searchbox", { name: "Buscar alumno" });
   expect(buscador.getAttribute("maxlength")).toBe("100");

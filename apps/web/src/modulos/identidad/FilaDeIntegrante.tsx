@@ -101,10 +101,8 @@ function Acciones({ integrante, alGenerarClave }: Pick<Props, "integrante" | "al
       <Confirmacion accion={confirmando} nombre={integrante.nombre} alResponder={alResponder} />
     );
   }
-  const boton = (texto: string, alHacerClic: () => void) => (
-    <Boton variante="secundario" deshabilitado={acciones.ocupado} alHacerClic={alHacerClic}>
-      {texto}
-    </Boton>
+  const boton = (texto: keyof typeof trazos, alHacerClic: () => void) => (
+    <Accion texto={texto} ocupada={acciones.ocupado} hacer={alHacerClic} />
   );
   return (
     <div className={estilos.acciones}>
@@ -141,19 +139,48 @@ export function FilaDeIntegrante(props: Props) {
       </td>
       <td className={estilos.celdaAcciones}>
         <div className={estilos.acciones}>
-          <Boton
-            variante="secundario"
-            alHacerClic={() => {
+          <Accion
+            texto="Permisos"
+            hacer={() => {
               props.alVerPermisos(integrante);
             }}
-          >
-            Permisos
-          </Boton>
+          />
           {gestiona && !integrante.esQuienConsulta && (
             <Acciones integrante={integrante} alGenerarClave={alGenerarClave} />
           )}
         </div>
       </td>
     </tr>
+  );
+}
+
+const trazos = {
+  Permisos: "M12 2 3.5 5.5V11c0 5 3.5 8.5 8.5 11 5-2.5 8.5-6 8.5-11V5.5L12 2Z M8 12l3 3 5-6",
+  "Nueva clave temporal": "M14 14a6.5 6.5 0 1 0-4-4L2 18v4h4v-3h3v-3h3z M17 7h.01",
+  Bloquear: "M5 10h14v11H5z M8 10V7a4 4 0 0 1 8 0v3 M12 14v3",
+  Reactivar: "M5 10h14v11H5z M8 10V7a4 4 0 0 1 8 0 M10 15l2 2 3-3",
+};
+function Accion({
+  texto,
+  hacer,
+  ocupada,
+}: {
+  texto: keyof typeof trazos;
+  hacer: () => void;
+  ocupada?: boolean;
+}) {
+  return (
+    <button
+      className={estilos.icono}
+      type="button"
+      title={texto}
+      disabled={ocupada}
+      onClick={hacer}
+    >
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d={trazos[texto]} />
+      </svg>
+      <span>{texto}</span>
+    </button>
   );
 }

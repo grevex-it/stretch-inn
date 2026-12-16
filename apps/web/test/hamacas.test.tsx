@@ -62,12 +62,12 @@ function montar() {
       cuerpo: { clases: [] },
     },
   });
-  return { servidor, usuario: montarPanel() };
+  return { servidor, usuario: montarPanel(undefined, "/hamacas") };
 }
 
 it("cada clase con sus hamacas numeradas y el estado de cada una", async () => {
-  const { usuario } = montar();
-  await usuario.click(await screen.findByRole("link", { name: "Hamacas" }));
+  montar();
+
   const grilla = await screen.findByRole("list", { name: "Hamacas de las 17:00 · Hamacas" });
   const hamacas = within(grilla).getAllByRole("listitem");
   expect(hamacas.map((h) => h.textContent.replace(/\s+/g, " ").trim())).toEqual([
@@ -80,8 +80,8 @@ it("cada clase con sus hamacas numeradas y el estado de cada una", async () => {
 });
 
 it("una clase cancelada lo dice y no muestra sus hamacas", async () => {
-  const { usuario } = montar();
-  await usuario.click(await screen.findByRole("link", { name: "Hamacas" }));
+  montar();
+
   await screen.findByRole("list", { name: "Hamacas de las 17:00 · Hamacas" });
   expect(screen.getByText("Cancelada")).toBeDefined();
   expect(screen.queryByRole("list", { name: /Movilidad/ })).toBeNull();
@@ -89,7 +89,6 @@ it("una clase cancelada lo dice y no muestra sus hamacas", async () => {
 
 it("con las flechas se pasa de día", async () => {
   const { usuario } = montar();
-  await usuario.click(await screen.findByRole("link", { name: "Hamacas" }));
   await screen.findByRole("list", { name: "Hamacas de las 17:00 · Hamacas" });
   await usuario.click(screen.getByRole("button", { name: "Día siguiente" }));
   expect(await screen.findByText("No hay clases este día.")).toBeDefined();

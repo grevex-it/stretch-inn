@@ -1,3 +1,4 @@
+import { Icono } from "../../base/estructura/Iconos.tsx";
 import { ProfesDeAgenda } from "./ProfesDeAgenda.tsx";
 import { AccionDeAlumno } from "../../base/controles/AccionDeAlumno.tsx";
 import type { Clase } from "@app/contratos";
@@ -126,8 +127,12 @@ function AgendaEnGrilla({
 }) {
   return (
     <section className={estilos.agenda}>
-      <Titulo sede={sede} gestionar={gestionar} resumen={<ResumenDelHorario sede={sede} />} />
-      {gestionar && <Ajustes sede={sede} zona={zona} />}
+      <Titulo
+        zona={zona}
+        sede={sede}
+        gestionar={gestionar}
+        resumen={<ResumenDelHorario sede={sede} />}
+      />
       <HorarioFijo sede={sede} gestionar={gestionar} />
     </section>
   );
@@ -136,8 +141,7 @@ function AgendaEnGrilla({
 function Encabezado({ sede, gestionar, zona }: { sede: string; gestionar: boolean; zona: string }) {
   return (
     <>
-      <Titulo sede={sede} gestionar={gestionar} />
-      {gestionar && sede !== "todas" && <Ajustes sede={sede} zona={zona} />}
+      <Titulo zona={zona} sede={sede} gestionar={gestionar} />
     </>
   );
 }
@@ -149,25 +153,37 @@ function Titulo({
 }: {
   sede: string;
   gestionar: boolean;
+  zona: string;
   resumen?: ReactNode;
 }) {
   return (
     <div className={estilos.encabezado}>
       <div className={estilos.cabecera}>
-        <h1 className={estilos.titulo}>Agenda</h1>
+        <h1 className={estilos.titulo}>Horarios fijos</h1>
         {resumen}
       </div>
       {gestionar && sede !== "todas" && (
-        <AccionEnHoja etiqueta="Nueva clase" principal>
-          <EditarClase sede={sede} />
-        </AccionEnHoja>
+        <div className={estilos.herramientas}>
+          <AccionEnHoja
+            icono={
+              <>
+                <Icono nombre="mas" />
+                <span className={estilos.oculto}>Nueva clase</span>
+              </>
+            }
+            etiqueta="Nueva clase"
+            principal
+          >
+            <EditarClase sede={sede} />
+          </AccionEnHoja>
+        </div>
       )}
     </div>
   );
 }
 
 /** Los ajustes de la sede (camas y profes), en una fila de botones. */
-function Ajustes({ sede, zona }: { sede: string; zona: string }) {
+export function Ajustes({ sede, zona }: { sede: string; zona: string }) {
   return (
     <div className={estilos.ajustes}>
       <CamasDeLaSede sede={sede} />
@@ -220,7 +236,15 @@ function FichaDeClase({
 
 function Edicion({ item }: { item: Clase }) {
   return (
-    <AccionEnHoja etiqueta="Editar clase">
+    <AccionEnHoja
+      icono={
+        <>
+          <Icono nombre="agenda" />
+          <span className={estilos.oculto}>Editar clase</span>
+        </>
+      }
+      etiqueta="Editar clase"
+    >
       <EditarClase clase={item} sede={item.sedeId} />
     </AccionEnHoja>
   );

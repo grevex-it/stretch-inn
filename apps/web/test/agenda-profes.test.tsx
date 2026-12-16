@@ -16,7 +16,7 @@ it("ofrece el reporte de clases dictadas a quien gestiona agenda", async () => {
     },
   });
   const usuario = montarPanel();
-  await usuario.click(await screen.findByRole("link", { name: "Agenda" }));
+  await usuario.click(await screen.findByRole("link", { name: "Configuración" }));
   expect(screen.getByText("Clases dictadas")).toBeTruthy();
   expect(screen.getByText("Profe fijo de la sede")).toBeTruthy();
   expect(screen.getByText("Reemplazos por fecha")).toBeTruthy();
@@ -40,7 +40,7 @@ it("consulta el período y muestra las clases dictadas y las que no tienen profe
     },
   });
   const usuario = montarPanel();
-  await usuario.click(await screen.findByRole("link", { name: "Agenda" }));
+  await usuario.click(await screen.findByRole("link", { name: "Configuración" }));
   await usuario.click(screen.getByText("Clases dictadas"));
   await usuario.clear(screen.getByLabelText("Desde"));
   await usuario.type(screen.getByLabelText("Desde"), "2026-11-01");
@@ -95,7 +95,7 @@ it("guarda el fijo y el reemplazo con permiso de Agenda, sin permisos de Persona
     [`PUT /api/agenda/ocurrencias/${fecha}/profe`]: { estado: 204 },
   });
   const usuario = montarPanel();
-  await usuario.click(await screen.findByRole("link", { name: "Agenda" }));
+  await usuario.click(await screen.findByRole("link", { name: "Configuración" }));
   await usuario.click(screen.getByText("Profe fijo de la sede"));
   const fijo = await screen.findByLabelText("Profe");
   await usuario.selectOptions(fijo, profe);

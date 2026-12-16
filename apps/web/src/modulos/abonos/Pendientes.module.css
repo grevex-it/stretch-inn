@@ -1,0 +1,188 @@
+.resumen,
+.tabla {
+  margin: 0;
+  background: var(--si-tarjeta);
+  border: 1px solid var(--si-borde);
+  border-radius: var(--si-radio-md);
+  font-size: var(--si-letra-chica);
+}
+.resumen {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.resumen div {
+  padding: var(--si-espacio-2) var(--si-espacio-4);
+}
+.resumen div + div {
+  border-inline-start: 1px solid var(--si-borde);
+}
+.resumen dt,
+.vacio,
+.tabla small {
+  color: var(--si-texto-suave);
+}
+.resumen dd {
+  margin: 0;
+  font-size: var(--si-letra-grande);
+  font-weight: var(--si-peso-fuerte);
+  font-variant-numeric: tabular-nums;
+}
+.nombre,
+.acciones {
+  display: flex;
+  align-items: center;
+  gap: var(--si-espacio-2);
+}
+.acciones > button svg {
+  inline-size: 16px;
+  block-size: 16px;
+  fill: none;
+  stroke: currentcolor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.tabla table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: start;
+}
+.tabla th {
+  text-align: start;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--si-texto-suave);
+  font-weight: var(--si-peso-fuerte);
+}
+.tabla td,
+.tabla th {
+  border-top: 1px solid var(--si-crema-100);
+  padding: var(--si-espacio-2) var(--si-espacio-4);
+  overflow-wrap: anywhere;
+}
+.tabla th {
+  border-top: 0;
+}
+.tabla td:nth-child(4),
+.tabla th:nth-child(4) {
+  text-align: end;
+  white-space: nowrap;
+  font-weight: var(--si-peso-fuerte);
+  font-variant-numeric: tabular-nums;
+}
+.tabla td:last-child {
+  width: 1%;
+  padding-inline-start: 0;
+}
+.tabla td:nth-child(3) {
+  white-space: nowrap;
+}
+.tabla small {
+  display: block;
+  font-size: inherit;
+}
+.tabla small[data-atraso="true"] {
+  color: var(--si-ausencia-texto);
+}
+.nombre {
+  font-weight: var(--si-peso-medio);
+}
+.nombre span {
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--si-ok-fondo);
+  color: var(--si-oliva-900);
+  width: 32px;
+  height: 32px;
+  flex: none;
+}
+.acciones {
+  justify-content: end;
+}
+.acciones > button {
+  font-size: var(--si-letra-chica);
+  min-height: 36px;
+  padding: var(--si-espacio-2) var(--si-espacio-3);
+  white-space: nowrap;
+}
+.acciones > button[aria-label="Cobrar"] {
+  background: var(--si-oliva-700);
+  color: var(--si-superficie);
+  border-color: transparent;
+}
+.acciones > button[aria-label="Cobrar"]:hover {
+  background: var(--si-oliva-800);
+}
+.acciones > button[aria-label="Anular cuota"] {
+  padding: var(--si-espacio-2);
+  min-width: 36px;
+  border-color: var(--si-borde);
+}
+.acciones > button[aria-label="Anular cuota"]:hover {
+  color: var(--si-ausencia-texto);
+  background: var(--si-ausencia-fondo);
+}
+.vacio {
+  padding: var(--si-espacio-5);
+  text-align: center;
+}
+@container abonos (max-width:48rem) {
+  .resumen {
+    grid-template-columns: 1fr 1fr;
+  }
+  .resumen div:first-child {
+    grid-column: 1/-1;
+    border-bottom: 1px solid var(--si-borde);
+  }
+  .resumen div:nth-child(2) {
+    border: 0;
+  }
+  .tabla table,
+  .tabla tbody {
+    display: block;
+  }
+  .tabla thead {
+    position: absolute;
+    clip-path: inset(50%);
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+  }
+  .tabla tr {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: var(--si-espacio-2);
+    padding: var(--si-espacio-3);
+    border-top: 1px solid var(--si-borde);
+    align-items: center;
+  }
+  .tabla td,
+  .tabla td:last-child {
+    padding: 0;
+    border: 0;
+    width: auto;
+  }
+  .tabla td:nth-child(2) {
+    grid-column: 1;
+  }
+  .tabla td:nth-child(3) {
+    grid-area: 3/1;
+  }
+  .tabla td:nth-child(4) {
+    grid-area: 1/2;
+  }
+  .tabla td:last-child {
+    grid-area: 2/2/4/3;
+  }
+  .acciones > button {
+    min-height: 44px;
+    min-width: 44px;
+  }
+}
+
+@media (min-width: 1100px) and (max-height: 680px) {
+  .tabla td {
+    padding-block: var(--si-espacio-1);
+  }
+}

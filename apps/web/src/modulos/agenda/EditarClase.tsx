@@ -33,12 +33,19 @@ function NuevaClase({
   if (consulta.isPending) return <p role="status">Cargando…</p>;
   const camas = consulta.data?.camas ?? undefined;
   return (
-    <Formulario
-      key={camas ?? "sin-camas"}
-      sede={sede}
-      camas={camas}
-      inicio={{ dia: dia ?? 1, hora: hora ?? "" }}
-    />
+    <>
+      {consulta.data?.camas === null && (
+        <p>
+          Esta sede todavía no tiene camas cargadas. Revisá Configuración antes de elegir el cupo.
+        </p>
+      )}
+      <Formulario
+        key={camas ?? "sin-camas"}
+        sede={sede}
+        camas={camas}
+        inicio={{ dia: dia ?? 1, hora: hora ?? "" }}
+      />
+    </>
   );
 }
 

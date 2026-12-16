@@ -15,11 +15,21 @@ interface Props {
   titulo: string;
   detalle: string;
   cantidad: string;
-  renglones: Renglon[];
+  renglones?: Renglon[];
+  children?: ReactNode;
   icono: ReactNode;
+  tono?: "cobro" | "pago" | "ausencia" | "azul" | "aviso";
 }
 
-export function FilaDesplegable({ titulo, detalle, cantidad, renglones, icono }: Props) {
+export function FilaDesplegable({
+  titulo,
+  detalle,
+  cantidad,
+  renglones,
+  icono,
+  tono,
+  children,
+}: Props) {
   const [abierta, setAbierta] = useState(false);
   const lista = useId();
   return (
@@ -33,7 +43,7 @@ export function FilaDesplegable({ titulo, detalle, cantidad, renglones, icono }:
           setAbierta(!abierta);
         }}
       >
-        <span className={estilos.icono} aria-hidden="true">
+        <span data-tono={tono} className={estilos.icono} aria-hidden="true">
           {icono}
         </span>
         <span className={estilos.textos}>
@@ -45,7 +55,8 @@ export function FilaDesplegable({ titulo, detalle, cantidad, renglones, icono }:
           <path d="m6 9 6 6 6-6" />
         </svg>
       </button>
-      {abierta && <Lista id={lista} renglones={renglones} />}
+      {abierta &&
+        (renglones ? <Lista id={lista} renglones={renglones} /> : <div id={lista}>{children}</div>)}
     </div>
   );
 }

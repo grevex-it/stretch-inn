@@ -1,4 +1,4 @@
-// Menú lateral (0028): secciones agrupadas en Gestión y Finanzas. En pantallas angostas, pestañas
+// Menú lateral (0028): secciones agrupadas en Centro y Finanzas. En pantallas angostas, pestañas
 // abajo con los accesos más usados y «Más» para el resto, como en las apps del teléfono.
 import { screen, within } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -19,19 +19,15 @@ function nombres(lista: HTMLElement) {
 }
 
 describe("grupos del menú", () => {
-  it("separa las secciones de gestión de las de finanzas", async () => {
+  it("agrupa las vistas por tarea", async () => {
     servidorFalso({ "GET /api/sesion": enCentro(UNA_SEDE, { permisos: TODO }) });
     montarPanel();
     const menu = await screen.findByRole("navigation", { name: "Secciones" });
-    expect(nombres(within(menu).getByRole("list", { name: "Gestión" }))).toEqual([
+    expect(nombres(within(menu).getByRole("list", { name: "Secciones del centro" }))).toEqual([
       "Hoy",
+      "Clases",
       "Alumnos",
-      "Agenda",
-      "Asistencia",
-      "Hamacas",
-    ]);
-    expect(nombres(within(menu).getByRole("list", { name: "Finanzas" }))).toEqual([
-      "Caja",
+      "Finanzas",
       "Reportes",
     ]);
   });
@@ -51,7 +47,7 @@ describe("grupos del menú", () => {
     servidorFalso({ "GET /api/sesion": enCentro(UNA_SEDE, { permisos: ["personas.ver"] }) });
     montarPanel();
     const menu = await screen.findByRole("navigation", { name: "Secciones" });
-    expect(within(menu).queryByRole("list", { name: "Finanzas" })).toBeNull();
+    expect(within(menu).queryByRole("link", { name: "Finanzas" })).toBeNull();
   });
 });
 
@@ -71,7 +67,7 @@ describe("pestañas abajo en pantallas angostas", () => {
     servidorFalso({ "GET /api/sesion": enCentro(UNA_SEDE, { permisos: TODO }) });
     montarPanel();
     const accesos = await screen.findByRole("navigation", { name: "Accesos" });
-    expect(nombres(accesos)).toEqual(["Hoy", "Alumnos", "Asistencia", "Caja"]);
+    expect(nombres(accesos)).toEqual(["Hoy", "Clases", "Alumnos", "Finanzas"]);
     expect(within(accesos).getByRole("button", { name: "Más" })).toBeDefined();
   });
 

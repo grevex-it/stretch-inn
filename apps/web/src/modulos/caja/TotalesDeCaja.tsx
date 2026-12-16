@@ -1,5 +1,4 @@
-// Las tres tarjetas del diseño (0028): el total del día en verde oscuro y una por medio de pago,
-// con su parte del total en una barra. Todo sin contar los anulados.
+// Totales del día completo, sin anulaciones.
 import type { DiaDeCaja } from "@app/contratos";
 import { pesos } from "../../base/controles/ListaRemota.tsx";
 import estilos from "./TotalesDeCaja.module.css";
@@ -13,15 +12,18 @@ function parte(monto: number, total: number): number {
   return total === 0 ? 0 : Math.round((monto * 100) / total);
 }
 
-export function TotalesDeCaja({ datos }: { datos: DiaDeCaja }) {
+export function TotalesDeCaja({ datos, filtrado }: { datos: DiaDeCaja; filtrado: boolean }) {
   return (
     <div className={estilos.totales}>
-      <section className={estilos.total} aria-labelledby="total-cobrado">
+      <section
+        className={estilos.total}
+        title="Todo el día, sin contar los anulados"
+        aria-labelledby="total-cobrado"
+      >
         <h2 id="total-cobrado" className={estilos.etiqueta}>
-          Total cobrado
+          {filtrado ? "Total del día" : "Total cobrado"}
         </h2>
         <p className={estilos.monto}>{pesos.format(datos.cobrado)}</p>
-        <p className={estilos.detalle}>Sin contar los anulados.</p>
       </section>
       {MEDIOS.map(([medio, nombre]) => {
         const porcentaje = parte(datos.porMedio[medio], datos.cobrado);
@@ -34,12 +36,6 @@ export function TotalesDeCaja({ datos }: { datos: DiaDeCaja }) {
               <span className={estilos.porcentaje}>{`${String(porcentaje)} %`}</span>
             </div>
             <p className={estilos.monto}>{pesos.format(datos.porMedio[medio])}</p>
-            <progress
-              className={estilos.barra}
-              max={100}
-              value={porcentaje}
-              aria-label={`${nombre}: ${String(porcentaje)} % del total`}
-            />
           </section>
         );
       })}

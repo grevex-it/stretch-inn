@@ -34,7 +34,7 @@ function planes(pagina: number, nombre: string, total = 51) {
 
 async function abrirAbonos() {
   const usuario = montarPanel();
-  await usuario.click(await screen.findByRole("link", { name: "Abonos" }));
+  await usuario.click(await screen.findByRole("link", { name: "Configuración" }));
   return usuario;
 }
 

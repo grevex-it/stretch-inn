@@ -92,3 +92,81 @@
     padding-inline: var(--si-espacio-4);
   }
 }
+
+.celdaAcciones .icono {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border-radius: var(--si-radio-sm);
+  color: var(--si-oliva-800);
+  background: var(--si-superficie);
+  border: 1px solid var(--si-borde);
+  cursor: pointer;
+}
+.icono span {
+  position: absolute;
+  clip-path: inset(50%);
+  overflow: hidden;
+  width: 1px;
+  height: 1px;
+  white-space: nowrap;
+}
+.icono svg {
+  width: 18px;
+  height: 18px;
+  stroke: currentcolor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  fill: none;
+}
+.icono:hover,
+.icono:focus-visible {
+  background: var(--si-ok-fondo);
+  border-color: currentcolor;
+}
+.icono:focus-visible {
+  outline: 2px solid var(--si-foco);
+  outline-offset: 2px;
+}
+.icono[title="Bloquear"] {
+  color: var(--si-ausencia-texto);
+}
+.icono[title="Bloquear"]:hover {
+  background: var(--si-ausencia-fondo);
+}
+.icono[title="Reactivar"] {
+  color: var(--si-ok-texto);
+  background: var(--si-ok-fondo);
+}
+.icono:disabled {
+  opacity: 0.5;
+  cursor: wait;
+}
+@media (min-width: 1024px) and (pointer: fine) {
+  .celdaAcciones .icono {
+    width: 36px;
+    height: 36px;
+  }
+  .celdaAcciones {
+    width: 1%;
+    white-space: nowrap;
+  }
+  .acciones {
+    flex-wrap: nowrap;
+  }
+  .confirmar,
+  .acciones:has(.confirmar) {
+    white-space: normal;
+    flex-wrap: wrap;
+    min-width: 14rem;
+  }
+}
+@media (min-width: 1024px) and (max-height: 680px) and (pointer: fine) {
+  .fila > * {
+    padding-block: var(--si-espacio-1);
+  }
+}

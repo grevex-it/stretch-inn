@@ -4,7 +4,6 @@
   align-content: start;
   align-items: start;
   min-height: 100dvh;
-  background: var(--si-crema-50);
 }
 
 .contenido {
@@ -40,4 +39,58 @@
   .contenido {
     padding-block-start: var(--si-espacio-4);
   }
+}
+
+@media (min-width: 1024px) {
+  .contenido {
+    padding-top: 12px;
+  }
+  .ubicacion {
+    justify-self: end;
+    max-width: 260px;
+    margin-left: auto;
+  }
+  .ubicacion select,
+  .ubicacion > span {
+    background: var(--si-tarjeta);
+    color: var(--si-oliva-900);
+    color-scheme: light;
+    min-height: 36px;
+    border: 1px solid var(--si-borde);
+    border-radius: 20px;
+    max-width: 260px;
+    text-overflow: ellipsis;
+  }
+  .ubicacion select:hover:not(:disabled) {
+    background: var(--si-ok-fondo);
+  }
+  .ubicacion select:focus-visible {
+    outline-color: var(--si-foco);
+  }
+  .ubicacion svg {
+    color: var(--si-oliva-700);
+  }
+  .ubicacion option {
+    color: var(--si-texto);
+    background: var(--si-tarjeta);
+  }
+  .ubicacion option:not(:checked):is(:hover, :focus-visible) {
+    background: var(--si-ok-fondo);
+  }
+  .ubicacion select::picker(select) {
+    background: var(--si-tarjeta);
+    color: var(--si-texto);
+    border-color: var(--si-borde);
+  }
+}
+
+.superior {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: -10px;
+  min-width: 0;
+}
+.superior:empty {
+  display: none;
 }

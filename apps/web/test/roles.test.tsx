@@ -41,7 +41,7 @@ describe("la lista de roles", () => {
   it("se entra desde Equipo solo con roles.gestionar", async () => {
     conRoles({}, GESTIONA);
     const usuario = montarPanel();
-    await usuario.click(await screen.findByRole("link", { name: "Equipo" }));
+    await usuario.click(await screen.findByRole("link", { name: "Configuración" }));
     await screen.findByRole("row", { name: /Ana/ });
     expect(screen.queryByRole("link", { name: "Roles" })).toBeNull();
   });

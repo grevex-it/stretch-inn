@@ -1,4 +1,6 @@
-﻿import { useConsultaDelOrigen } from "../../base/origen.ts";
+import estilosAgenda from "./Agenda.module.css";
+import { Icono } from "../../base/estructura/Iconos.tsx";
+import { useConsultaDelOrigen } from "../../base/origen.ts";
 import { clasesDictadas, profeDeSede, paginaDeProfes, paginaDeOcurrencias } from "@app/contratos";
 import { useState } from "react";
 import { consultar, type Origen } from "../../base/api.ts";
@@ -19,13 +21,13 @@ async function profes(sede: string, origen: Origen) {
   return [primera, ...resto].flatMap((p) => p.elementos);
 }
 
-function FormularioProfe({
+export function FormularioProfe({
   ruta,
   actual,
   sede,
 }: {
   ruta: string;
-  actual: string | null;
+  actual: string | null | undefined;
   sede: string;
 }) {
   const consulta = useConsultaDelOrigen({
@@ -35,15 +37,20 @@ function FormularioProfe({
   if (consulta.isPending) return <p role="status">Cargando…</p>;
   if (consulta.isError) return <Aviso tono="error">{mensajeDe(consulta.error)}</Aviso>;
   return (
-    <FormularioRemoto
-      ruta={ruta}
-      metodo="PUT"
-      cuerpo={(datos) => profeDeSede.parse({ profeId: datos.get("profeId") || null })}
-    >
+    <FormularioRemoto ruta={ruta} metodo="PUT" cuerpo={eleccionDeProfe}>
       <label>
         Profe
-        <select name="profeId" defaultValue={actual ?? ""}>
-          <option value="">Sin profe</option>
+        <select name="profeId" required={actual === undefined} defaultValue={actual ?? ""}>
+          {actual === undefined ? (
+            <>
+              <option disabled value="">
+                Elegí un reemplazo
+              </option>
+              <option value="fijo">Volver al profe habitual</option>
+            </>
+          ) : (
+            <option value="">Sin profe</option>
+          )}
           {actual && !consulta.data.some((p) => p.id === actual) && (
             <option value={actual}>Profe actual</option>
           )}
@@ -190,15 +197,44 @@ function ResultadoDictadas({ datos }: { datos: import("@app/contratos").ClasesDi
 export function ProfesDeAgenda({ sede, zona }: { sede: string; zona: string }) {
   return (
     <>
-      <AccionEnHoja etiqueta="Profe fijo de la sede">
+      <AccionEnHoja
+        icono={
+          <>
+            <Icono nombre="alumnos" />
+            <span className={estilosAgenda.oculto}>Profe fijo de la sede</span>
+          </>
+        }
+        etiqueta="Profe fijo de la sede"
+      >
         <ProfeFijo sede={sede} />
       </AccionEnHoja>
-      <AccionEnHoja etiqueta="Reemplazos por fecha">
+      <AccionEnHoja
+        icono={
+          <>
+            <Icono nombre="agenda" />
+            <span className={estilosAgenda.oculto}>Reemplazos por fecha</span>
+          </>
+        }
+        etiqueta="Reemplazos por fecha"
+      >
         <Reemplazos sede={sede} zona={zona} />
       </AccionEnHoja>
-      <AccionEnHoja etiqueta="Clases dictadas">
+      <AccionEnHoja
+        icono={
+          <>
+            <Icono nombre="reportes" />
+            <span className={estilosAgenda.oculto}>Clases dictadas</span>
+          </>
+        }
+        etiqueta="Clases dictadas"
+      >
         <Dictadas sede={sede} zona={zona} />
       </AccionEnHoja>
     </>
   );
+}
+
+function eleccionDeProfe(datos: FormData) {
+  const id = datos.get("profeId");
+  return profeDeSede.parse({ profeId: id === "fijo" ? null : id || null });
 }

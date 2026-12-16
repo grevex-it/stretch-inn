@@ -8,6 +8,7 @@ import estilos from "./Hoja.module.css";
 
 interface Props {
   etiqueta: string;
+  icono?: ReactNode;
   /** El título de la hoja, si no es la etiqueta del botón. */
   titulo?: string;
   /** La acción principal de la pantalla (crear): botón lleno y con «+». */
@@ -15,7 +16,14 @@ interface Props {
   children: ReactNode | ((cerrar: () => void) => ReactNode);
 }
 
-export function AccionEnHoja({ etiqueta, titulo = etiqueta, principal = false, children }: Props) {
+export function AccionEnHoja({
+  etiqueta,
+  titulo = etiqueta,
+  principal = false,
+  icono,
+  children,
+}: Props) {
+  const nombre = icono ? etiqueta : undefined;
   const [abierta, setAbierta] = useState(false);
   const boton = useRef<HTMLButtonElement>(null);
   const seAbrio = useRef(false);
@@ -33,14 +41,16 @@ export function AccionEnHoja({ etiqueta, titulo = etiqueta, principal = false, c
         ref={boton}
         type="button"
         className={`${botones.boton} ${botones[principal ? "principal" : "secundario"]} ${estilos.disparador}`}
+        aria-label={nombre}
+        title={nombre}
         aria-haspopup="dialog"
         aria-expanded={abierta}
         onClick={() => {
           setAbierta(true);
         }}
       >
-        {principal && <Icono nombre="mas" />}
-        {etiqueta}
+        {principal && !icono && <Icono nombre="mas" />}
+        {icono ?? etiqueta}
       </button>
       {abierta && (
         <Hoja titulo={titulo} alCerrar={cerrar}>
@@ -51,7 +61,7 @@ export function AccionEnHoja({ etiqueta, titulo = etiqueta, principal = false, c
   );
 }
 
-function Hoja({
+export function Hoja({
   titulo,
   alCerrar,
   children,

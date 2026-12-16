@@ -40,11 +40,10 @@ it("consulta el mes, carga y reintenta sin duplicar; después permite un gasto n
     cuerpo: { error: { codigo: "temporal", mensaje: "Volvé a intentar." } },
   });
   const usuario = montarPanel();
-  await usuario.click(await screen.findByRole("link", { name: "Gastos" }));
+  await usuario.click(await screen.findByRole("link", { name: "Finanzas" }));
   expect(await screen.findByText("Elementos de limpieza")).toBeDefined();
   expect(screen.getByText(/Gastado en el período/).textContent).toContain("25.000");
-  // Como en el diseño (0028): el formulario está siempre a la vista, al lado de la lista, y queda
-  // listo para cargar otro. Efectivo viene elegido.
+  await usuario.click(screen.getByRole("button", { name: "Nuevo gasto" }));
   const nuevo = screen.getByRole("form", { name: "Nuevo gasto" });
   expect(within(nuevo).getByRole("radio", { name: "Efectivo" })).toHaveProperty("checked", true);
   await usuario.type(within(nuevo).getByLabelText("¿Cuánto?"), "25000");
@@ -84,7 +83,7 @@ it("anula con motivo y actualiza el total conservando el historial", async () =>
     return { estado: 204 };
   });
   const usuario = montarPanel();
-  await usuario.click(await screen.findByRole("link", { name: "Gastos" }));
+  await usuario.click(await screen.findByRole("link", { name: "Finanzas" }));
   await usuario.click(
     await screen.findByRole("button", { name: "Más acciones para Elementos de limpieza" }),
   );
@@ -102,7 +101,7 @@ it("anula con motivo y actualiza el total conservando el historial", async () =>
 it("respeta la consulta sin permisos para cargar ni anular", async () => {
   preparar(["gastos.ver"]);
   const usuario = montarPanel();
-  await usuario.click(await screen.findByRole("link", { name: "Gastos" }));
+  await usuario.click(await screen.findByRole("link", { name: "Finanzas" }));
   await screen.findByText("Elementos de limpieza");
   expect(screen.queryByRole("form", { name: "Nuevo gasto" })).toBeNull();
   expect(screen.queryByRole("button", { name: /Más acciones/ })).toBeNull();
@@ -119,7 +118,7 @@ it("pide una sede y no consulta gastos al elegir todas", async () => {
     ),
   });
   const usuario = montarPanel();
-  await usuario.click(await screen.findByRole("link", { name: "Gastos" }));
+  await usuario.click(await screen.findByRole("link", { name: "Finanzas" }));
   expect(
     await screen.findByText("Elegí una sede en la barra para consultar sus gastos."),
   ).toBeDefined();
@@ -139,7 +138,7 @@ it("pagina sin cambiar el total y reinicia la página al filtrar otro período",
     cuerpo: { ...pagina, total: 0, elementos: [], gastado: 0 },
   });
   const usuario = montarPanel();
-  await usuario.click(await screen.findByRole("link", { name: "Gastos" }));
+  await usuario.click(await screen.findByRole("link", { name: "Finanzas" }));
   await usuario.click(await screen.findByRole("button", { name: "Siguiente" }));
   expect(await screen.findByText("Página 2 de 2")).toBeDefined();
   expect(screen.getByText(/Gastado en el período/).textContent).toContain("90.000");
@@ -156,4 +155,29 @@ it("no ofrece el menú ni consulta gastos sin permiso de lectura", async () => {
   await screen.findByRole("heading", { name: "Hoy" });
   expect(screen.queryByRole("link", { name: "Gastos" })).toBeNull();
   expect(servidor.pedidos.some((p) => p.clave.startsWith("GET /api/gastos"))).toBe(false);
+});
+
+it("busca en otras páginas sin tildes y combina categoría y medio", async () => {
+  const servidor = preparar();
+  servidor.responder(ruta, { estado: 200, cuerpo: { ...pagina, total: 51 } });
+  servidor.responder(ruta.replace("pagina=1", "pagina=2"), {
+    estado: 200,
+    cuerpo: {
+      ...pagina,
+      pagina: 2,
+      total: 51,
+      elementos: [{ ...gasto, descripcion: "Jabón", id: "00000000-0000-4000-8000-0000000000ab" }],
+    },
+  });
+  const usuario = montarPanel();
+  await usuario.click(await screen.findByRole("link", { name: "Finanzas" }));
+  await usuario.type(screen.getByRole("searchbox"), "jabon");
+  expect(await screen.findByText("Jabón")).toBeDefined();
+  await usuario.click(screen.getByRole("button", { name: "Filtrar" }));
+  await usuario.selectOptions(screen.getByRole("combobox", { name: "Categoría" }), "insumos");
+  await usuario.selectOptions(
+    screen.getByRole("combobox", { name: "Medio de pago" }),
+    "transferencia",
+  );
+  expect(await screen.findByText("No hay gastos con esos filtros.")).toBeDefined();
 });

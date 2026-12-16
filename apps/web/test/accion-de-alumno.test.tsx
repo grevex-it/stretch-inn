@@ -50,8 +50,8 @@ async function abrirInscriptos(alInscribir: Respuesta = { estado: 201, cuerpo: {
     [`POST ${INSCRIPTOS}`]: alInscribir,
   });
   const usuario = montarPanel();
-  await usuario.click(await screen.findByRole("button", { name: "Más" }));
-  await usuario.click(await screen.findByRole("link", { name: "Agenda" }));
+
+  await usuario.click(await screen.findByRole("link", { name: "Clases" }));
   await usuario.click(await screen.findByRole("button", { name: "Ver inscriptos" }));
   return { servidor, usuario };
 }

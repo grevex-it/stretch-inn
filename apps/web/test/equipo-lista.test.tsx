@@ -27,14 +27,14 @@ describe("navegación", () => {
       within(menu)
         .getAllByRole("link")
         .map((l) => l.textContent),
-    ).toEqual(["Hoy", "Equipo"]);
+    ).toEqual(["Hoy", "Configuración"]);
   });
 
   it("sin ese permiso, Equipo no aparece", async () => {
     servidorFalso({ "GET /api/sesion": enCentro(DOS_SEDES) });
     montarPanel();
     const menu = await screen.findByRole("navigation", { name: "Secciones" });
-    expect(within(menu).queryByRole("link", { name: "Equipo" })).toBeNull();
+    expect(within(menu).queryByRole("link", { name: "Configuración" })).toBeNull();
   });
 });
 
@@ -119,4 +119,27 @@ describe("lista del equipo", () => {
     expect(screen.getByText("Página 2 de 2")).toBeDefined();
     expect(servidor.pedidos.some((p) => p.clave === "GET /api/equipo?pagina=2")).toBe(true);
   });
+});
+
+it("combina rol y búsqueda por nombre o correo sin tildes", async () => {
+  servidorFalso({
+    "GET /api/sesion": enCentro(DOS_SEDES, { permisos: VE }),
+    "GET /api/equipo?pagina=1": pagina([
+      integrante(ANA, "Ángela"),
+      { ...integrante(BEA, "Bea"), asignaciones: [] },
+    ]),
+  });
+  const usuario = montarPanel();
+  await abrirEquipo(usuario);
+  const campo = await screen.findByRole("searchbox");
+  await usuario.type(campo, "angela");
+  expect(await screen.findByRole("row", { name: /Ángela/ })).toBeDefined();
+  expect(screen.queryByRole("row", { name: /Bea/ })).toBeNull();
+  await usuario.clear(campo);
+  await usuario.selectOptions(screen.getByLabelText("Filtrar por rol"), "Recepción");
+  expect(screen.queryByRole("row", { name: /Bea/ })).toBeNull();
+  await usuario.type(campo, "bea@");
+  expect(screen.getByText(/No se encontraron personas/)).toBeDefined();
+  await usuario.selectOptions(screen.getByLabelText("Filtrar por rol"), "Todos los roles");
+  expect(await screen.findByRole("row", { name: /Bea/ })).toBeDefined();
 });

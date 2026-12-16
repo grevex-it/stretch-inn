@@ -4,7 +4,7 @@
   overflow-x: auto;
   width: 100%;
   color: var(--si-texto);
-  background: var(--si-superficie);
+  background: var(--si-tarjeta);
   border: 1px solid var(--si-borde);
   border-collapse: collapse;
   border-radius: var(--si-radio-md);
@@ -46,5 +46,8 @@
 @media (min-width: 1024px) {
   .tabla {
     display: table;
+    font-size: var(--si-letra-chica);
+    border-collapse: separate;
+    border-spacing: 0;
   }
 }

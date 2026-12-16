@@ -29,6 +29,7 @@ function CobrarHoy({ cuotas }: { cuotas: PaginaDeImpagas }) {
           : "Alumno que ya no está",
         secundario: `${pesos.format(cuota.monto)} · desde el ${cuota.desde.split("-").reverse().join("/")}`,
       }))}
+      tono="cobro"
       icono={icono(PLATA)}
     />
   );
@@ -58,6 +59,7 @@ function ParaPagar({ vencimientos }: { vencimientos: PaginaParaPagar }) {
           secundario: `vence ${diaYMes(v.venceEl)}${comparacion ? ` · ${comparacion}` : ""}`,
         };
       })}
+      tono="pago"
       icono={icono(VENCE)}
     />
   );

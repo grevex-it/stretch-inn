@@ -1,4 +1,3 @@
-/* Gastos como el diseño (0028). Pares de color controlados por el test de @app/ui. */
 .gastos {
   display: grid;
   gap: var(--si-espacio-4);
@@ -7,43 +6,17 @@
 .titulo {
   margin: 0;
   font-size: var(--si-letra-titulo);
-  font-weight: 700;
+  font-weight: var(--si-peso-medio);
   color: var(--si-texto);
-}
-
-/* Compu: el formulario de 420px a la izquierda y la lista al lado. Abajo de 1024px, apilados. */
-.columnas {
-  display: grid;
-  gap: var(--si-espacio-4);
-  align-items: start;
-}
-
-@media (min-width: 1024px) {
-  .columnas {
-    grid-template-columns: minmax(340px, 420px) minmax(0, 1fr);
-  }
-
-  .columnas > :only-child {
-    grid-column: 1 / -1;
-  }
 }
 
 .ultimos {
   display: grid;
   min-width: 0;
-  overflow: hidden;
-  background: var(--si-superficie);
+
+  background: var(--si-tarjeta);
   border: 1px solid var(--si-borde);
   border-radius: var(--si-radio-lg);
-}
-
-.cabecera {
-  display: flex;
-  gap: var(--si-espacio-3);
-  align-items: center;
-  justify-content: space-between;
-  padding: 10px var(--si-espacio-3) 10px var(--si-espacio-5);
-  border-bottom: 1px solid var(--si-borde);
 }
 
 .subtitulo {
@@ -53,8 +26,7 @@
   color: var(--si-texto);
 }
 
-.filtrar,
-.mas {
+.filtrar {
   display: inline-grid;
   flex: none;
   place-items: center;
@@ -68,30 +40,17 @@
   border-radius: 10px;
 }
 
-.mas {
-  border-color: transparent;
-}
-
-.filtrar[aria-expanded="true"],
-.mas[aria-expanded="true"] {
+.filtrar[aria-expanded="true"] {
   color: var(--si-ok-texto);
   background: var(--si-ok-fondo);
 }
 
-.filtrar:focus-visible,
-.mas:focus-visible {
+.filtrar:focus-visible {
   outline: 2px solid var(--si-foco);
   outline-offset: 2px;
 }
 
 /* «Desde» y «Hasta» lado a lado, también en el celular. */
-.filtros {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 180px));
-  gap: var(--si-espacio-3);
-  padding: var(--si-espacio-3) var(--si-espacio-5);
-  border-bottom: 1px solid var(--si-borde);
-}
 
 .filtros input {
   width: 100%;
@@ -123,147 +82,205 @@
   color: var(--si-texto-medio);
 }
 
-.dias {
-  display: grid;
+.gastos {
+  grid-template-columns: minmax(0, 1fr);
+  container: gastos / inline-size;
+  gap: 12px;
 }
-
-.fecha {
+.barra,
+.tabs,
+.buscar {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  min-height: 32px;
-  margin: 0;
-  padding: 0 var(--si-espacio-5);
-  font-size: 0.8125rem;
-  font-weight: var(--si-peso-fuerte);
-  color: var(--si-texto-suave);
-  background: var(--si-crema-50);
-  border-top: 1px solid var(--si-borde);
-  border-bottom: 1px solid var(--si-borde);
+  gap: 8px;
 }
-
-.totalDelDia {
-  font-variant-numeric: tabular-nums;
+.barra {
+  flex-wrap: wrap;
 }
-
-.lista {
-  display: grid;
-  margin: 0;
-  padding: 0;
-  list-style: none;
+.tabs {
+  gap: 2px;
+  padding: 4px;
+  background: var(--si-crema-300);
+  border-radius: 12px;
 }
-
-.gasto {
-  display: flex;
-  gap: 14px;
-  align-items: center;
-  min-height: 56px;
-  padding: var(--si-espacio-1) var(--si-espacio-3) var(--si-espacio-1) var(--si-espacio-5);
+.tabs button,
+.filtros button {
+  font: inherit;
+  font-size: var(--si-letra-chica);
+  background: none;
+  border: 0;
+  border-radius: 8px;
+  cursor: pointer;
+  min-height: 36px;
+  padding: 0 14px;
   color: var(--si-texto);
 }
-
-.gasto + .gasto {
-  border-top: 1px solid var(--si-borde);
+.tabs [aria-pressed="true"] {
+  background: var(--si-superficie);
+  font-weight: var(--si-peso-fuerte);
 }
-
-.categoria {
-  display: inline-grid;
-  flex: none;
-  place-items: center;
-  width: 36px;
-  height: 36px;
-  color: var(--si-ok-texto);
-  background: var(--si-ok-fondo);
+.buscar {
+  margin-left: auto;
+  background: var(--si-superficie);
+  padding: 0 12px;
+  border: 1px solid var(--si-borde);
   border-radius: 10px;
+  color: var(--si-texto-suave);
 }
-
-.textos {
+.buscar input {
+  min-width: 0;
+  width: 13rem;
+  min-height: 40px;
+  font: inherit;
+  font-size: var(--si-letra-chica);
+  border: none;
+  background: transparent;
+}
+.buscar:focus-within {
+  outline: 2px solid var(--si-foco);
+}
+.buscar input:focus {
+  outline: 0;
+}
+.barra > button {
+  width: 42px;
+  height: 42px;
+  min-width: 42px;
+  min-height: 42px;
+  padding: 0;
+  border-color: var(--si-borde);
+}
+.filtrar[data-activo="true"] {
+  background: var(--si-ok-fondo);
+  border-color: var(--si-oliva-700);
+}
+.resumen,
+.filtros {
   display: grid;
-  flex: 1;
-  gap: 2px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  background: var(--si-tarjeta);
+  border: 1px solid var(--si-borde);
+  border-radius: var(--si-radio-lg);
+}
+.resumen > div {
+  padding: 12px 18px;
+}
+.resumen > div + div {
+  border-left: 1px solid var(--si-borde);
+}
+.resumen p {
+  margin: 0;
+  font-size: var(--si-letra-chica);
+  color: var(--si-texto-suave);
+}
+.resumen strong {
+  display: block;
+  font-size: var(--si-letra-grande);
+  color: var(--si-texto);
+  overflow-wrap: anywhere;
+  font-variant-numeric: tabular-nums;
+}
+.resumen small {
+  display: block;
+  overflow-wrap: anywhere;
+  font-size: 0.8125rem;
+}
+.resumen [data-urgente="true"] {
+  color: var(--si-error-texto);
+}
+.filtros {
+  padding: 12px;
+  gap: 10px;
+  grid-template-columns: repeat(4, minmax(0, 1fr)) auto;
+  align-items: end;
+}
+.filtros label {
+  display: grid;
+  gap: 4px;
+  font-size: var(--si-letra-chica);
   min-width: 0;
 }
-
-.detalle {
-  overflow: hidden;
-  font-size: 0.9375rem;
-  font-weight: var(--si-peso-medio);
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.textos > .subtitulo {
-  font-size: 0.8125rem;
-  font-weight: 400;
-  color: var(--si-texto-suave);
-}
-
-.efectivo,
-.transferencia {
-  display: inline-grid;
-  flex: none;
-  place-items: center;
-  width: 32px;
-  height: 32px;
-  color: var(--si-ok-texto);
-}
-
-.transferencia {
-  color: var(--si-texto-medio);
-}
-
-.monto {
-  flex: 0 0 110px;
-  font-size: 1rem;
-  font-weight: 700;
-  font-variant-numeric: tabular-nums;
-  text-align: right;
-}
-
-.anulado .detalle,
-.anulado .monto {
-  color: var(--si-texto-suave);
-}
-
-.lugar {
-  flex: none;
-  width: var(--si-alto-control-min);
-}
-
-.acciones {
-  position: relative;
-  flex: none;
-}
-
-/* El menú de «Más acciones»: flota debajo del botón, alineado a la derecha. */
-.menu {
-  position: absolute;
-  top: calc(100% + var(--si-espacio-1));
-  right: 0;
-  z-index: 2;
-  display: block;
-  padding: var(--si-espacio-2);
-  white-space: nowrap;
+.filtros select,
+.filtros input,
+.filtros button {
+  height: 44px;
+  min-height: 44px;
+  min-width: 0;
   background: var(--si-superficie);
-  border: 1px solid var(--si-borde);
-  border-radius: var(--si-radio-md);
-  box-shadow: var(--si-sombra-flotante);
+  border: 1px solid var(--si-borde-control);
+  border-radius: 10px;
+  padding: 0 8px;
+  font: inherit;
 }
-
-@media (max-width: 560px) {
-  .gasto {
-    gap: var(--si-espacio-2);
-    padding-left: var(--si-espacio-3);
+.gastos dialog {
+  max-height: 94dvh;
+}
+.gastos dialog::backdrop {
+  backdrop-filter: blur(5px);
+}
+@container gastos (max-width:720px) {
+  .buscar {
+    order: 1;
+    flex: 1 1 50%;
+    margin: 0;
+    min-width: 0;
   }
-
-  .monto {
-    flex-basis: auto;
+  .buscar input {
+    width: 100%;
+  }
+  .barra > button {
+    order: 2;
+  }
+  .tabs {
+    margin-right: auto;
+  }
+  .filtros {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .resumen > div {
+    padding: 10px;
   }
 }
-
-/* Para pagar arriba de los últimos gastos, en la misma columna. */
-.costado {
-  display: grid;
-  gap: var(--si-espacio-4);
-  min-inline-size: 0;
+@container gastos (max-width:590px) {
+  .barra {
+    justify-content: space-between;
+  }
+  .barra > button {
+    width: 44px;
+    height: 44px;
+  }
+  .tabs {
+    margin: 0;
+  }
+  .tabs button {
+    padding: 0 8px;
+    min-height: 40px;
+  }
+  .resumen {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .resumen > div:first-child {
+    grid-column: 1/-1;
+    border-bottom: 1px solid var(--si-borde);
+  }
+  .resumen > div:first-child strong {
+    float: right;
+  }
+  .resumen > div:nth-child(2) {
+    border: none;
+  }
+}
+@container gastos (max-width:345px) {
+  .barra {
+    display: flex;
+  }
+  .tabs {
+    width: 100%;
+  }
+  .tabs button {
+    flex: 1;
+  }
+  .resumen > div:first-child strong {
+    float: none;
+  }
 }

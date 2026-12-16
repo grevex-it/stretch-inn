@@ -3,7 +3,7 @@
   display: grid;
   min-inline-size: 0;
   overflow: hidden;
-  background: var(--si-superficie);
+  background: var(--si-tarjeta);
   border: 1px solid var(--si-borde);
   border-radius: var(--si-radio-lg);
 }
@@ -110,4 +110,12 @@
   display: grid;
   gap: var(--si-espacio-2);
   font-weight: var(--si-peso-medio);
+}
+
+.alerta {
+  color: var(--si-error-texto);
+  background: var(--si-error-fondo);
+  padding: 4px 8px;
+  border-radius: 8px;
+  font-size: var(--si-letra-chica);
 }

@@ -46,7 +46,7 @@ it("agrupa los gastos por día, del más nuevo al más viejo", async () => {
     },
   });
   const usuario = montarPanel();
-  await usuario.click(await screen.findByRole("link", { name: "Gastos" }));
+  await usuario.click(await screen.findByRole("link", { name: "Finanzas" }));
   const dos = await screen.findByRole("list", { name: `Gastos del 02/${mes}/${anio}` });
   expect(within(dos).getAllByRole("listitem")).toHaveLength(2);
   const uno = screen.getByRole("list", { name: `Gastos del 01/${mes}/${anio}` });
@@ -67,7 +67,7 @@ it("cada día dice cuánto se gastó, y cada gasto su categoría y su medio (002
     },
   });
   const usuario = montarPanel();
-  await usuario.click(await screen.findByRole("link", { name: "Gastos" }));
+  await usuario.click(await screen.findByRole("link", { name: "Finanzas" }));
   const dia = await screen.findByRole("region", { name: new RegExp(`02/${mes}/${anio}`) });
   expect(within(dia).getAllByText("$ 20.000").length).toBeGreaterThan(0);
   const lavandina = within(dia).getAllByRole("listitem")[0];

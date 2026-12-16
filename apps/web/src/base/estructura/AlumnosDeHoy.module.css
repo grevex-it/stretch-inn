@@ -1,17 +1,78 @@
 /* Pares de color controlados por el test de @app/ui. */
 .bloque {
   display: grid;
-  gap: var(--si-espacio-3);
+  gap: 8px;
   align-content: start;
 }
 
 .bloque h2 {
   margin: 0;
-  font-size: var(--si-letra-media);
+  font-size: var(--si-letra-normal);
+  color: var(--si-oliva-900);
+  padding-inline: 4px;
 }
 
 .tarjeta {
-  background: var(--si-superficie);
+  box-shadow: 0 3px 8px #50371a08;
+  background: var(--si-tarjeta);
   border: 1px solid var(--si-borde);
-  border-radius: var(--si-radio-md);
+  border-radius: var(--si-radio-lg);
+}
+
+.bloque[aria-labelledby="para-hacer-hoy"] .tarjeta {
+  background: color-mix(in srgb, var(--si-ok-fondo) 65%, var(--si-tarjeta));
+}
+
+.incompletos {
+  padding-inline: var(--si-espacio-4);
+  font-size: var(--si-letra-chica);
+}
+.incompletos ul {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+.incompletos li,
+.controles {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--si-espacio-2);
+  min-height: 36px;
+  border-top: 1px solid var(--si-crema-100);
+}
+.incompletos li {
+  justify-content: space-between;
+  overflow-wrap: anywhere;
+}
+.incompletos small {
+  font-size: inherit;
+  color: var(--si-alerta-texto);
+  background: var(--si-alerta-fondo);
+  border-radius: var(--si-radio-sm);
+  padding-inline: var(--si-espacio-2);
+}
+.controles span {
+  margin-inline-end: auto;
+  color: var(--si-texto-suave);
+}
+.incompletos button {
+  min-width: 44px;
+  min-height: 44px;
+  background: transparent;
+  color: var(--si-oliva-800);
+  border: none;
+  font: inherit;
+  cursor: pointer;
+}
+.controles button {
+  font-size: var(--si-letra-titulo);
+}
+.controles button:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+.incompletos button:enabled:hover {
+  background: var(--si-ok-fondo);
+  border-radius: var(--si-radio-sm);
 }

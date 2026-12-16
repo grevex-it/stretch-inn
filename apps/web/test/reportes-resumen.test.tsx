@@ -99,7 +99,7 @@ it("la sede es la del menú: la página no tiene su propio selector", async () =
   const usuario = montar(["reportes.ver"]);
   await usuario.click(await screen.findByRole("link", { name: "Reportes" }));
   await resumen();
-  expect(within(screen.getByRole("main")).queryByRole("combobox", { name: "Sede" })).toBeNull();
+  expect(screen.getAllByRole("combobox", { name: "Sede" })).toHaveLength(1);
 });
 
 it("las tarjetas dicen cuotas al día, quiénes deben y el balance con lo cobrado y gastado", async () => {

@@ -41,7 +41,7 @@ export interface Marcas extends Lote {
   deshacerLote: () => void;
   quitar: (alumnoId: string) => void;
   /** Manda junto lo marcado. Quien no se marcó no viaja: queda como estaba. */
-  guardar: () => void;
+  guardar: (completar?: readonly Renglon[]) => void;
 }
 
 type Renglon = PlanillaDeAsistencia["alumnos"]["elementos"][number];
@@ -120,7 +120,9 @@ function conPendiente(alumnoId: string, estado: Estado | null) {
 export function sinMarcar(alumnos: readonly Renglon[], pendientes: ReadonlyMap<string, Estado>) {
   return new Set(
     alumnos
-      .filter(({ alumnoId, estado }) => estado === null && !pendientes.has(alumnoId))
+      .filter(
+        ({ alumnoId, estado, avisoId }) => !avisoId && estado === null && !pendientes.has(alumnoId),
+      )
       .map(({ alumnoId }) => alumnoId),
   );
 }
@@ -182,9 +184,12 @@ export function useLotes() {
       quitar: (alumnoId) => {
         cambiar(fecha, conPendiente(alumnoId, null));
       },
-      guardar: () => {
-        if (!origen.vigente() || enVuelo || lote.pendientes.size === 0) return;
-        const marcas = [...lote.pendientes].map(([alumnoId, estado]) => ({ alumnoId, estado }));
+      guardar: (completar = []) => {
+        const pendientes = new Map(lote.pendientes);
+        for (const id of sinMarcar(completar, pendientes)) pendientes.set(id, "presente");
+        if (pendientes.size > MAXIMO) return;
+        if (!origen.vigente() || enVuelo || pendientes.size === 0) return;
+        const marcas = [...pendientes].map(([alumnoId, estado]) => ({ alumnoId, estado }));
         const pedido = { marcas };
         cambiar(fecha, () => ({ enVuelo: pedido, guardada: false, error: null }));
         mutate({ fecha, pedido, origen });

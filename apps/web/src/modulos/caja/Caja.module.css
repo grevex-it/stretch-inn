@@ -1,28 +1,175 @@
 .caja {
   display: grid;
+  align-content: start;
+  grid-template-columns: minmax(0, 1fr);
+  container: caja / inline-size;
+  gap: var(--si-espacio-3);
+}
+.encabezado,
+.dia,
+.herramientas,
+.buscar,
+.filtro {
+  display: flex;
+  align-items: center;
+  gap: var(--si-espacio-2);
+  font-size: var(--si-letra-chica);
+}
+.encabezado {
+  flex-wrap: wrap;
   gap: var(--si-espacio-4);
 }
+.titulo {
+  font-size: var(--si-letra-titulo);
+  font-weight: var(--si-peso-medio);
+  margin: 0;
+}
+.dia,
+.buscar,
+.filtro {
+  background: var(--si-superficie);
+  color: var(--si-texto-suave);
+  border: 1px solid var(--si-borde);
+  border-radius: var(--si-radio-md);
+}
+.dia {
+  gap: 0;
+}
+.dia button,
+.herramientas > button,
+.filtro,
+.buscar {
+  min-height: 40px;
+  min-width: 40px;
+  justify-content: center;
+  padding: var(--si-espacio-2);
+  border-radius: var(--si-radio-md);
+}
+.dia button {
+  background: transparent;
+  border: 0;
+  font-size: var(--si-letra-grande);
+  padding: 0;
+}
+.dia button:hover,
+.filtro:hover,
+.filtro[data-activo="true"] {
+  color: var(--si-oliva-800);
+  background: var(--si-ok-fondo);
+}
+.dia input,
+.buscar input {
+  font: inherit;
+  color: var(--si-texto);
+  background: transparent;
+  border: none;
+  min-width: 0;
+}
+.dia input {
+  min-height: 38px;
+  cursor: pointer;
+}
+.herramientas {
+  margin-inline-start: auto;
+  min-width: 0;
+}
+.buscar {
+  padding-inline: var(--si-espacio-3);
+  width: clamp(236px, 24cqi, 320px);
+  min-width: 0;
+}
+.buscar input {
+  width: 100%;
+  outline: none;
+}
+.buscar input::placeholder {
+  color: var(--si-texto-suave);
+}
+.filtro {
+  position: relative;
+}
+.filtro select {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+.filtro svg,
+.buscar svg {
+  width: 18px;
+  height: 18px;
+  flex: none;
+  fill: none;
+  stroke: currentcolor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.buscar:focus-within,
+.filtro:focus-within,
+.dia input:focus-visible {
+  outline: 2px solid var(--si-foco);
+  outline-offset: 2px;
+}
+.caja dialog::backdrop {
+  backdrop-filter: blur(6px);
+}
+.caja dialog {
+  background: var(--si-superficie);
+}
+@container caja (max-width:52rem) {
+  .encabezado {
+    justify-content: space-between;
+    gap: var(--si-espacio-2);
+  }
+  .herramientas {
+    width: 100%;
+  }
+  .buscar {
+    flex: 1;
+  }
+  .dia button,
+  .herramientas > button,
+  .filtro,
+  .buscar {
+    min-height: 44px;
+  }
+  .dia button,
+  .filtro,
+  .herramientas > button {
+    min-width: 44px;
+  }
+}
+@container caja (max-width:28rem) {
+  .titulo {
+    font-size: var(--si-letra-grande);
+  }
+  .buscar {
+    padding-inline: var(--si-espacio-2);
+  }
+  .herramientas:has(.filtro[data-activo="true"]) {
+    flex-wrap: wrap;
+  }
+  .herramientas:has(.filtro[data-activo="true"]) .buscar {
+    flex-basis: 100%;
+  }
+}
 
-.encabezado {
+.balance {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--si-espacio-3);
   align-items: center;
   justify-content: space-between;
+  gap: 10px;
+  padding: 12px 16px;
+  background: var(--si-ok-fondo);
+  color: var(--si-oliva-900);
+  border-radius: 12px;
+  font-size: var(--si-letra-chica);
 }
-
-.titulo {
-  margin: 0;
-  font-size: var(--si-letra-titulo);
-  font-weight: var(--si-peso-fuerte);
-  color: var(--si-texto);
-}
-
-/* Flechas a los costados del día: los botones quedan a la altura del campo. */
-.dia {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--si-espacio-2);
-  align-items: flex-end;
-  justify-self: start;
+.balance strong {
+  margin-left: 8px;
+  font-size: var(--si-letra-normal);
 }

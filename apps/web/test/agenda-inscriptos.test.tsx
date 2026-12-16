@@ -79,8 +79,8 @@ async function abrirAgenda() {
     [`GET /api/agenda/clases/${TARDE}/inscriptos?pagina=1`]: inscriptos(TARDE, "Beto"),
   });
   const usuario = montarPanel();
-  await usuario.click(await screen.findByRole("button", { name: "Más" }));
-  await usuario.click(await screen.findByRole("link", { name: "Agenda" }));
+
+  await usuario.click(await screen.findByRole("link", { name: "Clases" }));
   return usuario;
 }
 

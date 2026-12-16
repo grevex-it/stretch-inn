@@ -22,7 +22,7 @@ it("muestra las reglas de la sede y guarda las nuevas", async () => {
     [`PUT ${RUTA}`]: { estado: 204 },
   });
   const usuario = montarPanel();
-  await usuario.click(await screen.findByRole("link", { name: "Asistencia" }));
+  await usuario.click(await screen.findByRole("link", { name: "Clases" }));
   await usuario.click(await screen.findByText("Reglas de recuperación de la sede"));
 
   const anticipacion = await screen.findByLabelText(/Anticipación para anotarse/);
@@ -49,7 +49,7 @@ it("sin asistencia.configurar no aparecen las reglas", async () => {
     "GET /api/sesion": enCentro(NORTE_SOLA, { permisos: ["asistencia.ver", "agenda.ver"] }),
   });
   const usuario = montarPanel();
-  await usuario.click(await screen.findByRole("link", { name: "Asistencia" }));
+  await usuario.click(await screen.findByRole("link", { name: "Clases" }));
   expect(await screen.findByRole("button", { name: "Día siguiente" })).toBeDefined();
   expect(screen.queryByText("Reglas de recuperación de la sede")).toBeNull();
 });

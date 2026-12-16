@@ -100,7 +100,7 @@
   display: grid;
   gap: var(--si-espacio-2);
   padding: var(--si-espacio-4) var(--si-espacio-5);
-  background: var(--si-superficie);
+  background: var(--si-tarjeta);
   border: 1px solid var(--si-borde);
   border-radius: var(--si-radio-md);
 }
@@ -127,7 +127,7 @@
   gap: var(--si-espacio-2);
   align-content: start;
   padding: var(--si-espacio-5) var(--si-espacio-6);
-  background: var(--si-superficie);
+  background: var(--si-tarjeta);
   border: 1px solid var(--si-borde);
   border-radius: var(--si-radio-md);
   font: inherit;

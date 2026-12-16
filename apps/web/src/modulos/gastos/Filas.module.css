@@ -1,0 +1,206 @@
+.mas {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: var(--si-alto-control-min);
+  height: var(--si-alto-control-min);
+  padding: 0;
+  color: var(--si-texto-medio);
+  cursor: pointer;
+  background: var(--si-superficie);
+  border: 1px solid var(--si-borde-control);
+  border-radius: 10px;
+}
+
+.mas {
+  border-color: transparent;
+  background: transparent;
+}
+
+.mas[aria-expanded="true"] {
+  color: var(--si-ok-texto);
+  background: var(--si-ok-fondo);
+}
+
+.mas:focus-visible {
+  outline: 2px solid var(--si-foco);
+  outline-offset: 2px;
+}
+
+/* «Desde» y «Hasta» lado a lado, también en el celular. */
+
+.dias {
+  display: grid;
+}
+
+.fecha {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 32px;
+  margin: 0;
+  padding: 0 var(--si-espacio-5);
+  font-size: 0.8125rem;
+  font-weight: var(--si-peso-fuerte);
+  color: var(--si-texto-suave);
+  background: var(--si-crema-100);
+  border-top: 1px solid var(--si-borde);
+  border-bottom: 1px solid var(--si-borde);
+}
+
+.totalDelDia {
+  font-variant-numeric: tabular-nums;
+}
+
+.lista {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.gasto {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  min-height: 56px;
+  padding: var(--si-espacio-1) var(--si-espacio-3) var(--si-espacio-1) var(--si-espacio-5);
+  color: var(--si-texto);
+}
+
+.gasto + .gasto {
+  border-top: 1px solid var(--si-borde);
+}
+
+.categoria {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  color: var(--si-ok-texto);
+  background: var(--si-ok-fondo);
+  border-radius: 10px;
+}
+
+.textos {
+  display: grid;
+  flex: 1;
+  gap: 2px;
+  min-width: 0;
+}
+
+.detalle {
+  overflow: hidden;
+  font-size: 0.9375rem;
+  font-weight: var(--si-peso-medio);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.textos > .subtitulo {
+  font-size: 0.8125rem;
+  font-weight: 400;
+  color: var(--si-texto-suave);
+}
+
+.efectivo,
+.transferencia {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  color: var(--si-ok-texto);
+}
+
+.transferencia {
+  color: var(--si-texto-medio);
+}
+
+.monto {
+  flex: 0 0 110px;
+  font-size: 1rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+.anulado .detalle,
+.anulado .monto {
+  color: var(--si-texto-suave);
+}
+
+.lugar {
+  flex: none;
+  width: var(--si-alto-control-min);
+}
+
+.acciones {
+  position: relative;
+  flex: none;
+}
+
+/* El menú de «Más acciones»: flota debajo del botón, alineado a la derecha. */
+.menu {
+  position: absolute;
+  top: calc(100% + var(--si-espacio-1));
+  right: 0;
+  z-index: 2;
+  display: block;
+  padding: var(--si-espacio-2);
+  white-space: nowrap;
+  background: var(--si-superficie);
+  border: 1px solid var(--si-borde);
+  border-radius: var(--si-radio-md);
+  box-shadow: var(--si-sombra-flotante);
+}
+
+@media (max-width: 560px) {
+  .gasto {
+    gap: var(--si-espacio-2);
+    padding-left: var(--si-espacio-3);
+  }
+
+  .monto {
+    flex-basis: auto;
+  }
+}
+
+.dias > section:first-child .fecha {
+  border-radius: 12px 12px 0 0;
+  border-top: 0;
+}
+.gasto:hover {
+  background: #52694209;
+}
+@container gastos (min-width:720px) {
+  .textos {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+    align-items: center;
+  }
+  .efectivo,
+  .transferencia {
+    display: flex;
+    width: 150px;
+    gap: 8px;
+    font-size: var(--si-letra-chica);
+  }
+  .efectivo:after,
+  .transferencia:after {
+    content: attr(title);
+  }
+}
+@container gastos (max-width:590px) {
+  .categoria {
+    display: none;
+  }
+  .detalle {
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+  .gasto {
+    padding: 6px 8px 6px 12px;
+    gap: 4px;
+  }
+}

@@ -6,7 +6,7 @@ import { FormularioRemoto } from "../../base/controles/FormularioRemoto.tsx";
 import { AccionEnHoja } from "../../base/controles/Hoja.tsx";
 import { pesos } from "../../base/controles/ListaRemota.tsx";
 import { usePermiso } from "../../base/sesion.ts";
-import estilos from "./Gastos.module.css";
+import estilos from "./Filas.module.css";
 import { IconoDeCategoria, IconoDeMedio, Trazo } from "./iconos.tsx";
 import { categorias, medios } from "./textos.ts";
 

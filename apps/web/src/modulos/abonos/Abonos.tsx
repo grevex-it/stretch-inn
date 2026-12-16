@@ -1,3 +1,6 @@
+import { useState } from "react";
+import { Herramientas } from "./Herramientas.tsx";
+import { Pendientes } from "./Pendientes.tsx";
 import { GenerarCuota } from "./GenerarCuota.tsx";
 import type { EstadoDeSesion, Plan } from "@app/contratos";
 import { AccionEnHoja } from "../../base/controles/Hoja.tsx";
@@ -7,47 +10,43 @@ import { ListaRemota, pesos, Resultados } from "../../base/controles/ListaRemota
 import { usePermiso, useSesion } from "../../base/sesion.ts";
 import estilos from "./Abonos.module.css";
 
-export function Abonos() {
+export function Abonos({ planes }: { planes?: boolean }) {
   const gestionar = usePermiso("abonos.gestionar");
   const permitido = usePermiso("abonos.ver");
   const { data } = useSesion();
   const centro = data?.centroActivo;
+
+  const [buscar, escribir] = useState("");
+  const [filtrar, cambiar] = useState(false);
+  if (!permitido || !centro) return <p>No tenés acceso a Abonos.</p>;
+  const titulo = tituloDe(planes);
+  const sede = centro.sedes.find((s) => s.id === centro.sedeActiva);
   return (
     <section className={estilos.abonos}>
       <div className={estilos.encabezado}>
-        <h1 className={estilos.titulo}>Abonos</h1>
-        {gestionar && (
+        <h1 className={estilos.titulo}>{titulo}</h1>
+
+        {!planes && sede && (
+          <Herramientas key={sede.id} {...{ buscar, escribir, filtrar, cambiar }} />
+        )}
+        {planes && gestionar && (
           <AccionEnHoja etiqueta="Nuevo plan" principal>
             <EditarPlan />
           </AccionEnHoja>
         )}
       </div>
-      {permitido ? (
-        <ListaRemota
-          key={centro?.id}
-          ruta="/abonos/planes"
-          esquema={paginaDePlanes}
-          mostrar={(datos, alIrA) =>
-            datos.total === 0 ? (
-              <SinPlanes gestionar={gestionar} />
-            ) : (
-              <Resultados
-                datos={datos}
-                alIrA={alIrA}
-                fila={(plan) => (
-                  <FichaDePlan
-                    key={plan.id}
-                    plan={plan}
-                    gestionar={gestionar}
-                    sedes={centro?.sedes ?? []}
-                  />
-                )}
-              />
-            )
-          }
+      {planes ? (
+        <Planes key={centro.id} sedes={centro.sedes} gestionar={gestionar} />
+      ) : sede ? (
+        <Pendientes
+          buscar={buscar}
+          filtrar={filtrar}
+          key={sede.id}
+          sede={sede}
+          hoyZona={centro.zonaHoraria}
         />
       ) : (
-        <p>No tenés acceso a Abonos.</p>
+        <p>Elegí una sede para ver las cuotas sin pagar.</p>
       )}
     </section>
   );
@@ -95,4 +94,30 @@ function SinPlanes({ gestionar }: { gestionar: boolean }) {
       {gestionar && <p>Tocá «Nuevo plan» para crear el primero.</p>}
     </div>
   );
+}
+
+function Planes({ sedes, gestionar }: { sedes: Sedes; gestionar: boolean }) {
+  return (
+    <ListaRemota
+      ruta="/abonos/planes"
+      esquema={paginaDePlanes}
+      mostrar={(datos, alIrA) =>
+        datos.total === 0 ? (
+          <SinPlanes gestionar={gestionar} />
+        ) : (
+          <Resultados
+            datos={datos}
+            alIrA={alIrA}
+            fila={(plan) => (
+              <FichaDePlan key={plan.id} plan={plan} gestionar={gestionar} sedes={sedes} />
+            )}
+          />
+        )
+      }
+    />
+  );
+}
+
+function tituloDe(planes: boolean | undefined) {
+  return planes ? "Planes y precios" : "Cuotas sin pagar";
 }

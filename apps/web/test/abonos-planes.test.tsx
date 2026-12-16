@@ -37,7 +37,8 @@ it("muestra el dato del plan debajo del nombre y las dos acciones juntas", async
     },
   });
   const usuario = montarPanel();
-  await usuario.click(await screen.findByRole("link", { name: "Abonos" }));
+  await usuario.click(await screen.findByRole("link", { name: "Configuración" }));
+  await screen.findByRole("heading", { name: "Planes y precios" });
   const plan = (await screen.findByText("Una por semana")).closest("li");
   expect(plan?.textContent).toMatch(
     /^Una por semana4 clases · .*Activo.*Editar plan.*Generar cuota/,
@@ -64,7 +65,8 @@ it("sin planes dice cómo crear el primero, en vez de «No hay resultados.»", a
     },
   });
   const usuario = montarPanel();
-  await usuario.click(await screen.findByRole("link", { name: "Abonos" }));
+  await usuario.click(await screen.findByRole("link", { name: "Configuración" }));
+  await screen.findByRole("heading", { name: "Planes y precios" });
   expect(await screen.findByText("Todavía no hay planes.")).toBeDefined();
   expect(screen.getByText("Tocá «Nuevo plan» para crear el primero.")).toBeDefined();
   expect(screen.queryByText("No hay resultados.")).toBeNull();

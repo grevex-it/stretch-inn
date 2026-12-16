@@ -112,6 +112,8 @@ function ClaseDeLaGrilla({
     <button
       type="button"
       className={estilos.clase}
+      title={clase.nombre}
+      data-llena={llena}
       aria-pressed={elegida}
       aria-label={`${clase.nombre}, ${DIAS[clase.dia - 1] ?? ""} ${hora}: ${lugares}`}
       onClick={alElegir}

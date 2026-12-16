@@ -26,6 +26,10 @@ const trazos = {
   // Una hamaca colgada: dos cuerdas y la tela.
   hamacas: ["M5 3v8M19 3v8", "M5 11c2 5 12 5 14 0", "M3 3h18"],
   reportes: ["M3 3v18h18", "M8 17v-5M13 17V8M18 17v-8"],
+  ajustes: [
+    "M4 6h4m4 0h8M4 12h10m4 0h2M4 18h3m4 0h9",
+    "M12 6a2 2 0 1 1-4 0 2 2 0 1 1 4 0M18 12a2 2 0 1 1-4 0 2 2 0 1 1 4 0M11 18a2 2 0 1 1-4 0 2 2 0 1 1 4 0",
+  ],
   menu: ["M4 6h16M4 12h16M4 18h16"],
   cerrar: ["M18 6 6 18", "m6 6 12 12"],
   mas: ["M12 5v14M5 12h14"],

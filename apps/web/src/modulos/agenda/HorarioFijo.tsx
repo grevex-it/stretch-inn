@@ -1,7 +1,6 @@
-// Agenda en la compu (0028): el horario fijo de la sede en una grilla día × hora y, al costado
-// (debajo si no hay ancho), el panel de lo elegido: una clase o un hueco donde crear una.
+import { Hoja } from "../../base/controles/Hoja.tsx";
 import type { Clase } from "@app/contratos";
-import { useEffect, useRef, useState } from "react";
+import { useState } from "react";
 import { useClasesDeLaSede } from "./clases-de-la-sede.ts";
 import { EditarClase } from "./EditarClase.tsx";
 import { GrillaDeHorario, type Eleccion } from "./GrillaDeHorario.tsx";
@@ -12,7 +11,7 @@ import { PanelDeClase } from "./PanelDeClase.tsx";
 export function HorarioFijo({ sede, gestionar }: { sede: string; gestionar: boolean }) {
   const consulta = useClasesDeLaSede(sede);
   const [eleccion, elegir] = useState<Eleccion>();
-  const lado = useALaVista(eleccion);
+
   if (consulta.isPending) return <p role="status">Cargando…</p>;
   if (consulta.isError) return <p role="alert">No se pudo cargar el horario.</p>;
   const clases = consulta.data;
@@ -32,42 +31,31 @@ export function HorarioFijo({ sede, gestionar }: { sede: string; gestionar: bool
             />
           )}
         </div>
-        <div ref={lado} className={estilos.lado}>
-          <Elegido eleccion={eleccion} clases={clases} sede={sede} gestionar={gestionar} />
-        </div>
+        {eleccion && ("dia" in eleccion || clases.some((c) => c.id === eleccion.clase)) && (
+          <Hoja
+            titulo={"dia" in eleccion ? "Agregar al horario" : "Detalle de clase"}
+            alCerrar={() => {
+              elegir(undefined);
+            }}
+          >
+            <Elegido eleccion={eleccion} clases={clases} sede={sede} gestionar={gestionar} />
+          </Hoja>
+        )}{" "}
       </div>
     </div>
   );
 }
-
-/** Sin ancho para el costado, el panel queda debajo de la grilla: al elegir, se lo trae a la vista. */
-function useALaVista(eleccion: Eleccion | undefined) {
-  const lado = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    const caja = lado.current?.getBoundingClientRect();
-    if (eleccion !== undefined && caja !== undefined && caja.top > window.innerHeight)
-      window.scrollBy({ top: caja.top - window.innerHeight / 2, behavior: "smooth" });
-  }, [eleccion]);
-  return lado;
-}
-
 function Elegido({
   eleccion,
   clases,
   sede,
   gestionar,
 }: {
-  eleccion: Eleccion | undefined;
+  eleccion: Eleccion;
   clases: Clase[];
   sede: string;
   gestionar: boolean;
 }) {
-  if (eleccion === undefined)
-    return (
-      <p className={estilos.pista}>
-        Tocá una clase para ver sus inscriptos{gestionar ? " o un hueco para crear una" : ""}.
-      </p>
-    );
   if ("dia" in eleccion)
     return (
       <section className={estilos.nueva} aria-labelledby="nueva-clase">

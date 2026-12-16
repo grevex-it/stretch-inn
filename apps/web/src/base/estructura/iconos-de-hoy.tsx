@@ -21,3 +21,8 @@ export const TORTA = (
 export function icono(trazo: ReactNode) {
   return <svg viewBox="0 0 24 24">{trazo}</svg>;
 }
+
+export const RELOJ = <path d="M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0M12 6v6l4 2" />;
+export const GRUPO = (
+  <path d="M3 21v-3a5 5 0 0 1 5-5h3a5 5 0 0 1 5 5v3M9 10a4 4 0 1 0 0-8 4 4 0 0 0 0 8M16 3a4 4 0 0 1 0 7M17 13q5 1 5 7" />
+);

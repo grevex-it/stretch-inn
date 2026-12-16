@@ -25,8 +25,8 @@ export function useCobrarHoy(sede: string, hoy: string, activo: boolean) {
 }
 
 /** Sin celular o sin la ficha médica firmada (0022), la primera página. */
-export function useIncompletos(activo: boolean) {
-  const ruta = "/alumnos?incompletos=si&pagina=1";
+export function useIncompletos(activo: boolean, pagina = 1) {
+  const ruta = `/alumnos?incompletos=si&pagina=${String(pagina)}`;
   return useConsultaDelOrigen({
     queryKey: [ruta],
     enabled: activo,

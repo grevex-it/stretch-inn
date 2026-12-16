@@ -1,0 +1,141 @@
+.generar,
+.generar fieldset {
+  display: grid;
+  gap: var(--si-espacio-3);
+  min-inline-size: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.generar {
+  font-size: var(--si-letra-chica);
+  gap: var(--si-espacio-4);
+}
+.generar fieldset {
+  gap: var(--si-espacio-2);
+}
+.generar legend {
+  margin-block-end: var(--si-espacio-2);
+  font-weight: var(--si-peso-fuerte);
+  color: var(--si-texto-suave);
+}
+.generar p {
+  margin: 0;
+  color: var(--si-texto-suave);
+}
+.generar input[type="search"] {
+  width: 100%;
+}
+.elegido,
+.opcion,
+.fecha,
+.total {
+  display: flex;
+  align-items: center;
+  gap: var(--si-espacio-2);
+  min-height: 44px;
+}
+.elegido,
+.opcion,
+.fecha input {
+  padding-inline: var(--si-espacio-3);
+  border: 1px solid var(--si-borde);
+  border-radius: var(--si-radio-sm);
+}
+.opcion {
+  cursor: pointer;
+  overflow-wrap: anywhere;
+}
+.opcion:has(:checked) {
+  background: var(--si-crema-50);
+  border-color: var(--si-oliva-700);
+  box-shadow: inset 0 0 0 1px var(--si-oliva-700);
+}
+.opcion input {
+  accent-color: var(--si-oliva-700);
+  margin: 0;
+  inline-size: 16px;
+  block-size: 16px;
+}
+.elegido button,
+.opcion strong,
+.total strong,
+.fecha input {
+  margin-inline-start: auto;
+  white-space: nowrap;
+}
+.elegido button {
+  font: inherit;
+  cursor: pointer;
+  color: var(--si-oliva-700);
+  border: none;
+  background: transparent;
+  text-decoration: underline;
+  min-height: 44px;
+}
+.fecha input {
+  font: inherit;
+  min-height: 44px;
+}
+.total {
+  border-top: 1px solid var(--si-borde);
+  color: var(--si-texto-suave);
+}
+.total strong {
+  font-size: var(--si-letra-grande);
+  color: var(--si-texto);
+}
+.principal,
+.secundario {
+  min-height: 44px;
+  cursor: pointer;
+  border-radius: var(--si-radio-sm);
+  font: inherit;
+  border: 1px solid var(--si-oliva-700);
+  color: var(--si-oliva-900);
+  background: var(--si-superficie);
+}
+.principal {
+  color: var(--si-superficie);
+  background: var(--si-oliva-700);
+  font-weight: var(--si-peso-fuerte);
+  font-size: var(--si-letra-normal);
+}
+.principal:hover {
+  background: var(--si-oliva-800);
+}
+.secundario:hover,
+.opcion:hover {
+  background: var(--si-crema-50);
+}
+.generar button:disabled {
+  opacity: 0.65;
+  cursor: wait;
+}
+
+.fecha {
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+.fecha button {
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+  min-height: 36px;
+  color: var(--si-oliva-700);
+  border: 0;
+  background: transparent;
+}
+@media (min-width: 768px) {
+  .generar {
+    gap: var(--si-espacio-3);
+  }
+  .generar fieldset {
+    gap: var(--si-espacio-1);
+  }
+  .opcion,
+  .total,
+  .fecha {
+    min-height: 40px;
+  }
+}

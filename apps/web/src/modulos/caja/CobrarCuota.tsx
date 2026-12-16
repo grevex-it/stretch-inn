@@ -1,3 +1,4 @@
+import { Icono } from "../../base/estructura/Iconos.tsx";
 import { BuscarAlumno } from "../../base/controles/BuscarAlumno.tsx";
 import { paginaDeCuotas, pedidoDeCobro, type Cuota } from "@app/contratos";
 import { useRef, useState } from "react";
@@ -9,15 +10,20 @@ import { textoDelCiclo } from "../abonos/ciclo.ts";
 import estilos from "./CobrarCuota.module.css";
 
 export function CobrarCuota({ sede }: { sede: string }) {
-  const permitido = usePuedeCobrar();
-
-  const [alumno, elegir] = useState<{ id: string; nombre: string }>();
-  if (!permitido) return null;
+  if (!usePuedeCobrar()) return null;
   return (
-    <AccionEnHoja etiqueta="Cobrar cuota" principal>
+    <AccionEnHoja etiqueta="Cobrar cuota" principal icono={<Icono nombre="mas" />}>
+      <ElegirAlumno sede={sede} />
+    </AccionEnHoja>
+  );
+}
+function ElegirAlumno({ sede }: { sede: string }) {
+  const [alumno, elegir] = useState<{ id: string; nombre: string }>();
+  return (
+    <>
       <BuscarAlumno alElegir={elegir} />
       {alumno && <Cuotas key={alumno.id} alumno={alumno} sede={sede} />}
-    </AccionEnHoja>
+    </>
   );
 }
 
@@ -46,10 +52,11 @@ function Cuotas({ alumno, sede }: { alumno: { id: string; nombre: string }; sede
   );
 }
 
-function Cobro({ cuota }: { cuota: Cuota }) {
+export function Cobro({ cuota, alGuardar }: { cuota: Pick<Cuota, "id">; alGuardar?: () => void }) {
   const claves = useRef(new Map<string, string>());
   return (
     <FormularioRemoto
+      {...(alGuardar ? { alGuardar } : {})}
       ruta="/caja/cobros"
       metodo="POST"
       etiqueta="Registrar cobro"

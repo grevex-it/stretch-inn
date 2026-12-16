@@ -10,7 +10,7 @@
   padding: var(--si-espacio-3) var(--si-espacio-4);
   border: 1px solid var(--si-borde);
   border-radius: var(--si-radio-sm);
-  background: var(--si-superficie);
+  background: var(--si-tarjeta);
   overflow-wrap: anywhere;
 }
 

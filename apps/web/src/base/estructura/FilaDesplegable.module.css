@@ -23,6 +23,10 @@
   cursor: pointer;
 }
 
+.boton:hover {
+  background: #5269420a;
+  border-radius: var(--si-radio-lg);
+}
 .boton:focus-visible {
   outline: 2px solid var(--si-foco);
   outline-offset: -2px;
@@ -124,7 +128,41 @@
 /* Notebook (ancha pero baja): filas más bajas, para que Hoy entre entero sin bajar. */
 @media (width >= 1024px) and (height <= 800px) {
   .boton {
-    min-block-size: 48px;
+    min-block-size: clamp(56px, calc((100dvh - 160px) / 7), 72px);
     padding-block: var(--si-espacio-1);
+  }
+}
+
+.icono[data-tono="cobro"] {
+  color: var(--si-superficie);
+  background: var(--si-oliva-700);
+}
+.icono[data-tono="pago"] {
+  color: var(--si-superficie);
+  background: var(--si-serie-2);
+}
+.icono[data-tono="ausencia"] {
+  color: var(--si-ausencia-texto);
+  background: var(--si-ausencia-fondo);
+}
+.icono[data-tono="aviso"] {
+  color: var(--si-alerta-texto);
+  background: var(--si-alerta-fondo);
+}
+.icono[data-tono="azul"] {
+  background: var(--si-info-fondo);
+  color: var(--si-info-texto);
+}
+.boton:hover {
+  background: var(--si-crema-50);
+  border-radius: var(--si-radio-md);
+}
+@media (width<540px) {
+  .boton {
+    gap: var(--si-espacio-2);
+    padding-inline: var(--si-espacio-2);
+  }
+  .cantidad {
+    font-size: var(--si-letra-chica);
   }
 }

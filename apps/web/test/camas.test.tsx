@@ -44,7 +44,7 @@ async function abrirCamas(camas: number | null, rutas: Record<string, Respuesta>
     ...rutas,
   });
   const usuario = montarPanel();
-  await usuario.click(await screen.findByRole("link", { name: "Agenda" }));
+  await usuario.click(await screen.findByRole("link", { name: "Configuración" }));
   await usuario.click(await screen.findByText("Camas de la sede"));
   return { servidor, usuario };
 }
@@ -133,7 +133,7 @@ it("sin agenda.gestionar, o con todas las sedes, no aparecen las camas", async (
     [CLASES(1)]: SIN_CLASES,
   });
   const usuario = montarPanel();
-  await usuario.click(await screen.findByRole("link", { name: "Agenda" }));
+  await usuario.click(await screen.findByRole("link", { name: "Clases" }));
   expect(await screen.findByText("La sede todavía no tiene clases.")).toBeDefined();
   expect(screen.queryByText("Camas de la sede")).toBeNull();
 });
@@ -150,14 +150,15 @@ it("con la vista de todas las sedes no aparecen las camas", async () => {
     "GET /api/agenda/clases?pagina=1": SIN_CLASES,
   });
   const usuario = montarPanel();
-  await usuario.click(await screen.findByRole("link", { name: "Agenda" }));
+  await usuario.click(await screen.findByRole("link", { name: "Clases" }));
   expect(await screen.findByText("No hay resultados.")).toBeDefined();
   expect(screen.queryByText("Camas de la sede")).toBeNull();
 });
 
 it("al crear una clase, el cupo arranca en las camas de la sede", async () => {
   const { usuario } = await abrirCamas(8);
-  await usuario.click(screen.getByText("Nueva clase"));
+  await usuario.click(await screen.findByRole("link", { name: "Clases" }));
+  await usuario.click(await screen.findByText("Nueva clase"));
   const cupo = await screen.findByLabelText("Cupo");
   await vi.waitFor(() => {
     expect((cupo as HTMLInputElement).value).toBe("8");
@@ -167,7 +168,8 @@ it("al crear una clase, el cupo arranca en las camas de la sede", async () => {
 
 it("si la sede no tiene camas, el cupo de la clase nueva queda vacío", async () => {
   const { usuario } = await abrirCamas(null);
-  await usuario.click(screen.getByText("Nueva clase"));
+  await usuario.click(await screen.findByRole("link", { name: "Clases" }));
+  await usuario.click(await screen.findByText("Nueva clase"));
   await screen.findByText(/Esta sede todavía no tiene camas cargadas/);
   const cupo = await screen.findByLabelText("Cupo");
   expect((cupo as HTMLInputElement).value).toBe("");
@@ -196,5 +198,5 @@ it("un cambio de centro al consultar los fijos bloquea Agenda aunque falle la se
   await usuario.click(screen.getByRole("button", { name: "Guardar camas" }));
 
   await screen.findByRole("button", { name: "Reintentar" });
-  expect(screen.queryByRole("heading", { name: "Agenda" })).toBeNull();
+  expect(screen.queryByRole("heading", { name: "Horarios fijos" })).toBeNull();
 });

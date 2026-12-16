@@ -1,76 +1,142 @@
-/* Las pestañas como un control segmentado, como el diseño: bajan de línea si no entran. */
+.distribucion {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--si-espacio-4);
+  align-items: start;
+}
+.clases,
+.panel {
+  min-width: 0;
+}
+.rotulo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--si-espacio-2);
+  font-weight: var(--si-peso-fuerte);
+  padding: var(--si-espacio-2);
+}
+.rotulo span {
+  font-size: var(--si-letra-chica);
+  color: var(--si-texto-suave);
+}
 .pestanas {
+  position: relative;
   display: flex;
-  flex-wrap: wrap;
-  gap: var(--si-espacio-1);
+  overflow-x: auto;
+  gap: var(--si-espacio-2);
   padding: var(--si-espacio-1);
-  background: var(--si-crema-200);
-  border-radius: var(--si-radio-lg);
+  scroll-snap-type: x proximity;
 }
-
 .pestana {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 2px;
-  min-width: 96px;
-  min-height: var(--si-alto-control);
-  padding: var(--si-espacio-2) var(--si-espacio-3);
-  font: inherit;
-  font-size: var(--si-letra-normal);
+  flex: 0 0 13rem;
+  scroll-snap-align: start;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: var(--si-espacio-1);
+  align-items: center;
+  text-align: left;
   color: var(--si-texto);
-  text-align: start;
-  cursor: pointer;
-  background: transparent;
-  border: 1px solid transparent;
+  font: inherit;
+  background: var(--si-tarjeta);
+  padding: var(--si-espacio-3) var(--si-espacio-4);
+  border: 1px solid var(--si-borde);
   border-radius: var(--si-radio-md);
+  cursor: pointer;
 }
-
 .pestana:hover {
-  background: var(--si-crema-100);
+  border-color: var(--si-oliva-500);
 }
-
 .pestana[aria-selected="true"] {
-  background: var(--si-superficie);
-  border-color: var(--si-borde-control);
+  color: var(--si-superficie);
+  background: var(--si-oliva-900);
+  border-color: var(--si-oliva-900);
 }
-
 .pestana:focus-visible {
   outline: 2px solid var(--si-foco);
   outline-offset: 2px;
 }
-
 .hora {
   font-weight: var(--si-peso-fuerte);
+  font-size: var(--si-letra-media);
   font-variant-numeric: tabular-nums;
 }
-
-.detalle {
+.nombre,
+.profe,
+.sinGuardar {
+  grid-column: 1/-1;
+  overflow-wrap: anywhere;
+}
+.nombre {
+  font-weight: var(--si-peso-medio);
+}
+.profe,
+.detalle,
+.sinGuardar {
   font-size: var(--si-letra-chica);
-  font-variant-numeric: tabular-nums;
+}
+.profe {
   color: var(--si-texto-suave);
 }
-
+.pestana[aria-selected="true"] .profe {
+  color: var(--si-texto-sobre-oliva);
+}
+.detalle,
 .sinGuardar {
   padding: 0 var(--si-espacio-2);
-  font-size: var(--si-letra-chica);
-  font-weight: var(--si-peso-medio);
-  color: var(--si-alerta-texto);
-  background: var(--si-alerta-fondo);
   border-radius: var(--si-radio-pildora);
 }
-
-.panel {
-  min-width: 0;
+.detalle {
+  grid-area: 1/2;
+  background: var(--si-crema-100);
+  color: var(--si-texto-medio);
 }
-
-@media (max-width: 600px) {
-  .pestanas {
-    flex-wrap: nowrap;
-    overflow-x: auto;
+.pestana[aria-selected="true"] .detalle {
+  background: var(--si-oliva-500);
+  color: var(--si-superficie);
+}
+.sinGuardar {
+  justify-self: start;
+  background: var(--si-alerta-fondo);
+  color: var(--si-alerta-texto);
+}
+@container asistencia (min-width:54rem) {
+  .distribucion {
+    grid-template-columns: minmax(14rem, 26%) minmax(0, 1fr);
   }
-
+  .clases {
+    padding: var(--si-espacio-2);
+    border: 1px solid var(--si-borde);
+    border-radius: var(--si-radio-lg);
+    background: var(--si-tarjeta);
+  }
+  .pestanas {
+    display: grid;
+    overflow: visible;
+    padding: 0;
+    gap: var(--si-espacio-1);
+  }
   .pestana {
-    flex: 0 0 auto;
+    border-color: transparent;
+  }
+  .pestana:hover {
+    background: var(--si-crema-50);
+  }
+  .pestana[aria-selected="true"]:hover {
+    background: var(--si-oliva-900);
+  }
+}
+@container asistencia (max-width:36rem) {
+  .rotulo,
+  .profe {
+    display: none;
+  }
+  .pestana {
+    flex-basis: 44%;
+    min-width: 9rem;
+    padding: var(--si-espacio-2) var(--si-espacio-3);
+  }
+  .nombre {
+    font-size: var(--si-letra-chica);
   }
 }

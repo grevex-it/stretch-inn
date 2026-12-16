@@ -34,6 +34,6 @@ export const ROLES = pagina([{ id: RECEPCION, nombre: "Recepción", plantilla: n
 
 /** Entra a Equipo desde la navegación, como lo haría la persona. */
 export async function abrirEquipo(usuario: UserEvent) {
-  await usuario.click(await screen.findByRole("link", { name: "Equipo" }));
+  await usuario.click(await screen.findByRole("link", { name: "Configuración" }));
   await screen.findByRole("heading", { level: 1, name: "Equipo" });
 }

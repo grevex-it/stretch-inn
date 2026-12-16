@@ -72,6 +72,11 @@ function Fila({
           {comparacion && ` · ${comparacion}`}
         </span>
       </span>
+      {venceEl <= fechaLocal(zona) && (
+        <strong className={estilos.alerta}>
+          {venceEl === fechaLocal(zona) ? "Vence hoy" : "Vencido"}
+        </strong>
+      )}
       <span className={estilos.monto}>{pesos.format(monto)}</span>
       {pagar && (
         <AccionEnHoja etiqueta="Pagar" titulo={`Pagar ${concepto}`}>

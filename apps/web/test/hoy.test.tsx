@@ -13,6 +13,7 @@ import { enCentro, montarPanel, NORTE, SUR } from "./render.tsx";
 import { servidorFalso } from "./servidor-falso.ts";
 
 afterEach(() => {
+  vi.useRealTimers();
   vi.unstubAllGlobals();
 });
 
@@ -43,6 +44,8 @@ function turno(
 }
 
 it("muestra solo las clases de hoy y abre directamente la planilla elegida", async () => {
+  vi.useFakeTimers({ toFake: ["Date"] });
+  vi.setSystemTime(new Date(`${DIA}T16:45:00.000Z`));
   const turnos = pagina([
     turno(ID, "Stretching", DIA, "16:30"),
     turno("00000000-0000-4000-8000-0000000000f2", "Cancelada de hoy", DIA, "19:30", true),

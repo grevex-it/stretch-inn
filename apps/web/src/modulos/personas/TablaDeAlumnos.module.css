@@ -2,7 +2,7 @@
    adentro de él en vez de romper el diseño. */
 .marco {
   overflow-x: auto;
-  background: var(--si-superficie);
+  background: var(--si-tarjeta);
   border: 1px solid var(--si-borde);
   border-radius: var(--si-radio-lg);
 }
@@ -32,7 +32,7 @@
   padding: var(--si-espacio-6) var(--si-espacio-4);
   color: var(--si-texto-suave);
   text-align: center;
-  background: var(--si-superficie);
+  background: var(--si-tarjeta);
   border: 1px dashed var(--si-borde-control);
   border-radius: var(--si-radio-md);
 }

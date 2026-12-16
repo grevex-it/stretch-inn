@@ -59,7 +59,7 @@ it("muestra el total, los movimientos en tabla y pasa al día anterior", async (
     },
   });
   const usuario = montarPanel();
-  await usuario.click(await screen.findByRole("link", { name: "Caja" }));
+  await usuario.click(await screen.findByRole("link", { name: "Finanzas" }));
   expect(await screen.findByRole("heading", { level: 1, name: "Caja del día" })).toBeDefined();
   const total = await screen.findByRole("region", { name: "Total cobrado" });
   expect(within(total).getByText(/28\.000/)).toBeDefined();
@@ -74,8 +74,40 @@ it("muestra el total, los movimientos en tabla y pasa al día anterior", async (
   expect(within(movimientos).getByText("Anulado")).toBeDefined();
   expect(within(movimientos).getByRole("columnheader", { name: "Alumno" })).toBeDefined();
   expect(within(movimientos).getAllByText("Ana Pérez")).toHaveLength(2);
+  const buscar = screen.getByRole("searchbox", { name: "Buscar alumno o importe" });
+  await usuario.type(buscar, "perez 32.000");
+  expect(screen.getAllByText("Ana Pérez")).toHaveLength(1);
+  const filtro = screen.getByLabelText("Filtrar por medio o estado");
+  await usuario.selectOptions(filtro, "efectivo");
+  expect(screen.getByText(/No hay movimientos que coincidan/)).toBeDefined();
+  expect(within(total).getByText(/28\.000/)).toBeDefined();
+  await usuario.selectOptions(filtro, "anulado");
+  expect(screen.getByText("Anulado")).toBeDefined();
+  await usuario.clear(buscar);
+  await usuario.selectOptions(filtro, "");
+  expect(screen.getAllByText("Ana Pérez")).toHaveLength(2);
   await usuario.click(screen.getByRole("button", { name: "Día anterior" }));
   await vi.waitFor(() => {
     expect(servidor.pedidos.some((p) => p.clave === ruta(AYER))).toBe(true);
   });
+});
+
+it("resta los gastos de la misma sede y día al calcular el saldo de Caja", async () => {
+  const base = { pagina: 1, porPagina: 50, total: 0, elementos: [] };
+  servidorFalso({
+    "GET /api/sesion": enCentro([{ id: NORTE, nombre: "Norte" }], {
+      permisos: ["caja.ver", "gastos.ver"],
+    }),
+    [ruta(HOY)]: {
+      estado: 200,
+      cuerpo: { ...base, cobrado: 28000, porMedio: { efectivo: 28000, transferencia: 0 } },
+    },
+    [`GET /api/gastos?sede=${NORTE}&desde=${HOY}&hasta=${HOY}&pagina=1`]: {
+      estado: 200,
+      cuerpo: { ...base, gastado: 9000 },
+    },
+  });
+  const usuario = montarPanel();
+  await usuario.click(await screen.findByRole("link", { name: "Finanzas" }));
+  expect((await screen.findByText(/Saldo del día/)).textContent).toContain("19.000");
 });

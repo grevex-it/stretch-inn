@@ -33,19 +33,13 @@ El panel del centro: React + TypeScript + Vite + TanStack Router y Query (ver
   - `estructura/Pestanas.tsx`: pestañas abajo en pantalla angosta, como en las apps del
     teléfono: Hoy, Alumnos, Asistencia y Caja (cada una con su permiso) y «Más». Elegir una
     sección cierra la hoja.
-  - `estructura/Navegacion.tsx`: las secciones del menú, en dos grupos (Gestión y Finanzas); un
+  - `estructura/Navegacion.tsx`: las secciones del menú, en dos grupos (Centro y Finanzas); un
     grupo sin secciones visibles no aparece. Cada una se muestra solo con su permiso.
-    «Hoy» (`Inicio.tsx`, sin tarjetas de resumen: lo que contaban ya se ve en las clases y en
-    Alumnos hoy) muestra las clases de la sede activa (`ClasesDeHoy.tsx`), cada una con su profe,
-    su estado según la hora (`estado-de-clase.ts`: terminada, ahora, sigue o cancelada), su
-    ocupación y un enlace directo a Asistencia si tiene permiso para verla. A la vista quedan la
-    clase en curso (o la que sigue) y todas las que siguen (`partesDelDia`); un solo botón abajo,
-    «Ver anteriores (N)» con las horas que ya pasaron, muestra también las anteriores
-    (`ProximasDeHoy.tsx`), y si ya terminaron todas lo dice. En la compu cada clase va en una
-    fila; en una notebook (ancha y de hasta 800px de alto) Hoy achica sus espacios y pone la fecha al lado del título, para verse entero sin bajar. Abajo, a todo
-    el ancho, «Ocupación del día» (`OcupacionDelDia.tsx`; en la compu Hoy llena la pantalla y sus
-    barras toman el alto que sobra, hasta 240px): una barra por clase no cancelada con
-    «7/8» arriba y la hora abajo; la que está en curso, marcada, y las terminadas, apagadas. Al costado (`AlumnosDeHoy.tsx`, filas que se
+    «Hoy» (`Inicio.tsx`) resume la sede activa en `CabeceraHoy.tsx`. «Vienen» estima las
+    asistencias a partir de inscripciones, ausencias y recuperaciones. La tarjeta de clases
+    muestra hasta cinco turnos (al terminar el día, los últimos) y permite desplegar el resto
+    con los cupos en cada fila (`ProximasDeHoy.tsx`). Con permiso,
+    cada fila abre su planilla. «Faltan datos» pagina de a tres alumnos. Al costado (`AlumnosDeHoy.tsx`, filas que se
     despliegan con `FilaDesplegable.tsx`, con tres a la vista y «Ver N más» para el resto): «Para hacer hoy» (`ParaHacerHoy.tsx`) con «Cobrar hoy», las cuotas
     sin pagar de quienes vienen a clase hoy (`abonos.ver`) y lo que hay que pagar (`gastos.ver`, con «el agua
     aumentó» y cómo viene cada vencimiento, de `modulos/gastos/index.ts`), y «Alumnos hoy» con
@@ -120,14 +114,14 @@ El panel del centro: React + TypeScript + Vite + TanStack Router y Query (ver
     alumno y se eligen Desde y Hasta; avisa cada clase de su horario fijo en la sede y dice cuántas.
     Avisar o anular la ausencia y anular una recuperación también: al confirmar, la hoja se cierra. Como el diseño
     (0028), arriba se elige el día (`ElegirDia.tsx`: flechas y calendario, el mismo de Hamacas) y
-    cada clase de ese día es una pestaña (`ClasesDelDia.tsx`: hora, nombre y «7/8», o «Cancelada»);
+    cada clase de ese día es una pestaña lateral en escritorio y horizontal en celular (`ClasesDelDia.tsx`: hora, nombre y «7/8», o «Cancelada»);
     arranca en la clase en curso o en la que sigue, y las flechas del teclado pasan de pestaña. La
     planilla (`Planilla.tsx`) se abre en el panel de la pestaña, con el foco en la pestaña, o desde
     Hoy, con el foco en su título.
     Arriba de la lista, `ResumenDePlanilla.tsx` cuenta presentes, ausentes y sin marcar de la página,
     con lo marcado sin guardar, y lo muestra en una barra (0028). Cada alumno (`AlumnoDePlanilla.tsx`)
     lleva sus iniciales y presente y ausente a la vista, como dos botones; el elegido queda apretado. «Marcar todos presentes» completa los estados vacíos, por página si hay varias. Las ausencias
-    se pueden marcar por alumno y un solo «Guardar planilla» manda lo que cambió. Lo sin guardar
+    se pueden marcar por alumno y un solo «Guardar planilla» al pie de la lista manda lo que cambió. Lo sin guardar
     se señala, se puede quitar y vive por fecha (`lotes.ts`): no se pierde al ver otra clase u otro
     día ni si falla una recarga; la pestaña dice «1 marca sin guardar» (sí al salir de Asistencia, cambiar de sede o de centro, o si cambia la sesión). Hasta
     100 marcas por pedido.
@@ -141,7 +135,9 @@ El panel del centro: React + TypeScript + Vite + TanStack Router y Query (ver
     libre», «Recupera» o «Libre» (el color acompaña al texto). La cancelada lo dice, sin
     hamacas. Flechas para pasar de día (`ElegirDia.tsx`, `GET /asistencia/grilla`).
   - `abonos/`: planes (con las clases del paquete), precio por sede y generar la cuota (0020).
-    «+ Nuevo plan» es la acción principal; editar y generar la cuota se abren en hojas.
+    «Cuotas sin pagar» abre la cobranza de la sede y permite buscar por alumno o plan y filtrar por quienes vienen hoy.
+    «Generar cuota» abre una ventana con alumno, plan, inicio y cobro opcional.
+    «Planes y precios» conserva el alta y la edición de planes.
     `ciclo.ts` muestra la cuota con su inicio y sus clases («Desde el 30/11/2026 · 4 clases»).
     Ofrece `CuotasDelAlumno`: la lista paginada de cuotas de un alumno, con una acción por cuota
     pagada que decide quien la usa.
@@ -170,11 +166,9 @@ El panel del centro: React + TypeScript + Vite + TanStack Router y Query (ver
     de `todasLasClases` de `modulos/agenda/index.ts`) y Clases por profe. Balance suma la serie de los últimos seis meses
     (`SerieDeBalance.tsx`, una consulta por mes con `serie.ts`): barras de ingresos y gastos con
     `--si-serie-1` y `--si-serie-2`, y la tabla con el resultado de cada mes. Cada sección solo con las sedes permitidas y alumnos solo del centro.
-  - `caja/`: el día de caja de una sede (flechas para pasar de día; el total y lo cobrado por medio
-    en tarjetas con su parte del total, `TotalesDeCaja.tsx`; y los movimientos en una tabla con quién
-    pagó, `MovimientosDeCaja.tsx`), cobrar una cuota (efectivo o transferencia;
-    «+ Cobrar cuota» es la acción principal, junto al título) y anular, las dos en hojas.
-    Ofrece `AnularPago`.
+  - `caja/`: fecha, búsqueda por alumno o importe y filtro por medio o estado. Los totales de la
+    sede abarcan el día sin anulados. Los movimientos se ven en tabla o tarjetas según el ancho.
+    «+» abre el cobro. Anular requiere motivo y confirmación. Ofrece `AnularPago` y `Cobro`.
   - `gastos/`: como el diseño (0028). A la izquierda, cargar un gasto siempre a la vista
     (`NuevoGasto.tsx`, con `gastos.cargar`): ¿Cuánto?, ¿En qué?, la categoría en botones, el
     medio (efectivo de entrada) y la fecha (hoy); queda vacío para cargar otro, con clave estable

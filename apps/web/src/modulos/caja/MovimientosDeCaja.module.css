@@ -1,7 +1,6 @@
-/* En pantallas chicas la tabla se desliza de costado adentro del marco. */
 .marco {
-  overflow-x: auto;
-  background: var(--si-superficie);
+  min-width: 0;
+  background: var(--si-tarjeta);
   border: 1px solid var(--si-borde);
   border-radius: var(--si-radio-md);
 }
@@ -9,13 +8,14 @@
 /* Pares de color controlados por el test de @app/ui. */
 .tabla {
   width: 100%;
+  font-size: var(--si-letra-chica);
   color: var(--si-texto);
   border-collapse: collapse;
 }
 
 .tabla th,
 .tabla td {
-  padding: var(--si-espacio-3) var(--si-espacio-4);
+  padding: var(--si-espacio-2) var(--si-espacio-4);
   text-align: left;
   vertical-align: middle;
 }
@@ -75,5 +75,107 @@
 
 .alumno {
   font-weight: var(--si-peso-medio);
-  white-space: nowrap;
+  overflow-wrap: anywhere;
+}
+
+.tabla th:nth-child(4),
+.tabla .importe {
+  text-align: end;
+}
+.tabla th:last-child,
+.tabla td:last-child {
+  text-align: center;
+}
+.tabla td:last-child {
+  width: 1%;
+}
+.motivo {
+  display: block;
+  min-width: 7rem;
+  max-width: 14rem;
+  overflow-wrap: anywhere;
+  text-align: start;
+}
+.tabla td > button {
+  min-height: 36px;
+  width: 36px;
+  padding: var(--si-espacio-2);
+  border-color: var(--si-borde);
+  color: var(--si-ausencia-texto);
+}
+.tabla td > button:hover {
+  background: var(--si-ausencia-fondo);
+}
+.tabla td > button svg {
+  width: 18px;
+  height: 18px;
+  stroke: currentcolor;
+  stroke-width: 1.7;
+  fill: none;
+}
+.vacio {
+  background: var(--si-tarjeta);
+  border: 1px solid var(--si-borde);
+  border-radius: var(--si-radio-md);
+  padding: var(--si-espacio-6);
+  text-align: center;
+}
+@container caja (max-width:46rem) {
+  .marco {
+    border: 0;
+    background: transparent;
+  }
+  .tabla,
+  .tabla tbody {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--si-espacio-3);
+  }
+  .tabla thead {
+    position: absolute;
+    clip-path: inset(50%);
+    height: 1px;
+    width: 1px;
+    overflow: hidden;
+  }
+  .tabla tr {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: var(--si-espacio-2);
+    padding: var(--si-espacio-3);
+    background: var(--si-tarjeta);
+    border: 1px solid var(--si-borde);
+    border-radius: var(--si-radio-md);
+  }
+  .tabla tbody td {
+    padding: 0;
+    border: none;
+  }
+  .tabla .alumno {
+    grid-area: 1/1;
+    font-weight: var(--si-peso-fuerte);
+  }
+  .tabla .importe {
+    grid-area: 1/2;
+  }
+  .tabla td:nth-child(3) {
+    grid-area: 2/1;
+  }
+  .tabla td:first-child {
+    grid-area: 2/2;
+    text-align: end;
+  }
+  .tabla td:last-child {
+    width: auto;
+    justify-self: end;
+  }
+  .tabla td > button {
+    min-height: 44px;
+    width: 44px;
+  }
+  .motivo {
+    min-width: 0;
+    max-width: 10rem;
+  }
 }

@@ -227,3 +227,23 @@
     flex: 1 1 calc(100% - 70px);
   }
 }
+
+.secciones {
+  display: flex;
+  gap: 4px;
+  flex-wrap: wrap;
+}
+.secciones button {
+  border: 0;
+  background: var(--si-crema-100);
+  font: inherit;
+  font-size: var(--si-letra-chica);
+  color: var(--si-oliva-900);
+  border-radius: 18px;
+  padding: 8px 12px;
+  cursor: pointer;
+}
+.secciones button[aria-pressed="true"] {
+  background: var(--si-oliva-900);
+  color: var(--si-superficie);
+}

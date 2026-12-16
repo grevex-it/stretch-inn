@@ -33,7 +33,7 @@ async function abrirReglas() {
   });
   const soltar = retener(`PUT ${REGLAS}`);
   const usuario = montarPanel();
-  await usuario.click(await screen.findByRole("link", { name: "Asistencia" }));
+  await usuario.click(await screen.findByRole("link", { name: "Clases" }));
   await usuario.click(await screen.findByText("Reglas de recuperación de la sede"));
   const boton = await screen.findByRole<HTMLButtonElement>("button", { name: "Guardar reglas" });
   const formulario = boton.closest("form");

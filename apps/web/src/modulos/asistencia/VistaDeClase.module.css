@@ -1,0 +1,99 @@
+.vista {
+  grid-column: 1/-1;
+  min-width: 0;
+  container: vista / inline-size;
+}
+.barra,
+.modos {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+.barra {
+  justify-content: space-between;
+  padding: 8px 14px;
+  flex-wrap: wrap;
+}
+.modos {
+  background: var(--si-crema-200);
+  border-radius: 10px;
+  padding: 3px;
+}
+.modos button,
+.barra > button,
+.sala dialog > div > button:last-child {
+  min-height: 36px;
+  font: inherit;
+  font-size: var(--si-letra-chica);
+  color: var(--si-oliva-900);
+  background: none;
+  border: 0;
+  padding: 0 14px;
+  border-radius: 8px;
+  cursor: pointer;
+}
+.modos button[aria-pressed="true"] {
+  background: var(--si-superficie);
+  font-weight: var(--si-peso-fuerte);
+}
+.barra > button {
+  border: 1px solid var(--si-borde);
+}
+.sala {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+  padding: 10px;
+  background: var(--piso-madera);
+}
+.sala > button,
+.sala > div {
+  display: flex;
+  align-items: center;
+  flex-direction: column;
+  padding: 6px;
+  border: 0;
+  background: none;
+  font: inherit;
+  color: var(--si-texto);
+  font-size: var(--si-letra-chica);
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+.sala > button {
+  cursor: pointer;
+  border-radius: 10px;
+}
+.sala > button:hover {
+  background: var(--si-tarjeta);
+}
+.sala > button > svg,
+.sala > div > svg {
+  width: 100%;
+  height: clamp(76px, 10cqi, 120px);
+  color: var(--si-oliva-400);
+}
+.sala > div > svg,
+.sala > [data-tipo="libre"] > svg {
+  color: var(--si-crema-200);
+}
+.sala > [data-tipo="aviso"] > svg {
+  color: var(--si-serie-2);
+}
+.sala > [data-tipo="recupera"] > svg {
+  color: #689bc1;
+}
+.sala small {
+  text-transform: capitalize;
+  font-size: inherit;
+}
+.ficha {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+@container vista (max-width:550px) {
+  .sala {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

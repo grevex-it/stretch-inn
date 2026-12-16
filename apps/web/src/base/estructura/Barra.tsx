@@ -1,6 +1,4 @@
-// Menú lateral (0028): marca, centro y sede con los que se trabaja, secciones, quién entró y salir
-// (0017). Con un solo centro o una sola sede no hay nada que elegir: se muestra el nombre. En pantallas
-// angostas queda arriba solo la marca, y el resto se abre como una hoja desde «Más» (Pestanas).
+// En celular la sede comparte la cabecera con la marca. El centro se elige desde el menú.
 import type { EstadoDeSesion } from "@app/contratos";
 import { useTransicion } from "../recarga-sesion.ts";
 import { useElegirCentro, useElegirSede, useSalir } from "../sesion.ts";
@@ -22,7 +20,7 @@ interface Props {
 
 type Lugar = Pick<Props, "centros" | "centro">;
 
-function SelectorDeSede({ centros, centro }: Lugar) {
+export function SelectorDeSede({ centro }: Pick<Props, "centro">) {
   const elegir = useElegirSede();
   const bloqueado = useTransicion().fase !== "lista";
   const [unica] = centro.sedes;
@@ -42,7 +40,7 @@ function SelectorDeSede({ centros, centro }: Lugar) {
     <Selector
       icono={<IconoSede />}
       etiqueta="Sede"
-      ocultarEtiqueta={centros.length <= 1}
+      ocultarEtiqueta
       valor={centro.sedeActiva}
       opciones={opciones}
       deshabilitado={bloqueado || elegir.isPending}
@@ -144,14 +142,20 @@ export function Barra({ centros, centro, angosta, abierto, idPanel, alElegir }: 
           <span className={estilos.nombreMarca}>Stretch Inn</span>
           <span className={estilos.lema}>bienestar postural</span>
         </p>
+        {angosta && (
+          <div className={estilos.movil}>
+            <SelectorDeSede centro={centro} />
+          </div>
+        )}
       </div>
       {(!angosta || abierto) && (
         <div id={idPanel} className={estilos.panel}>
-          <div className={estilos.lugar}>
-            <SelectorDeCentro centros={centros} centro={centro} />
-            <SelectorDeSede centros={centros} centro={centro} />
-          </div>
-          <Navegacion alElegir={alElegir} />
+          {centros.length > 1 && (
+            <div className={estilos.lugar}>
+              <SelectorDeCentro centros={centros} centro={centro} />
+            </div>
+          )}
+          <Navegacion angosta={angosta} alElegir={alElegir} />
           <Salir centro={centro} />
         </div>
       )}

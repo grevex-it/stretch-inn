@@ -56,7 +56,8 @@ const texto = (elemento: HTMLElement) => elemento.textContent.replace(/\s/g, " "
 
 it("muestra lo que hay que pagar, cuándo vence y cómo viene contra el mes anterior", async () => {
   const { usuario } = montar(["gastos.ver"]);
-  await usuario.click(await screen.findByRole("link", { name: "Gastos" }));
+  await usuario.click(await screen.findByRole("link", { name: "Finanzas" }));
+  await usuario.click(screen.getByRole("button", { name: "Por pagar" }));
   const seccion = await screen.findByRole("region", { name: "Para pagar" });
   await within(seccion).findByText("Agua");
   expect(texto(seccion)).toContain("$ 364.100");
@@ -69,7 +70,8 @@ it("muestra lo que hay que pagar, cuándo vence y cómo viene contra el mes ante
 
 it("pagar carga el gasto con el medio elegido y una clave", async () => {
   const { servidor, usuario } = montar(["gastos.ver", "gastos.cargar"]);
-  await usuario.click(await screen.findByRole("link", { name: "Gastos" }));
+  await usuario.click(await screen.findByRole("link", { name: "Finanzas" }));
+  await usuario.click(screen.getByRole("button", { name: "Por pagar" }));
   const seccion = await screen.findByRole("region", { name: "Para pagar" });
   await within(seccion).findByText("Agua");
   const agua = within(seccion)
@@ -91,7 +93,8 @@ it("pagar carga el gasto con el medio elegido y una clave", async () => {
 
 it("suma un vencimiento con concepto, monto, día y categoría", async () => {
   const { servidor, usuario } = montar(["gastos.ver", "gastos.cargar"]);
-  await usuario.click(await screen.findByRole("link", { name: "Gastos" }));
+  await usuario.click(await screen.findByRole("link", { name: "Finanzas" }));
+  await usuario.click(screen.getByRole("button", { name: "Por pagar" }));
   const seccion = await screen.findByRole("region", { name: "Para pagar" });
   await usuario.click(within(seccion).getByRole("button", { name: "Sumar vencimiento" }));
   const hoja = screen.getByRole("dialog", { name: "Sumar vencimiento" });

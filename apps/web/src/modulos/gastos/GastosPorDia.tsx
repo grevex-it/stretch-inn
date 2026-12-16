@@ -4,7 +4,7 @@
 import type { Gasto } from "@app/contratos";
 import { pesos } from "../../base/controles/ListaRemota.tsx";
 import { FilaDeGasto } from "./FilaDeGasto.tsx";
-import estilos from "./Gastos.module.css";
+import estilos from "./Filas.module.css";
 
 function fechaLegible(fecha: string): string {
   const [anio, mes, dia] = fecha.slice(0, 10).split("-");

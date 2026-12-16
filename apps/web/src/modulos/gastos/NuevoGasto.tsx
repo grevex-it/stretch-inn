@@ -1,5 +1,4 @@
-// Cargar un gasto, como en el diseño (0028): el formulario está siempre a la vista, al lado de la
-// lista. ¿Cuánto?, ¿En qué?, la categoría en botones, el medio (efectivo de entrada) y la fecha
+// Formulario de registro dentro de la ventana Nuevo gasto.
 // (hoy). Después de guardar queda vacío para cargar otro. La clave de idempotencia se conserva
 // mientras el contenido sea el mismo: reintentar no duplica (regla 7).
 import { CATEGORIAS_DE_GASTO, pedidoDeGasto } from "@app/contratos";
