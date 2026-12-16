@@ -53,7 +53,7 @@ function montar(permisos: string[]) {
 it("con agenda.ver, Ocupación muestra la grilla y lo que conviene mirar", async () => {
   const usuario = montar(["reportes.ver", "agenda.ver"]);
   await usuario.click(await screen.findByRole("link", { name: "Reportes" }));
-  await usuario.click(await screen.findByRole("tab", { name: "Ocupación" }));
+  await usuario.click(await screen.findByRole("tab", { name: "Clases" }));
   const tabla = await screen.findByRole("table", { name: "Ocupación de la semana" });
   const columnas = within(tabla)
     .getAllByRole("columnheader")
@@ -65,7 +65,7 @@ it("con agenda.ver, Ocupación muestra la grilla y lo que conviene mirar", async
       .map((c) => c.textContent.replace(/\s+/g, " ").trim())
       .join(" ");
   expect(filas.map(celdas)).toEqual(["17:00 Hamacas 8/8 8/8 100%", "20:00 Movilidad 2/8 4/8 38%"]);
-  const panel = screen.getByRole("tabpanel", { name: "Ocupación" });
+  const panel = screen.getByRole("tabpanel", { name: "Clases" });
   expect(within(panel).getByText("69% ocupado")).toBeDefined();
   expect(within(panel).getByText("22 de 32 lugares")).toBeDefined();
   const llenos = within(panel).getByText("Siempre llenos").parentElement;
@@ -79,5 +79,5 @@ it("sin agenda.ver no hay pestaña Ocupación", async () => {
   const usuario = montar(["reportes.ver"]);
   await usuario.click(await screen.findByRole("link", { name: "Reportes" }));
   await screen.findByRole("tab", { name: "Resumen" });
-  expect(screen.queryByRole("tab", { name: "Ocupación" })).toBeNull();
+  expect(screen.queryByRole("tab", { name: "Clases" })).toBeNull();
 });

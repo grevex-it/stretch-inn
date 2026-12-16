@@ -82,7 +82,7 @@ describe("Reportes como el diseño", () => {
       within(pestanas)
         .getAllByRole("tab")
         .map((p) => p.textContent),
-    ).toEqual(["Resumen", "Cobranza", "Alumnos", "Balance", "Recuperaciones", "Clases por profe"]);
+    ).toEqual(["Resumen", "Finanzas", "Alumnos"]);
   });
 
   it("el mes se elige con flechas: el anterior entero, y no hay mes siguiente al actual", async () => {
@@ -97,10 +97,20 @@ describe("Reportes como el diseño", () => {
     expect(siguiente.hasAttribute("disabled")).toBe(false);
   });
 
-  it("Balance muestra ingresos, gastos y resultado de los últimos seis meses", async () => {
+  it("compara con el mes anterior y abre asistencia y evolución desde Alumnos", async () => {
     const { usuario } = montar();
     await usuario.click(await screen.findByRole("link", { name: "Reportes" }));
-    await usuario.click(await screen.findByRole("tab", { name: "Balance" }));
+    const ingresos = await screen.findByRole("button", { name: "Ingresos: ver reporte" });
+    await within(ingresos).findByText(/-\$\s1 vs/);
+    await usuario.click(screen.getByRole("tab", { name: "Alumnos" }));
+    const tabla = await screen.findByRole("table", { name: "Alumnos por mes" });
+    expect(within(tabla).getAllByRole("row")).toHaveLength(7);
+    expect(screen.getByText("Presentes").nextElementSibling?.textContent).toBe("10");
+  });
+  it("Finanzas muestra ingresos, gastos y resultado de los últimos seis meses", async () => {
+    const { usuario } = montar();
+    await usuario.click(await screen.findByRole("link", { name: "Reportes" }));
+    await usuario.click(await screen.findByRole("tab", { name: "Finanzas" }));
     const tabla = await screen.findByRole("table", { name: "Ingresos y gastos por mes" });
     const filas = within(tabla).getAllByRole("row").slice(1);
     expect(filas).toHaveLength(6);
@@ -121,9 +131,11 @@ describe("Reportes como el diseño", () => {
     expect(tarjeta("Alumnos activos").textContent).toContain("2 nuevos este mes");
     // Al día: los activos menos los que deben alguna cuota, de cualquier mes.
     expect(tarjeta("Cuotas al día").textContent.replace(/\s+/g, " ")).toMatch(/39 1 debe/);
-    expect(tarjeta("Balance del mes").textContent.replace(/\s/g, " ")).toContain("$ 900");
+    expect(tarjeta("Resultado").textContent.replace(/\s/g, " ")).toContain("$ 900");
     expect(tarjeta("Recuperaciones").textContent).toContain("1");
-    await usuario.click(tarjeta("Balance del mes"));
-    expect(screen.getByRole("tab", { name: "Balance" }).getAttribute("aria-selected")).toBe("true");
+    await usuario.click(tarjeta("Resultado"));
+    expect(screen.getByRole("tab", { name: "Finanzas" }).getAttribute("aria-selected")).toBe(
+      "true",
+    );
   });
 });

@@ -29,6 +29,19 @@ const cuota = (id: string, apellido: string, nombre: string, desde: string, mont
 function montar(permisos: string[]) {
   const parametros = new URLSearchParams({ desde: "2026-12-01", hasta: HOY, sedes: NORTE });
   servidorFalso({
+    [`GET /api/reportes?desde=2026-11-01&hasta=2026-11-30&sedes=${NORTE}`]: {
+      estado: 200,
+      cuerpo: {
+        caja: [],
+        gastos: [],
+        cuotas: [
+          { sedeId: NORTE, generadas: 0, generado: 0, impagas: 0, adeudado: 0, alumnosConDeuda: 0 },
+        ],
+        asistencia: [],
+        ocupacion: [],
+        alumnos: null,
+      },
+    },
     "GET /api/sesion": enCentro([{ id: NORTE, nombre: "Norte" }], { permisos }),
     [`GET /api/reportes?${parametros}`]: {
       estado: 200,
@@ -70,7 +83,7 @@ function montar(permisos: string[]) {
 it("con abonos.ver, Cobranza lista los deudores con días de atraso y el total", async () => {
   const usuario = montar(["reportes.ver", "abonos.ver"]);
   await usuario.click(await screen.findByRole("link", { name: "Reportes" }));
-  await usuario.click(await screen.findByRole("tab", { name: "Cobranza" }));
+  await usuario.click(await screen.findByRole("tab", { name: "Finanzas" }));
   const deudores = await screen.findByRole("region", { name: "Deudores" });
   expect(within(deudores).getByText("$ 59.500")).toBeDefined();
   const filas = within(deudores).getAllByRole("listitem");
@@ -88,7 +101,19 @@ it("con abonos.ver, Cobranza lista los deudores con días de atraso y el total",
 it("sin abonos.ver, Cobranza no muestra deudores", async () => {
   const usuario = montar(["reportes.ver"]);
   await usuario.click(await screen.findByRole("link", { name: "Reportes" }));
-  await usuario.click(await screen.findByRole("tab", { name: "Cobranza" }));
-  await screen.findByRole("tabpanel", { name: "Cobranza" });
+  await usuario.click(await screen.findByRole("tab", { name: "Finanzas" }));
+  await screen.findByRole("tabpanel", { name: "Finanzas" });
   expect(screen.queryByRole("region", { name: "Deudores" })).toBeNull();
+});
+
+it("al volver a noviembre oculta las deudas actuales en resumen y finanzas", async () => {
+  const usuario = montar(["reportes.ver", "abonos.ver"]);
+  await usuario.click(await screen.findByRole("link", { name: "Reportes" }));
+  await screen.findByRole("region", { name: "Deudores" });
+  await usuario.click(screen.getByRole("button", { name: "Mes anterior" }));
+  await screen.findByText(/0 adeudado/);
+  expect(screen.queryByRole("region", { name: "Deudores" })).toBeNull();
+  await usuario.click(screen.getByRole("tab", { name: "Finanzas" }));
+  await screen.findByRole("heading", { name: "Cuotas" });
+  expect(screen.queryByRole("heading", { name: "Deudores" })).toBeNull();
 });

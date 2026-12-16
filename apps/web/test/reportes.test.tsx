@@ -36,7 +36,7 @@ it("muestra resultados por sede y evita un saldo con alcances distintos", async 
   });
   const usuario = montarPanel();
   await usuario.click(await screen.findByRole("link", { name: "Reportes" }));
-  await usuario.click(await screen.findByRole("tab", { name: "Balance" }));
+  await usuario.click(await screen.findByRole("tab", { name: "Finanzas" }));
   expect(await screen.findByText(/Norte:.*500/)).toBeDefined();
   expect(screen.getByText(/Sur:.*100/)).toBeDefined();
   expect(screen.queryByText("Saldo del período")).toBeNull();
@@ -73,7 +73,7 @@ it("muestra ocupación por sede y la calcula sobre todos los cupos del período"
   });
   const usuario = montarPanel();
   await usuario.click(await screen.findByRole("link", { name: "Reportes" }));
-  await usuario.click(await screen.findByRole("tab", { name: "Ocupación" }));
+  await usuario.click(await screen.findByRole("tab", { name: "Clases" }));
   expect(await screen.findByRole("heading", { name: "Ocupación y cupos" })).toBeDefined();
   expect(screen.getByText(/Total: 40 cupos · 12 ocupados · 28 libres · 30\s?%/)).toBeDefined();
   expect(screen.getByText(/Norte: 10 cupos · 9 ocupados · 1 libre · 90\s?%/)).toBeDefined();
@@ -106,6 +106,6 @@ it("con la sede del menú sin clases en el período, lo dice", async () => {
   });
   const usuario = montarPanel();
   await usuario.click(await screen.findByRole("link", { name: "Reportes" }));
-  await usuario.click(await screen.findByRole("tab", { name: "Ocupación" }));
+  await usuario.click(await screen.findByRole("tab", { name: "Clases" }));
   expect(await screen.findByText("Sur: Sin clases computables en el período.")).toBeDefined();
 });

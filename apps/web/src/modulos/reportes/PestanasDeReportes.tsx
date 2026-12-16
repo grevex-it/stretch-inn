@@ -1,6 +1,4 @@
-// Reportes en pestañas (0028): Resumen siempre, una pestaña por tema que trae el reporte y Clases
-// por profe, que hace su propia consulta. Las pestañas van en una fila con las acciones del mes,
-// como botones con su ícono. Flechas izquierda y derecha pasan de pestaña.
+import { EvolucionDeAlumnos } from "./EvolucionDeAlumnos.tsx";
 import { useId, useState, type KeyboardEvent, type ReactNode } from "react";
 import { usePermiso } from "../../base/sesion.ts";
 import { ClasesPorProfe } from "./ClasesPorProfe.tsx";
@@ -13,6 +11,7 @@ import {
   Asistencia,
   Cuotas,
   Finanzas,
+  saldoDe,
   OcupacionDelPeriodo,
   type Props,
 } from "./Resultados.tsx";
@@ -25,83 +24,79 @@ type Periodo = { sede: string; desde: string; hasta: string; mes: string };
 
 const ICONOS: Record<string, IconoDeReportes> = {
   Resumen: "resumen",
-  Cobranza: "cobranza",
+  Finanzas: "balance",
   Alumnos: "alumnos",
-  Balance: "balance",
-  Recuperaciones: "recuperaciones",
-  Ocupación: "ocupacion",
-  "Clases por profe": "profes",
+  Clases: "ocupacion",
 };
 
-/** Ocupación: la del período si el reporte la trae y, con una sede y agenda, la grilla. */
-function pestanaDeOcupacion(
+function finanzasDelMes(
   { datos, nombres }: Props,
-  sede: string,
-  veAgenda: boolean,
+  { mes, sede }: Periodo,
+  alcance: Alcance,
+  actual: boolean,
 ): Pestana | false {
-  const grilla = veAgenda && sede !== "todas";
-  if (datos.ocupacion.length === 0 && !grilla) return false;
-  return {
-    nombre: "Ocupación",
-    contenido: (
-      <>
-        <OcupacionDelPeriodo datos={datos} nombres={nombres} />
-        {grilla && <Ocupacion sede={sede} />}
-      </>
-    ),
-  };
+  return (
+    datos.caja.length + datos.gastos.length + datos.cuotas.length > 0 && {
+      nombre: "Finanzas",
+      contenido: (
+        <>
+          {saldoDe(datos) !== null && <SerieDeBalance mes={mes} alcance={alcance} />}
+          <Finanzas datos={datos} nombres={nombres} />
+          <Cuotas datos={datos} nombres={nombres} />
+          {actual && datos.cuotas.length > 0 && <Deudores sede={sede} hoy={alcance.hoy} />}
+        </>
+      ),
+    }
+  );
 }
-
-/** Las del diseño, en su orden; cada tema solo si el reporte lo trae. */
 function pestanasDe(
   { datos, nombres }: Props,
   periodo: Periodo,
   alcance: Alcance,
-  irA: (pestana: string) => void,
-  veAgenda: boolean,
+  irA: (nombre: string) => void,
+  permisos: { agenda: boolean; gestiona: boolean },
 ): Pestana[] {
-  const { sede, desde, hasta, mes } = periodo;
+  const { mes, sede, desde, hasta } = periodo;
+  const actual = mes === alcance.hoy.slice(0, 7);
+  const grilla = [permisos.agenda, sede !== "todas", actual].every(Boolean);
   const temas: (Pestana | false)[] = [
     {
       nombre: "Resumen",
-      contenido: <ResumenDeReportes datos={datos} sede={sede} hoy={alcance.hoy} irA={irA} />,
-    },
-    datos.cuotas.length > 0 && {
-      nombre: "Cobranza",
       contenido: (
-        <>
-          <Deudores sede={sede} hoy={alcance.hoy} />
-          <Cuotas datos={datos} nombres={nombres} />
-        </>
+        <ResumenDeReportes datos={datos} sede={sede} mes={mes} alcance={alcance} irA={irA} />
       ),
     },
-    datos.alumnos !== null && {
+    finanzasDelMes({ datos, nombres }, periodo, alcance, actual),
+    (datos.alumnos !== null || datos.asistencia.length > 0) && {
       nombre: "Alumnos",
-      contenido: <AlumnosDelCentro alumnos={datos.alumnos} />,
-    },
-    datos.caja.length + datos.gastos.length > 0 && {
-      nombre: "Balance",
       contenido: (
         <>
-          <SerieDeBalance mes={mes} alcance={alcance} />
-          <Finanzas datos={datos} nombres={nombres} />
+          {datos.alumnos && (
+            <>
+              <AlumnosDelCentro alumnos={datos.alumnos} />
+              <EvolucionDeAlumnos mes={mes} alcance={alcance} />
+            </>
+          )}
+          <Asistencia datos={datos} nombres={nombres} />
         </>
       ),
     },
-    datos.asistencia.length > 0 && {
-      nombre: "Recuperaciones",
-      contenido: <Asistencia datos={datos} nombres={nombres} />,
-    },
-    pestanaDeOcupacion({ datos, nombres }, sede, veAgenda),
-    {
-      nombre: "Clases por profe",
-      contenido: <ClasesPorProfe sede={sede} desde={desde} hasta={hasta} />,
+    [datos.ocupacion.length > 0, grilla, permisos.gestiona].some(Boolean) && {
+      nombre: "Clases",
+      contenido: (
+        <>
+          <OcupacionDelPeriodo datos={datos} nombres={nombres} />
+          {grilla && <Ocupacion sede={sede} />}
+          <ClasesPorProfe sede={sede} desde={desde} hasta={hasta} />
+        </>
+      ),
     },
   ];
-  return temas.filter((tema) => tema !== false);
+  return temas.filter((t) => t !== false);
 }
 
 interface PropsDePestanas extends Props {
+  cargando: boolean;
   periodo: Periodo;
   alcance: Alcance;
   /** El mes y la descarga, en la misma fila que las pestañas. */
@@ -114,14 +109,13 @@ export function PestanasDeReportes(propiedades: PropsDePestanas) {
   const [elegida, elegir] = useState(0);
   const veAgenda = usePermiso("agenda.ver");
   const irA = (nombre: string) => {
-    elegir(
-      Math.max(
-        0,
-        pestanas.findIndex((p) => p.nombre === nombre),
-      ),
-    );
+    const indice = pestanas.findIndex((p) => p.nombre === nombre);
+    elegir(Math.max(0, indice));
   };
-  const pestanas = pestanasDe({ datos, nombres }, periodo, alcance, irA, veAgenda);
+  const pestanas = pestanasDe({ datos, nombres }, periodo, alcance, irA, {
+    agenda: veAgenda,
+    gestiona: usePermiso("agenda.gestionar"),
+  });
   const actual = Math.min(elegida, pestanas.length - 1);
   const alTeclear = (evento: KeyboardEvent) => {
     const paso = evento.key === "ArrowRight" ? 1 : evento.key === "ArrowLeft" ? -1 : 0;
@@ -148,7 +142,11 @@ export function PestanasDeReportes(propiedades: PropsDePestanas) {
         role="tabpanel"
         aria-labelledby={`${base}-pestana-${String(actual)}`}
       >
-        {pestanas[actual]?.contenido}
+        {propiedades.cargando ? (
+          <p role="status">Cargando reporte…</p>
+        ) : (
+          pestanas[actual]?.contenido
+        )}
       </div>
     </div>
   );

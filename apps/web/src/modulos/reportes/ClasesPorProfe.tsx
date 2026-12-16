@@ -35,13 +35,15 @@ export function ClasesPorProfe({
         <p>No se pudieron consultar las clases de esta sede.</p>
       </section>
     );
+  const maximo = Math.max(1, ...consulta.data.profes.map((p) => p.clases));
   return (
     <section>
       <h2>Clases por profe</h2>
       <p>Clases terminadas y no canceladas.</p>
       {consulta.data.profes.map((profe) => (
         <p key={profe.profeId}>
-          {profe.nombre}: {profe.clases}
+          <meter aria-label={profe.nombre} value={profe.clases} max={maximo} /> {profe.nombre}:{" "}
+          {profe.clases}
         </p>
       ))}
       <p>Sin profe asignado: {consulta.data.sinProfe}</p>

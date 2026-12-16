@@ -65,7 +65,7 @@ function VerTodos({ total, irA }: { total: number; irA: Propiedades["irA"] }) {
         type="button"
         className={estilos.ver}
         onClick={() => {
-          irA("Cobranza");
+          irA("Finanzas");
         }}
       >
         Ver los {String(total)}

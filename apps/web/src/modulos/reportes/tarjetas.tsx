@@ -60,7 +60,7 @@ function cuotas(datos: Reporte): Tarjeta | null {
       icono: "cobranza",
       valor: String(deben),
       detalle: adeudado,
-      pestana: "Cobranza",
+      pestana: "Finanzas",
     };
   const alDia = Math.max(0, datos.alumnos.activos - deben);
   return {
@@ -70,26 +70,7 @@ function cuotas(datos: Reporte): Tarjeta | null {
     ...(deben > 0 && { falta: deben === 1 ? "1 debe" : `${String(deben)} deben` }),
     barra: { parte: alDia, total: alDia + deben },
     detalle: adeudado,
-    pestana: "Cobranza",
-  };
-}
-
-function balance(datos: Reporte): Tarjeta | null {
-  if (datos.caja.length + datos.gastos.length === 0) return null;
-  const cobrado = sumar(datos.caja, (f) => f.cobrado);
-  const gastado = sumar(datos.gastos, (f) => f.gastado);
-  return {
-    nombre: "Balance del mes",
-    icono: "balance",
-    valor: pesos.format(saldoDe(datos) ?? cobrado),
-    detalle: (
-      <>
-        <Flecha sube etiqueta="Cobrado" texto={pesos.format(cobrado)} />{" "}
-        <Flecha sube={false} etiqueta="Gastado" texto={pesos.format(gastado)} />
-      </>
-    ),
-    pestana: "Balance",
-    destacada: true,
+    pestana: "Finanzas",
   };
 }
 
@@ -104,12 +85,60 @@ function recuperaciones(datos: Reporte): Tarjeta | null {
       "aviso de ausencia",
       "avisos de ausencia",
     ),
-    pestana: "Recuperaciones",
+    pestana: "Alumnos",
   };
 }
 
 export function tarjetasDe(datos: Reporte): Tarjeta[] {
-  return [alumnos(datos), cuotas(datos), balance(datos), recuperaciones(datos)].filter(
-    (t) => t !== null,
-  );
+  return [alumnos(datos), cuotas(datos), recuperaciones(datos)].filter((t) => t !== null);
+}
+
+function valores(datos: Reporte) {
+  const cupos = sumar(datos.ocupacion, (f) => f.cupos);
+  return {
+    Ingresos: datos.caja.length ? sumar(datos.caja, (f) => f.cobrado) : null,
+    Gastos: datos.gastos.length ? sumar(datos.gastos, (f) => f.gastado) : null,
+    Resultado: saldoDe(datos),
+    Ocupación: cupos ? Math.round((100 * sumar(datos.ocupacion, (f) => f.ocupados)) / cupos) : null,
+  };
+}
+type Indicador = keyof ReturnType<typeof valores>;
+const iconos: Record<Indicador, IconoDeReportes> = {
+  Ingresos: "sube",
+  Gastos: "baja",
+  Resultado: "balance",
+  Ocupación: "ocupacion",
+};
+
+function diferencia(
+  actual: number | null,
+  previo: number | null | undefined,
+  porcentaje: boolean,
+  mes: string,
+) {
+  if (actual === null) return "Sin cupos";
+  if (previo == null) return "Sin comparación";
+  const cambio = actual - previo;
+  const valor = porcentaje ? String(cambio) + " pp" : pesos.format(cambio);
+  return (cambio > 0 ? "+" : "") + valor + " vs. " + mes + " completo";
+}
+
+export function principales(datos: Reporte, anterior: Reporte | undefined, mes: string): Tarjeta[] {
+  const hoy = valores(datos);
+  const previo = anterior && valores(anterior);
+  const tarjetas: Tarjeta[] = [];
+  for (const nombre of Object.keys(iconos) as Indicador[]) {
+    const ocupacion = nombre === "Ocupación";
+    const valor = hoy[nombre];
+    if (valor === null && !(ocupacion && datos.ocupacion.length)) continue;
+    tarjetas.push({
+      nombre,
+      icono: iconos[nombre],
+      destacada: nombre === "Resultado",
+      valor: valor === null ? "—" : ocupacion ? String(valor) + "%" : pesos.format(valor),
+      detalle: diferencia(valor, previo?.[nombre], ocupacion, mes),
+      pestana: ocupacion ? "Clases" : "Finanzas",
+    });
+  }
+  return tarjetas;
 }

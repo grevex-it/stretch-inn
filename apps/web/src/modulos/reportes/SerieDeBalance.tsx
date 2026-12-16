@@ -1,3 +1,4 @@
+import { saldoDe } from "./Resultados.tsx";
 // «Ingresos y gastos» del diseño (0028): los últimos seis meses hasta el elegido, en barras de a
 // pares (ingresos y gastos, un solo eje) y en una tabla con el resultado de cada mes.
 import type { Reporte } from "@app/contratos";
@@ -13,7 +14,7 @@ interface Fila {
 }
 
 function filaDe(mes: string, datos: Reporte | undefined): Fila | null {
-  if (!datos) return null;
+  if (!datos || saldoDe(datos) === null) return null;
   return {
     mes,
     ingresos: datos.caja.reduce((s, f) => s + f.cobrado, 0),
@@ -21,7 +22,12 @@ function filaDe(mes: string, datos: Reporte | undefined): Fila | null {
   };
 }
 
-export function SerieDeBalance({ mes, alcance }: { mes: string; alcance: Alcance }) {
+interface PropsSerie {
+  mes: string;
+  alcance: Alcance;
+  compacto?: boolean;
+}
+export function SerieDeBalance({ mes, alcance, compacto }: PropsSerie) {
   const meses = ultimosMeses(mes, 6);
   const reportes = useReportesDeMeses(meses, alcance);
   const filas = meses.map((m, i) => filaDe(m, reportes[i]));
@@ -37,6 +43,7 @@ export function SerieDeBalance({ mes, alcance }: { mes: string; alcance: Alcance
         {filas.map((fila, i) => (
           <div key={meses[i]} className={estilos.columna}>
             <div className={estilos.barras}>
+              {!fila && "—"}
               {fila && (
                 <>
                   <span
@@ -56,7 +63,14 @@ export function SerieDeBalance({ mes, alcance }: { mes: string; alcance: Alcance
           </div>
         ))}
       </div>
-      <TablaDeBalance meses={meses} filas={filas} />
+      {compacto ? (
+        <details>
+          <summary>Ver importes por mes</summary>
+          <TablaDeBalance meses={meses} filas={filas} />
+        </details>
+      ) : (
+        <TablaDeBalance meses={meses} filas={filas} />
+      )}
     </section>
   );
 }
@@ -81,9 +95,9 @@ function TablaDeBalance({ meses, filas }: { meses: string[]; filas: (Fila | null
                 <th scope="row">
                   <abbr title={nombreDelMes(m)}>{`${mesCorto(m)} ${m.slice(0, 4)}`}</abbr>
                 </th>
-                <td>{fila ? pesos.format(fila.ingresos) : "…"}</td>
-                <td>{fila ? pesos.format(fila.gastos) : "…"}</td>
-                <td>{fila ? pesos.format(fila.ingresos - fila.gastos) : "…"}</td>
+                <td>{fila ? pesos.format(fila.ingresos) : "—"}</td>
+                <td>{fila ? pesos.format(fila.gastos) : "—"}</td>
+                <td>{fila ? pesos.format(fila.ingresos - fila.gastos) : "—"}</td>
               </tr>
             );
           })}

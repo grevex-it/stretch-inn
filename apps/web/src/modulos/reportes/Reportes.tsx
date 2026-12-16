@@ -67,6 +67,7 @@ function Tablero({ centro }: { centro: Centro }) {
     );
   return (
     <PestanasDeReportes
+      cargando={consulta.isPlaceholderData}
       datos={consulta.data}
       nombres={centro.sedes}
       periodo={{ sede, desde, hasta, mes }}

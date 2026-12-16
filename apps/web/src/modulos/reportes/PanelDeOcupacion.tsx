@@ -82,7 +82,7 @@ function Encabezado({ titulo, promedio, irA }: PropsDeEncabezado) {
           className={`${estilos.ver} ${estilos.porcentaje}`}
           aria-label={`${promedio}: ver ocupación`}
           onClick={() => {
-            irA("Ocupación");
+            irA("Clases");
           }}
         >
           {promedio}

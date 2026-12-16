@@ -110,7 +110,9 @@ it("las tarjetas dicen cuotas al día, quiénes deben y el balance con lo cobrad
     texto(within(panel).getByRole("button", { name: `${nombre}: ver reporte` }));
   expect(tarjeta("Alumnos activos")).toContain("4 nuevos este mes");
   expect(tarjeta("Cuotas al día")).toMatch(/38 2 deben/);
-  expect(tarjeta("Balance del mes")).toMatch(/\$ 900 .*\$ 1\.000 .*\$ 100/);
+  expect(tarjeta("Resultado")).toContain("$ 900");
+  expect(tarjeta("Ingresos")).toContain("$ 1.000");
+  expect(tarjeta("Gastos")).toContain("$ 100");
 });
 
 it("con abonos.ver, el resumen lista los deudores y lleva a Cobranza", async () => {
@@ -124,7 +126,7 @@ it("con abonos.ver, el resumen lista los deudores y lleva a Cobranza", async () 
     expect.stringMatching(/^LC Campos, Lola 4 d \$ 27\.500$/),
   ]);
   await usuario.click(within(deudores).getByRole("button", { name: "Ver los 2" }));
-  expect(screen.getByRole("tab", { name: "Cobranza" }).getAttribute("aria-selected")).toBe("true");
+  expect(screen.getByRole("tab", { name: "Finanzas" }).getAttribute("aria-selected")).toBe("true");
 });
 
 it("con agenda.ver, el resumen muestra la ocupación por horario y lleva a Ocupación", async () => {
@@ -138,7 +140,7 @@ it("con agenda.ver, el resumen muestra la ocupación por horario y lleva a Ocupa
     expect(within(ocupacion).getByText(nombre)).toBeDefined();
   }
   await usuario.click(within(ocupacion).getByRole("button", { name: "69%: ver ocupación" }));
-  expect(screen.getByRole("tab", { name: "Ocupación" }).getAttribute("aria-selected")).toBe("true");
+  expect(screen.getByRole("tab", { name: "Clases" }).getAttribute("aria-selected")).toBe("true");
 });
 
 it("sin abonos.ver ni agenda.ver no aparecen los paneles", async () => {

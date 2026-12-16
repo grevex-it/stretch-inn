@@ -1,3 +1,4 @@
+import estilos from "./SerieDeBalance.module.css";
 import type { Reporte } from "@app/contratos";
 import { pesos } from "../../base/controles/ListaRemota.tsx";
 
@@ -102,22 +103,42 @@ export function Cuotas({ datos, nombres }: Props) {
 }
 
 export function Asistencia({ datos, nombres }: Props) {
+  if (!datos.asistencia.length) return null;
   return (
-    <>
-      {datos.asistencia.length > 0 && (
-        <section>
-          <h2>Asistencia</h2>
-          <p>Fechas ya armadas en agenda.</p>
-          {datos.asistencia.map((f) => (
-            <p key={f.sedeId}>
-              {nombre(nombres, f.sedeId)}: {f.fechas} fechas, {f.canceladas} canceladas;{" "}
-              {f.presentes} presentes, {f.ausentes} ausentes, {f.avisos} avisos y {f.recuperaciones}{" "}
-              recuperaciones
-            </p>
-          ))}
-        </section>
-      )}
-    </>
+    <section>
+      <h2>Asistencia</h2>
+      {datos.asistencia.map((f) => (
+        <div key={f.sedeId}>
+          <h3>{nombre(nombres, f.sedeId)}</h3>
+          <dl className={estilos.asistencia}>
+            <div>
+              <dt>Presentes</dt>
+              <dd>{f.presentes}</dd>
+            </div>
+            <div>
+              <dt>Ausentes</dt>
+              <dd>{f.ausentes}</dd>
+            </div>
+            <div>
+              <dt>Avisos</dt>
+              <dd>{f.avisos}</dd>
+            </div>
+            <div>
+              <dt>Recuperaciones</dt>
+              <dd>{f.recuperaciones}</dd>
+            </div>
+            <div>
+              <dt>Fechas en agenda</dt>
+              <dd>{f.fechas}</dd>
+            </div>
+            <div>
+              <dt>Canceladas</dt>
+              <dd>{f.canceladas}</dd>
+            </div>
+          </dl>
+        </div>
+      ))}
+    </section>
   );
 }
 

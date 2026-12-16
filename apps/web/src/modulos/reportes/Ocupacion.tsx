@@ -120,6 +120,7 @@ export function Ocupacion({ sede }: { sede: string }) {
   if (datos.horarios.length === 0) return <p>La sede todavía no tiene clases.</p>;
   return (
     <div className={estilos.ocupacion}>
+      <h2>Horarios fijos actuales</h2>
       <Grilla datos={datos} />
       <Destacados datos={datos} />
     </div>
