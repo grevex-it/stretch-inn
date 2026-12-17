@@ -103,6 +103,11 @@ describe("Reportes como el diseño", () => {
     const ingresos = await screen.findByRole("button", { name: "Ingresos: ver reporte" });
     await within(ingresos).findByText(/-\$\s1 vs/);
     await usuario.click(screen.getByRole("tab", { name: "Alumnos" }));
+    const indicadores = screen.getByRole("group", { name: "Alumnos del centro" });
+    expect(within(indicadores).getByText("Activos al cierre").nextElementSibling?.textContent).toBe(
+      "40",
+    );
+    expect(screen.getByRole("region", { name: "Asistencia por sede" })).toBeDefined();
     const tabla = await screen.findByRole("table", { name: "Alumnos por mes" });
     expect(within(tabla).getAllByRole("row")).toHaveLength(7);
     expect(screen.getByText("Presentes").nextElementSibling?.textContent).toBe("10");

@@ -21,7 +21,7 @@
   gap: var(--si-espacio-3);
   align-items: center;
   justify-content: space-between;
-  min-height: 4rem;
+  min-height: 3rem;
   padding: var(--si-espacio-3) var(--si-espacio-5);
   border-bottom: 1px solid var(--si-borde);
 }
@@ -65,8 +65,8 @@
   grid-template-columns: auto minmax(0, 1fr) auto minmax(5.5rem, auto);
   gap: var(--si-espacio-3);
   align-items: center;
-  min-height: 4rem;
-  padding: var(--si-espacio-2) var(--si-espacio-5);
+  min-height: 3rem;
+  padding: var(--si-espacio-1) var(--si-espacio-4);
   border-bottom: 1px solid var(--si-borde);
 }
 
@@ -77,8 +77,8 @@
 .avatar {
   display: grid;
   place-items: center;
-  inline-size: 2.5rem;
-  block-size: 2.5rem;
+  inline-size: 2rem;
+  block-size: 2rem;
   font-size: var(--si-letra-chica);
   font-weight: var(--si-peso-fuerte);
   color: var(--si-ok-texto);
@@ -87,10 +87,9 @@
 }
 
 .nombre {
-  overflow: hidden;
+  font-size: var(--si-letra-chica);
   font-weight: var(--si-peso-medio);
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  overflow-wrap: anywhere;
 }
 
 .dias {
@@ -126,7 +125,7 @@
   align-items: center;
   justify-content: center;
   min-height: 3.5rem;
-  padding: var(--si-espacio-2) var(--si-espacio-5);
+  padding: var(--si-espacio-1) var(--si-espacio-4);
   border-top: 1px solid var(--si-borde);
 }
 
@@ -166,8 +165,8 @@
   grid-template-columns: 3.5rem minmax(0, 1fr) auto;
   gap: var(--si-espacio-2) var(--si-espacio-4);
   align-items: center;
-  min-height: 4rem;
-  padding: var(--si-espacio-2) var(--si-espacio-5);
+  min-height: 3rem;
+  padding: var(--si-espacio-1) var(--si-espacio-4);
   border-bottom: 1px solid var(--si-borde);
 }
 
@@ -187,10 +186,9 @@
 }
 
 .nombreDeClase {
-  overflow: hidden;
+  font-size: var(--si-letra-chica);
   color: var(--si-texto-suave);
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  overflow-wrap: anywhere;
 }
 
 .barra {
@@ -241,4 +239,14 @@
 .porcentaje {
   font-size: var(--si-letra-media);
   color: var(--si-oliva-900);
+}
+
+@media (max-width: 600px) {
+  .fila {
+    gap: var(--si-espacio-2);
+    padding-inline: var(--si-espacio-3);
+  }
+  .dias {
+    padding-inline: var(--si-espacio-2);
+  }
 }

@@ -1,3 +1,4 @@
+import { useState } from "react";
 // «Ocupación» de Reportes (0028): la grilla horario × día con los fijos sobre el cupo de cada
 // clase, y al costado el promedio de la semana, los horarios siempre llenos y el que tiene más
 // lugares libres. Necesita una sede y agenda.ver.
@@ -28,7 +29,7 @@ function Fila({ horario, dias }: { horario: Horario; dias: number[] }) {
       {dias.map((dia) => {
         const celda = horario.dias.get(dia);
         return (
-          <td key={dia}>
+          <td key={dia} data-dia={DIAS[dia]}>
             {celda && (
               <span
                 className={`${estilos.celda} ${TONOS[tono(celda)] ?? ""}`}
@@ -40,16 +41,22 @@ function Fila({ horario, dias }: { horario: Horario; dias: number[] }) {
           </td>
         );
       })}
-      <td className={estilos.promedio}>{porcentaje(horario.inscriptos, horario.cupo)}%</td>
+      <td className={estilos.promedio} data-dia="Prom.">
+        {porcentaje(horario.inscriptos, horario.cupo)}%
+      </td>
     </tr>
   );
 }
 
 function Grilla({ datos }: { datos: Datos }) {
+  const [todos, mostrar] = useState(false);
+  const visibles = todos ? datos.horarios : datos.horarios.slice(0, 6);
   return (
     <div className={estilos.desplazable}>
       <table className={estilos.grilla}>
-        <caption>Ocupación de la semana</caption>
+        <caption>
+          Ocupación de la semana <span aria-hidden="true">· Horarios fijos actuales</span>
+        </caption>
         <thead>
           <tr>
             <th scope="col">Horario</th>
@@ -62,11 +69,23 @@ function Grilla({ datos }: { datos: Datos }) {
           </tr>
         </thead>
         <tbody>
-          {datos.horarios.map((h) => (
+          {visibles.map((h) => (
             <Fila key={`${h.hora} ${h.nombre}`} horario={h} dias={datos.dias} />
           ))}
         </tbody>
       </table>
+      {datos.horarios.length > 6 && (
+        <button
+          className={estilos.ver}
+          type="button"
+          aria-expanded={todos}
+          onClick={() => {
+            mostrar(!todos);
+          }}
+        >
+          {todos ? "Ver menos horarios" : `Ver los ${String(datos.horarios.length)} horarios`}
+        </button>
+      )}
     </div>
   );
 }
@@ -120,7 +139,6 @@ export function Ocupacion({ sede }: { sede: string }) {
   if (datos.horarios.length === 0) return <p>La sede todavía no tiene clases.</p>;
   return (
     <div className={estilos.ocupacion}>
-      <h2>Horarios fijos actuales</h2>
       <Grilla datos={datos} />
       <Destacados datos={datos} />
     </div>

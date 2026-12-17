@@ -1,0 +1,100 @@
+section.periodo:has(details),
+section.profes:has(ul) {
+  font-size: var(--si-letra-chica);
+  font-variant-numeric: tabular-nums;
+  padding: var(--si-espacio-3) var(--si-espacio-4);
+}
+.periodo:has(details) h2,
+.profes:has(ul) h2 {
+  font-size: var(--si-letra-media);
+}
+.periodo {
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+}
+.periodo > div,
+.sede,
+.periodo details[open] {
+  grid-column: 1/-1;
+}
+.periodo summary,
+.profes button {
+  cursor: pointer;
+  color: var(--si-oliva-900);
+}
+.periodo details[open] summary {
+  margin-bottom: var(--si-espacio-2);
+}
+.sede {
+  border-top: 1px solid var(--si-borde);
+  padding-top: var(--si-espacio-2);
+  overflow-wrap: anywhere;
+}
+.indicadores {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--si-espacio-2);
+  margin: 0;
+}
+.indicadores div {
+  padding: var(--si-espacio-2) var(--si-espacio-3);
+  border-radius: var(--si-radio-sm);
+  background: var(--si-crema-200);
+}
+.indicadores .principal {
+  background: var(--si-oliva-900);
+  color: var(--si-texto-sobre-oliva);
+}
+.indicadores dd {
+  margin: 0;
+  font-size: var(--si-letra-titulo);
+  font-weight: var(--si-peso-fuerte);
+}
+.profes ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+  gap: var(--si-espacio-2) var(--si-espacio-5);
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+.profes li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--si-espacio-2);
+  overflow-wrap: anywhere;
+}
+.pista,
+.pista span {
+  display: block;
+  height: 8px;
+  border-radius: var(--si-radio-sm);
+  background: var(--si-crema-200);
+}
+.pista span {
+  background: var(--si-serie-1);
+}
+.profes p {
+  color: var(--si-texto-suave);
+}
+.profes button {
+  background: transparent;
+  border: 0;
+  min-height: 44px;
+  font: inherit;
+}
+@media (max-width: 600px) {
+  .indicadores {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .indicadores dd {
+    font-size: var(--si-letra-grande);
+  }
+}
+@media (pointer: coarse) {
+  .periodo summary {
+    min-height: 44px;
+    padding-top: var(--si-espacio-3);
+  }
+}

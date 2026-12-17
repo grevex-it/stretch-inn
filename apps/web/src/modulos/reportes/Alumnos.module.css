@@ -1,0 +1,104 @@
+.indicadores,
+.asistencia {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--si-espacio-3);
+  font-size: var(--si-letra-chica);
+  font-variant-numeric: tabular-nums;
+  margin: 0;
+}
+.indicadores div {
+  background: var(--si-tarjeta);
+  padding: var(--si-espacio-3) var(--si-espacio-4);
+  border: 1px solid var(--si-borde);
+  border-radius: var(--si-radio-md);
+}
+.indicadores .activos {
+  background: var(--si-oliva-900);
+  color: var(--si-texto-sobre-oliva);
+  border-color: var(--si-oliva-900);
+}
+.indicadores dd,
+.asistencia dd {
+  margin: var(--si-espacio-1) 0 0;
+  font-weight: var(--si-peso-fuerte);
+  font-size: var(--si-letra-titulo);
+}
+section.evolucion:has(table),
+section.sedes {
+  grid-template-columns: minmax(0, 1fr);
+  font-size: var(--si-letra-chica);
+}
+.evolucion:has(table) h2,
+.sedes:has(h2) h2 {
+  font-size: var(--si-letra-media);
+}
+.evolucion p {
+  grid-column: 1/-1;
+  color: var(--si-texto-suave);
+}
+.evolucion table :is(td, th) {
+  padding: var(--si-espacio-1) var(--si-espacio-2);
+}
+.evolucion tbody tr:last-child {
+  background: var(--si-crema-200);
+  font-weight: var(--si-peso-fuerte);
+}
+.sede {
+  display: grid;
+  gap: var(--si-espacio-2);
+  border-top: 1px solid var(--si-borde);
+  padding-block-start: var(--si-espacio-3);
+  overflow-wrap: anywhere;
+}
+.sede h3 {
+  margin: 0;
+  font-size: var(--si-letra-normal);
+}
+.asistencia {
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+}
+.asistencia dt {
+  color: var(--si-texto-suave);
+}
+.asistencia dd {
+  font-size: var(--si-letra-grande);
+}
+@media (min-width: 1100px) {
+  section.evolucion:has(table) {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+    column-gap: var(--si-espacio-5);
+  }
+  .evolucion > div:has(table) {
+    grid-column: 2;
+    grid-row: 1/4;
+    align-self: center;
+  }
+  .sede {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 6fr);
+    align-items: center;
+  }
+}
+@media (max-width: 1099px) {
+  .asistencia {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+@media (max-width: 600px) {
+  .indicadores {
+    gap: var(--si-espacio-2);
+    grid-template-columns: 1fr 1fr 1.6fr;
+  }
+  .indicadores div {
+    padding: var(--si-espacio-2);
+  }
+  .indicadores dd {
+    font-size: var(--si-letra-grande);
+  }
+  .asistencia {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .evolucion table :is(td, th) {
+    padding: var(--si-espacio-1);
+  }
+}

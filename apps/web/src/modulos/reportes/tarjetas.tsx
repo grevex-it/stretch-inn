@@ -1,3 +1,4 @@
+import base from "./Reportes.module.css";
 // Las tarjetas del Resumen (0028): una por tema que trae el reporte, con su número grande, un
 // detalle y la pestaña que abre.
 import type { Reporte } from "@app/contratos";
@@ -5,7 +6,7 @@ import type { ReactNode } from "react";
 import { pesos } from "../../base/controles/ListaRemota.tsx";
 import { Icono, type IconoDeReportes } from "./iconos.tsx";
 import { saldoDe } from "./Resultados.tsx";
-import estilos from "./Reportes.module.css";
+import estilos from "./ResumenDeReportes.module.css";
 
 export interface Tarjeta {
   nombre: string;
@@ -31,7 +32,7 @@ function Flecha({ sube, texto, etiqueta }: { sube: boolean; texto: string; etiqu
   return (
     <span className={sube ? estilos.sube : estilos.baja}>
       <Icono nombre={sube ? "sube" : "baja"} tamano={16} />
-      {etiqueta && <span className={estilos.oculto}>{etiqueta} </span>}
+      {etiqueta && <span className={base.oculto}>{etiqueta} </span>}
       {texto}
     </span>
   );

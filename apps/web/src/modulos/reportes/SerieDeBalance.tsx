@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { saldoDe } from "./Resultados.tsx";
 // «Ingresos y gastos» del diseño (0028): los últimos seis meses hasta el elegido, en barras de a
 // pares (ingresos y gastos, un solo eje) y en una tabla con el resultado de cada mes.
@@ -33,7 +34,10 @@ export function SerieDeBalance({ mes, alcance, compacto }: PropsSerie) {
   const filas = meses.map((m, i) => filaDe(m, reportes[i]));
   const maximo = Math.max(1, ...filas.map((f) => (f ? Math.max(f.ingresos, f.gastos) : 0)));
   return (
-    <section className={estilos.serie} aria-labelledby="ingresos-y-gastos">
+    <section
+      className={compacto ? estilos.serie : `${estilos.serie} ${estilos.completa}`}
+      aria-labelledby="ingresos-y-gastos"
+    >
       <h2 id="ingresos-y-gastos">Ingresos y gastos</h2>
       <ul className={estilos.leyenda} aria-label="Referencias">
         <li className={estilos.ingresos}>Ingresos</li>
@@ -69,9 +73,28 @@ export function SerieDeBalance({ mes, alcance, compacto }: PropsSerie) {
           <TablaDeBalance meses={meses} filas={filas} />
         </details>
       ) : (
-        <TablaDeBalance meses={meses} filas={filas} />
+        <DetalleMensual meses={meses} filas={filas} />
       )}
     </section>
+  );
+}
+
+function DetalleMensual(props: { meses: string[]; filas: (Fila | null)[] }) {
+  const [abierto, mostrar] = useState(false);
+  return (
+    <>
+      <button
+        type="button"
+        className={estilos.alternar}
+        aria-expanded={abierto}
+        onClick={() => {
+          mostrar(!abierto);
+        }}
+      >
+        {abierto ? "Ocultar importes por mes" : "Ver importes por mes"}
+      </button>
+      <TablaDeBalance {...props} />
+    </>
   );
 }
 
@@ -95,9 +118,11 @@ function TablaDeBalance({ meses, filas }: { meses: string[]; filas: (Fila | null
                 <th scope="row">
                   <abbr title={nombreDelMes(m)}>{`${mesCorto(m)} ${m.slice(0, 4)}`}</abbr>
                 </th>
-                <td>{fila ? pesos.format(fila.ingresos) : "—"}</td>
-                <td>{fila ? pesos.format(fila.gastos) : "—"}</td>
-                <td>{fila ? pesos.format(fila.ingresos - fila.gastos) : "—"}</td>
+                <td data-etiqueta="Ingresos">{fila ? pesos.format(fila.ingresos) : "—"}</td>
+                <td data-etiqueta="Gastos">{fila ? pesos.format(fila.gastos) : "—"}</td>
+                <td data-etiqueta="Resultado">
+                  {fila ? pesos.format(fila.ingresos - fila.gastos) : "—"}
+                </td>
               </tr>
             );
           })}

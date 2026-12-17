@@ -1,4 +1,6 @@
-import estilos from "./SerieDeBalance.module.css";
+import clases from "./Clases.module.css";
+import fin from "./Finanzas.module.css";
+import estilos from "./Alumnos.module.css";
 import type { Reporte } from "@app/contratos";
 import { pesos } from "../../base/controles/ListaRemota.tsx";
 
@@ -10,51 +12,83 @@ const porcentaje = new Intl.NumberFormat("es-AR", { style: "percent", maximumFra
 /** Alumnos del centro: altas, bajas y activos al cierre del período. */
 export function AlumnosDelCentro({ alumnos }: { alumnos: NonNullable<Reporte["alumnos"]> }) {
   return (
-    <section>
-      <h2>Alumnos del centro</h2>
-      <p>
-        {alumnos.altas} altas · {alumnos.bajas} bajas · {alumnos.activos} activos al cierre
-      </p>
-      <p>Las reactivaciones no conservan la baja anterior.</p>
-    </section>
+    <div role="group" aria-label="Alumnos del centro">
+      <dl className={estilos.indicadores}>
+        <div>
+          <dt>Altas</dt>
+          <dd>{alumnos.altas}</dd>
+        </div>
+        <div>
+          <dt>Bajas</dt>
+          <dd>{alumnos.bajas}</dd>
+        </div>
+        <div className={estilos.activos}>
+          <dt>Activos al cierre</dt>
+          <dd>{alumnos.activos}</dd>
+        </div>
+      </dl>
+    </div>
   );
 }
 
+function movimientos(datos: Reporte) {
+  return [
+    {
+      titulo: "Cobros",
+      filas: datos.caja.map((f) => ({
+        ...f,
+        monto: f.cobrado,
+        cantidad: f.pagos,
+        concepto: f.pagos === 1 ? "pago" : "pagos",
+      })),
+    },
+    {
+      titulo: "Gastos",
+      filas: datos.gastos.map((f) => ({
+        ...f,
+        monto: f.gastado,
+        cantidad: f.gastos,
+        concepto: f.gastos === 1 ? "gasto" : "gastos",
+      })),
+    },
+  ];
+}
+
 export function Finanzas({ datos, nombres }: Props) {
-  const cobrado = datos.caja.reduce((s, f) => s + f.cobrado, 0);
-  const gastado = datos.gastos.reduce((s, f) => s + f.gastado, 0);
+  const saldo = saldoDe(datos);
+  const grupos = movimientos(datos);
+  if (!datos.caja.length && !datos.gastos.length) return null;
   return (
-    <>
-      {datos.caja.length > 0 && (
-        <section>
-          <h2>Cobros</h2>
-          <p>
-            Total cobrado: <strong>{pesos.format(cobrado)}</strong>
-          </p>
-          {datos.caja.map((f) => (
-            <p key={f.sedeId}>
-              {nombre(nombres, f.sedeId)}: {pesos.format(f.cobrado)} · {f.pagos} pagos ·{" "}
-              {f.anulados} anulados
-            </p>
-          ))}
+    <div className={fin.balance} role="group" aria-label="Balance del período">
+      {grupos.map(
+        ({ titulo, filas }) =>
+          filas.length > 0 && (
+            <section key={titulo} aria-label={titulo}>
+              <h2>{titulo}</h2>
+              <strong>{pesos.format(filas.reduce((total, f) => total + f.monto, 0))}</strong>
+              {filas.map((f) => (
+                <div className={fin.sede} key={f.sedeId}>
+                  <span>
+                    {nombre(nombres, f.sedeId)}
+                    {(filas.length > 1 || saldo === null) && <>: {pesos.format(f.monto)}</>}
+                  </span>
+                  <span>
+                    {f.cantidad} {f.concepto} · {f.anulados}{" "}
+                    {f.anulados === 1 ? "anulado" : "anulados"}
+                  </span>
+                </div>
+              ))}
+            </section>
+          ),
+      )}
+      {saldo !== null && (
+        <section className={fin.saldo}>
+          <h2>Saldo del período</h2>
+          <strong>{pesos.format(saldo)}</strong>
+          <p>Cobros menos gastos</p>
         </section>
       )}
-      {datos.gastos.length > 0 && (
-        <section>
-          <h2>Gastos</h2>
-          <p>
-            Total gastado: <strong>{pesos.format(gastado)}</strong>
-          </p>
-          {datos.gastos.map((f) => (
-            <p key={f.sedeId}>
-              {nombre(nombres, f.sedeId)}: {pesos.format(f.gastado)} · {f.gastos} gastos ·{" "}
-              {f.anulados} anulados
-            </p>
-          ))}
-        </section>
-      )}
-      <Saldo datos={datos} />
-    </>
+    </div>
   );
 }
 
@@ -69,46 +103,34 @@ export function saldoDe(datos: Reporte): number | null {
   return cobrado - datos.gastos.reduce((s, f) => s + f.gastado, 0);
 }
 
-function Saldo({ datos }: { datos: Reporte }) {
-  const saldo = saldoDe(datos);
-  if (saldo === null) return null;
+export function Cuotas({ datos: { cuotas }, nombres }: Props) {
+  if (!cuotas.length) return null;
   return (
-    <section>
-      <h2>Saldo del período</h2>
-      <p>
-        <strong>{pesos.format(saldo)}</strong> · cobros menos gastos de las mismas sedes
-      </p>
+    <section aria-labelledby="cuotas-del-periodo" className={fin.cuotas}>
+      <h2 id="cuotas-del-periodo">Cuotas</h2>
+      <TotalesCuotas cuotas={cuotas} />
+      {cuotas.map((f) => (
+        <div className={fin.detalle} key={f.sedeId}>
+          <div className={fin.sede}>
+            <strong>{nombre(nombres, f.sedeId)}</strong>
+            <span>
+              {f.alumnosConDeuda} {f.alumnosConDeuda === 1 ? "alumno" : "alumnos"} con deuda
+            </span>
+          </div>
+          {cuotas.length > 1 && <TotalesCuotas cuotas={[f]} />}
+        </div>
+      ))}
     </section>
-  );
-}
-
-export function Cuotas({ datos, nombres }: Props) {
-  return (
-    <>
-      {datos.cuotas.length > 0 && (
-        <section>
-          <h2>Cuotas</h2>
-          <TotalesCuotas cuotas={datos.cuotas} />
-          {datos.cuotas.map((f) => (
-            <p key={f.sedeId}>
-              {nombre(nombres, f.sedeId)}: {f.generadas} generadas ({pesos.format(f.generado)}); al
-              cierre, {f.impagas} impagas ({pesos.format(f.adeudado)}), {f.alumnosConDeuda} alumnos
-              con deuda
-            </p>
-          ))}
-        </section>
-      )}
-    </>
   );
 }
 
 export function Asistencia({ datos, nombres }: Props) {
   if (!datos.asistencia.length) return null;
   return (
-    <section>
-      <h2>Asistencia</h2>
+    <section className={estilos.sedes} aria-labelledby="asistencia-por-sede">
+      <h2 id="asistencia-por-sede">Asistencia por sede</h2>
       {datos.asistencia.map((f) => (
-        <div key={f.sedeId}>
+        <div className={estilos.sede} key={f.sedeId}>
           <h3>{nombre(nombres, f.sedeId)}</h3>
           <dl className={estilos.asistencia}>
             <div>
@@ -148,10 +170,20 @@ function TotalesCuotas({ cuotas }: { cuotas: Reporte["cuotas"] }) {
   const impagas = cuotas.reduce((total, fila) => total + fila.impagas, 0);
   const adeudado = cuotas.reduce((total, fila) => total + fila.adeudado, 0);
   return (
-    <p>
-      Total: {generadas} generadas ({pesos.format(generado)}); al cierre, {impagas} impagas (
-      {pesos.format(adeudado)}).
-    </p>
+    <dl className={fin.totales}>
+      <div>
+        <dt>
+          Generadas <span>{generadas}</span>
+        </dt>
+        <dd>{pesos.format(generado)}</dd>
+      </div>
+      <div>
+        <dt>
+          Impagas al cierre <span>{impagas}</span>
+        </dt>
+        <dd>{pesos.format(adeudado)}</dd>
+      </div>
+    </dl>
   );
 }
 
@@ -167,19 +199,42 @@ export function OcupacionDelPeriodo({ datos, nombres }: Props) {
     { cupos: 0, ocupados: 0, libres: 0 },
   );
   return (
-    <section>
+    <section className={clases.periodo}>
       <h2>Ocupación y cupos</h2>
-      <p>
-        Se usa el cupo vigente. Para horarios que ya empezaron, se cuentan solo las fechas armadas.
-        También se incluyen los horarios futuros programados. Los avisos de ausencia liberan cupos y
-        las recuperaciones los ocupan.
-      </p>
-      <p>Total: {resumenOcupacion(total)}</p>
-      {datos.ocupacion.map((fila) => (
-        <p key={fila.sedeId}>
-          {nombre(nombres, fila.sedeId)}: {resumenOcupacion(fila)}
+      <details>
+        <summary>Cómo se calcula</summary>
+        <p>
+          Se usa el cupo vigente. Para horarios que ya empezaron, se cuentan solo las fechas
+          armadas. También se incluyen los horarios futuros programados. Los avisos de ausencia
+          liberan cupos y las recuperaciones los ocupan.
         </p>
-      ))}
+      </details>
+      <div role="group" aria-label="Cupos del período">
+        <dl className={clases.indicadores}>
+          <div>
+            <dt>Cupos</dt>
+            <dd>{total.cupos}</dd>
+          </div>
+          <div>
+            <dt>Ocupados</dt>
+            <dd>{total.ocupados}</dd>
+          </div>
+          <div>
+            <dt>Libres</dt>
+            <dd>{total.libres}</dd>
+          </div>
+          <div className={clases.principal}>
+            <dt>Ocupación</dt>
+            <dd>{total.cupos ? porcentaje.format(total.ocupados / total.cupos) : "—"}</dd>
+          </div>
+        </dl>
+      </div>
+      {(datos.ocupacion.length > 1 || total.cupos === 0) &&
+        datos.ocupacion.map((fila) => (
+          <p className={clases.sede} key={fila.sedeId}>
+            {nombre(nombres, fila.sedeId)}: {resumenOcupacion(fila)}
+          </p>
+        ))}
     </section>
   );
 }

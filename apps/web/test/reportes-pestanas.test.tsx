@@ -46,5 +46,7 @@ it("abre en el resumen y muestra cada tema en su pestaña", async () => {
   expect(within(resumen).getByText("40")).toBeDefined();
   await usuario.click(within(pestanas).getByRole("tab", { name: "Finanzas" }));
   const finanzas = screen.getByRole("tabpanel", { name: "Finanzas" });
-  expect(within(finanzas).getByText(/Norte:.*500/)).toBeDefined();
+  const cobros = within(finanzas).getByRole("region", { name: "Cobros" });
+  expect(within(cobros).getByText("Norte")).toBeDefined();
+  expect(within(cobros).getByText(/500/)).toBeDefined();
 });

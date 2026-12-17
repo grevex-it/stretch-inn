@@ -1,0 +1,97 @@
+.balance,
+.cobranza {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  gap: var(--si-espacio-3);
+  font-variant-numeric: tabular-nums;
+  font-size: var(--si-letra-chica);
+  overflow-wrap: anywhere;
+}
+.balance > section[aria-label],
+.balance > section.saldo {
+  align-content: start;
+  gap: var(--si-espacio-1);
+  padding: var(--si-espacio-3) var(--si-espacio-4);
+  color: var(--si-texto-suave);
+}
+.balance > section h2 {
+  font-size: var(--si-letra-chica);
+  font-weight: var(--si-peso-medio);
+}
+.balance > section > strong {
+  font-size: var(--si-letra-titulo);
+  color: var(--si-texto);
+}
+.balance > section.saldo {
+  background: var(--si-oliva-900);
+  color: var(--si-texto-sobre-oliva);
+  border-color: var(--si-oliva-900);
+}
+.balance > .saldo > strong {
+  color: var(--si-superficie);
+}
+.sede,
+.totales > div,
+.totales dt {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--si-espacio-2);
+}
+.sede,
+.totales > div {
+  justify-content: space-between;
+}
+.sede + .sede,
+.detalle {
+  border-top: 1px solid var(--si-borde);
+  padding-top: var(--si-espacio-2);
+}
+.cobranza {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 21rem), 1fr));
+  align-items: start;
+}
+.cobranza > section {
+  min-width: 0;
+}
+.cobranza > section h2 {
+  font-size: var(--si-letra-media);
+}
+.totales,
+.totales dd {
+  margin: 0;
+}
+.totales > div {
+  padding-block: var(--si-espacio-2);
+}
+.totales dt span {
+  padding-inline: var(--si-espacio-2);
+  border-radius: var(--si-radio-sm);
+  background: var(--si-crema-200);
+}
+.totales dd {
+  font-weight: var(--si-peso-fuerte);
+  margin-inline-start: auto;
+}
+.cuotas > .totales dd {
+  font-size: var(--si-letra-normal);
+}
+.detalle .totales {
+  color: var(--si-texto-suave);
+}
+@media (max-width: 600px) {
+  .balance {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--si-espacio-2);
+  }
+  .balance > section:only-child,
+  .balance > section.saldo {
+    grid-column: 1/-1;
+  }
+  .balance > section > strong {
+    font-size: var(--si-letra-grande);
+  }
+  .balance .sede {
+    gap: var(--si-espacio-1);
+  }
+}

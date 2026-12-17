@@ -1,0 +1,218 @@
+.numeros {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr));
+  gap: var(--si-espacio-2);
+  margin: 0;
+}
+
+.numero {
+  display: grid;
+  gap: var(--si-espacio-1);
+  min-width: 0;
+  overflow-wrap: anywhere;
+  align-content: start;
+  padding: 12px 16px;
+  background: var(--si-tarjeta);
+  border: 1px solid var(--si-borde);
+  border-radius: var(--si-radio-md);
+  font: inherit;
+  text-align: start;
+  color: var(--si-texto);
+  cursor: pointer;
+}
+
+.numero:hover {
+  border-color: var(--si-borde-control);
+}
+
+.numero:focus-visible {
+  outline: 2px solid var(--si-foco);
+  outline-offset: -3px;
+}
+
+.nombreDelNumero,
+.detalleDelNumero {
+  font-size: var(--si-letra-chica);
+  color: var(--si-texto-suave);
+}
+
+.nombreDelNumero {
+  display: flex;
+  gap: var(--si-espacio-2);
+  align-items: center;
+  font-size: var(--si-letra-chica);
+  font-weight: var(--si-peso-medio);
+}
+
+/* El número grande crece con el ancho, entre el título y el doble de grande. */
+.valor {
+  font-size: clamp(var(--si-letra-titulo), 2vw, calc(2 * var(--si-letra-grande)));
+  font-weight: var(--si-peso-fuerte);
+  font-variant-numeric: tabular-nums;
+  line-height: 1.1;
+}
+
+.filaDelValor {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--si-espacio-3);
+  align-items: baseline;
+}
+
+.falta {
+  font-weight: var(--si-peso-fuerte);
+  color: var(--si-error-texto);
+}
+
+.sube,
+.baja {
+  display: inline-flex;
+  gap: var(--si-espacio-1);
+  align-items: center;
+  font-weight: var(--si-peso-medio);
+}
+
+.sube {
+  color: var(--si-oliva-900);
+}
+
+.detalleDelNumero {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--si-espacio-2) var(--si-espacio-5);
+}
+
+/* La parte al día en verde y lo que se debe en naranja (las series de los gráficos). */
+.barraDeCuotas {
+  display: flex;
+  block-size: 8px;
+  overflow: hidden;
+  background: var(--si-serie-2);
+  border-radius: var(--si-radio-pildora);
+}
+
+.alDia {
+  background: var(--si-serie-1);
+  border-inline-end: 2px solid var(--si-superficie);
+}
+
+/* Balance del mes, resaltada como en el diseño. */
+.numero.destacada {
+  color: var(--si-superficie);
+  background: var(--si-oliva-900);
+  border-color: var(--si-oliva-900);
+}
+
+.destacada .nombreDelNumero,
+.destacada .detalleDelNumero,
+.destacada .sube,
+.destacada .baja {
+  color: var(--si-texto-sobre-oliva);
+}
+
+.destacada:focus-visible {
+  outline-color: var(--si-foco);
+}
+
+.graficos {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
+  gap: var(--si-espacio-3);
+  align-items: start;
+}
+.graficos section {
+  min-width: 0;
+  align-content: start;
+}
+.graficos summary {
+  cursor: pointer;
+  color: var(--si-oliva-900);
+  font-size: var(--si-letra-chica);
+  padding-block: var(--si-espacio-2);
+}
+.secundarias {
+  display: grid;
+  min-width: 0;
+  background: var(--si-tarjeta);
+  border: 1px solid var(--si-borde);
+  border-radius: var(--si-radio-md);
+}
+.secundarias > * + * {
+  border-block-start: 1px solid var(--si-borde);
+}
+.secundarias .numero {
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  padding: var(--si-espacio-2) var(--si-espacio-4);
+  border: 0;
+  background: transparent;
+  border-radius: 0;
+}
+.secundarias .numero + .numero {
+  border-block-start: 1px solid var(--si-borde);
+}
+.secundarias .numero:hover {
+  background: var(--si-crema-200);
+}
+.secundarias .valor {
+  font-size: var(--si-letra-grande);
+}
+.secundarias .filaDelValor {
+  justify-content: end;
+  gap: var(--si-espacio-2);
+}
+.secundarias .detalleDelNumero,
+.barraDeCuotas {
+  grid-column: 1/-1;
+}
+.secundarias .barraDeCuotas {
+  order: 1;
+  block-size: 4px;
+}
+.categorias {
+  padding: var(--si-espacio-1) var(--si-espacio-4);
+  font-variant-numeric: tabular-nums;
+}
+.categorias[open] {
+  padding-bottom: var(--si-espacio-4);
+}
+@media (pointer: coarse) {
+  .graficos summary {
+    min-height: 44px;
+  }
+}
+@media (max-width: 600px) {
+  .numeros {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .numero {
+    padding: var(--si-espacio-3);
+  }
+  .valor {
+    font-size: var(--si-letra-grande);
+  }
+}
+.categorias div {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 3px;
+  padding-block: 1px;
+  font-size: var(--si-letra-chica);
+  overflow-wrap: anywhere;
+}
+.categorias div span:first-child::first-letter {
+  text-transform: uppercase;
+}
+.pista {
+  grid-column: 1/-1;
+  background: var(--si-crema-200);
+}
+.pista,
+.pista span {
+  display: block;
+  height: 7px;
+  border-radius: 8px;
+}
+.pista span {
+  background: var(--si-serie-2);
+}

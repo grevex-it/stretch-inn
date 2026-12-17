@@ -166,3 +166,26 @@ it("ocupación por horario muestra los primeros seis horarios del día", async (
     "13:00",
   ]);
 });
+
+it("agrupa los indicadores y permite consultar el desglose sin salir del resumen", async () => {
+  const usuario = montar(["reportes.ver"]);
+  await usuario.click(await screen.findByRole("link", { name: "Reportes" }));
+  const panel = within(await resumen());
+  const banda = panel.getByRole("group", { name: "Indicadores del mes" });
+  expect(within(banda).getAllByRole("button")).toHaveLength(3);
+  const desplegable = panel.getByText("Gastos por categoría");
+  expect(desplegable.closest("details")?.open).toBe(false);
+  await usuario.click(desplegable);
+  expect(desplegable.closest("details")?.open).toBe(true);
+  expect(panel.getByText("otros")).toBeDefined();
+});
+
+it("Finanzas agrupa el balance y separa las cuotas al cierre de la deuda actual", async () => {
+  const usuario = montar(["reportes.ver", "abonos.ver"]);
+  await usuario.click(await screen.findByRole("link", { name: "Reportes" }));
+  await usuario.click(await screen.findByRole("tab", { name: "Finanzas" }));
+  const balance = await screen.findByRole("group", { name: "Balance del período" });
+  expect(texto(balance)).toContain("$ 900");
+  expect(texto(screen.getByRole("region", { name: "Cuotas" }))).toContain("Impagas al cierre");
+  expect(await screen.findByRole("region", { name: "Deudores" })).toBeDefined();
+});

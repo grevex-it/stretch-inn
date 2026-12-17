@@ -10,7 +10,7 @@ import { Icono } from "./iconos.tsx";
 import { PanelDeDeudores } from "./PanelDeDeudores.tsx";
 import { PanelDeOcupacion } from "./PanelDeOcupacion.tsx";
 import paneles from "./Paneles.module.css";
-import estilos from "./Reportes.module.css";
+import estilos from "./ResumenDeReportes.module.css";
 import { principales, tarjetasDe, type Tarjeta } from "./tarjetas.tsx";
 
 function Barra({ parte, total }: NonNullable<Tarjeta["barra"]>) {
@@ -69,8 +69,8 @@ function Categorias({ datos }: { datos: Reporte }) {
   const filas = [...totales].filter(([, monto]) => monto !== 0).sort((a, b) => b[1] - a[1]);
   const total = filas.reduce((s, f) => s + f[1], 0);
   return (
-    <section className={estilos.categorias}>
-      <h2>Gastos por categoría</h2>
+    <details className={estilos.categorias}>
+      <summary>Gastos por categoría</summary>
       {total === 0 ? (
         <p>Sin gastos en el período.</p>
       ) : (
@@ -84,7 +84,7 @@ function Categorias({ datos }: { datos: Reporte }) {
           </div>
         ))
       )}
-    </section>
+    </details>
   );
 }
 
@@ -100,23 +100,21 @@ export function ResumenDeReportes({ datos, sede, mes, alcance, irA }: Propiedade
         <p>No tenés permisos para consultar datos en las sedes elegidas.</p>
       )}
       {indicadores.length > 0 && (
-        <div className={estilos.numeros}>
+        <div className={estilos.numeros} role="group" aria-label="Indicadores del mes">
           {indicadores.map((t) => (
             <Numero key={t.nombre} tarjeta={t} irA={irA} />
           ))}
         </div>
       )}
-      {datos.gastos.length > 0 && (
+      {(datos.gastos.length > 0 || tarjetas.length > 0) && (
         <div className={estilos.graficos}>
           {saldoDe(datos) !== null && <SerieDeBalance mes={mes} alcance={alcance} compacto />}
-          <Categorias datos={datos} />
-        </div>
-      )}
-      {tarjetas.length > 0 && (
-        <div className={estilos.secundarias}>
-          {tarjetas.map((t) => (
-            <Numero key={t.nombre} tarjeta={t} irA={irA} />
-          ))}
+          <div className={estilos.secundarias}>
+            {tarjetas.map((t) => (
+              <Numero key={t.nombre} tarjeta={t} irA={irA} />
+            ))}
+            {datos.gastos.length > 0 && <Categorias datos={datos} />}
+          </div>
         </div>
       )}
       {mes === hoy.slice(0, 7) && (

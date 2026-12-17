@@ -75,7 +75,11 @@ it("muestra ocupación por sede y la calcula sobre todos los cupos del período"
   await usuario.click(await screen.findByRole("link", { name: "Reportes" }));
   await usuario.click(await screen.findByRole("tab", { name: "Clases" }));
   expect(await screen.findByRole("heading", { name: "Ocupación y cupos" })).toBeDefined();
-  expect(screen.getByText(/Total: 40 cupos · 12 ocupados · 28 libres · 30\s?%/)).toBeDefined();
+  const indicadores = screen.getByRole("group", { name: "Cupos del período" });
+  expect(indicadores.textContent).toMatch(/Cupos40Ocupados12Libres28Ocupación30\s?%/);
+  const ayuda = screen.getByText("Cómo se calcula");
+  await usuario.click(ayuda);
+  expect(ayuda.closest("details")?.open).toBe(true);
   expect(screen.getByText(/Norte: 10 cupos · 9 ocupados · 1 libre · 90\s?%/)).toBeDefined();
   expect(screen.getByText(/Sur: 30 cupos · 3 ocupados · 27 libres · 10\s?%/)).toBeDefined();
   expect(screen.queryByText(/No tenés permisos/)).toBeNull();

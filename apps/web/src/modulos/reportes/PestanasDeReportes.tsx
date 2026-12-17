@@ -1,3 +1,4 @@
+import fin from "./Finanzas.module.css";
 import { EvolucionDeAlumnos } from "./EvolucionDeAlumnos.tsx";
 import { useId, useState, type KeyboardEvent, type ReactNode } from "react";
 import { usePermiso } from "../../base/sesion.ts";
@@ -40,10 +41,14 @@ function finanzasDelMes(
       nombre: "Finanzas",
       contenido: (
         <>
-          {saldoDe(datos) !== null && <SerieDeBalance mes={mes} alcance={alcance} />}
           <Finanzas datos={datos} nombres={nombres} />
-          <Cuotas datos={datos} nombres={nombres} />
-          {actual && datos.cuotas.length > 0 && <Deudores sede={sede} hoy={alcance.hoy} />}
+          {saldoDe(datos) !== null && <SerieDeBalance mes={mes} alcance={alcance} />}
+          {datos.cuotas.length > 0 && (
+            <div className={fin.cobranza}>
+              <Cuotas datos={datos} nombres={nombres} />
+              {actual && <Deudores sede={sede} hoy={alcance.hoy} />}
+            </div>
+          )}
         </>
       ),
     }
